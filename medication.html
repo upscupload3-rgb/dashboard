@@ -82,7 +82,7 @@
       <table>
         <thead><tr>
           <th style="min-width:150px">Medicine</th><th style="width:110px">Dose</th>
-          <th style="min-width:140px">When / schedule</th><th class="notes-col" style="min-width:140px">Notes</th>
+          <th style="min-width:140px">When / schedule</th><th style="min-width:120px" title="Telegram reminder times, e.g. 8:00 AM, 9:00 PM">&#128276; Remind at</th><th class="notes-col" style="min-width:140px">Notes</th>
           <th style="width:90px;text-align:center">Taken<br>today</th><th style="width:40px"></th>
         </tr></thead>
         <tbody id="rows"></tbody>
@@ -91,7 +91,7 @@
     <div class="empty" id="empty" style="display:none">No medicines listed yet. Click <b>+ Add medicine</b> to add one.</div>
   </div>
 
-  <div class="foot">Saved automatically in this browser. The "taken today" ticks clear at the start of each day.</div>
+  <div class="foot">Saved automatically and synced. The "taken today" ticks clear at the start of each day. &#128276; Telegram reminders are sent at the "Remind at" times, unless that medicine is already ticked for today.</div>
 </div>
 
 <script>
@@ -111,6 +111,20 @@
   const rows=document.getElementById('rows'), empty=document.getElementById('empty');
   document.getElementById('todayLabel').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'short'});
 
+  // "8, 8:30pm, 21:00" -> "8:00 AM, 8:30 PM, 9:00 PM" (same rules the reminder server uses; bad parts are dropped)
+  function normTimes(v){
+    const out=[];
+    String(v||'').split(/[,;/]|\s+and\s+/i).forEach(p=>{
+      const m=p.trim().match(/^(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)?$/i); if(!m) return;
+      let h=+m[1], mi=+(m[2]||0); const ap=(m[3]||'').toLowerCase();
+      if(mi>59||h>23||(ap&&(h<1||h>12))) return;
+      if(ap.startsWith('p')&&h<12) h+=12; if(ap.startsWith('a')&&h===12) h=0;
+      const s=((h%12)||12)+':'+String(mi).padStart(2,'0')+' '+(h<12?'AM':'PM');
+      if(out.indexOf(s)<0) out.push(s);
+    });
+    return out.join(', ');
+  }
+
   function esc(t){ return (t==null?'':String(t)).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 
   function render(){
@@ -123,6 +137,7 @@
         '<td><input data-f="name" data-i="'+i+'" value="'+esc(m.name)+'" placeholder="Medicine name"></td>'+
         '<td><input data-f="dose" data-i="'+i+'" value="'+esc(m.dose)+'" placeholder="e.g. 1 tablet"></td>'+
         '<td><input data-f="when" data-i="'+i+'" value="'+esc(m.when)+'" placeholder="e.g. after breakfast"></td>'+
+        '<td><input data-f="remind" data-i="'+i+'" value="'+esc(m.remind)+'" placeholder="e.g. 8 AM, 9 PM" class="remind"></td>'+
         '<td class="notes-col"><input data-f="notes" data-i="'+i+'" value="'+esc(m.notes)+'" placeholder="—"></td>'+
         '<td><div class="took"><input type="checkbox" data-id="'+m.id+'" '+(taken[m.id]?'checked':'')+'></div></td>'+
         '<td><button class="del" data-i="'+i+'" title="Remove">&times;</button></td>';
@@ -130,6 +145,10 @@
     });
     rows.querySelectorAll('input[data-f]').forEach(el=>{
       el.addEventListener('input',e=>{ data[+e.target.dataset.i][e.target.dataset.f]=e.target.value; save(); });
+      if(el.dataset.f==='remind') el.addEventListener('change',e=>{
+        // Tidy "8am,21:30" into "8:00 AM, 9:30 PM" so it's clear what the reminder will use.
+        const t=normTimes(e.target.value); data[+e.target.dataset.i].remind=t; e.target.value=t; save();
+      });
     });
     rows.querySelectorAll('input[type="checkbox"]').forEach(cb=>{
       cb.addEventListener('change',e=>{ taken[e.target.dataset.id]=e.target.checked; saveTaken(taken); });
@@ -140,7 +159,7 @@
   }
 
   document.getElementById('addBtn').addEventListener('click',()=>{
-    data.push({ id:uid(), name:'', dose:'', when:'', notes:'' });
+    data.push({ id:uid(), name:'', dose:'', when:'', remind:'', notes:'' });
     save(); render();
     const inps=rows.querySelectorAll('input[data-f="name"]'); inps[inps.length-1]?.focus();
   });

@@ -91,6 +91,8 @@
   .name-in.editing .edit-group{font-family:"Inter";font-size:11px;border:1px solid var(--line);border-radius:6px;padding:4px 3px;flex:0 0 auto;max-width:66px}
   .name-in.editing .edit-time{font-family:var(--mono);font-size:10.5px;border:1px solid var(--line);border-radius:6px;padding:5px 6px;flex:0 0 auto;width:92px}
   .name-in.editing .edit-name{font-family:"Inter";font-size:12.5px;border:1px solid var(--line);border-radius:6px;padding:5px 6px;flex:1;min-width:90px}
+  .edit-remind-lbl,.add-remind{display:inline-flex;align-items:center;gap:3px;flex:0 0 auto;font-size:12px}
+  .name-in.editing .edit-remind{font-family:var(--mono);font-size:10.5px;border:1px solid var(--line);border-radius:6px;padding:4px 5px;width:96px}
   .name-in.editing input:focus,.name-in.editing select:focus{outline:none;border-color:var(--accent)}
   .name-in .edit-done{border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer;font-size:12px;
     line-height:1;padding:5px 7px;border-radius:6px;flex:0 0 auto}
@@ -116,6 +118,8 @@
   .addbar{display:flex;align-items:center;gap:9px;padding:12px 14px;border-top:1px solid var(--line);flex-wrap:wrap}
   .addbar select,.addbar input{font-family:"Inter";font-size:12.5px;border:1px solid var(--line);border-radius:8px;padding:7px 9px;color:var(--ink);background:var(--card)}
   .addbar input{flex:1;min-width:160px}
+  .addbar .add-remind input{flex:0 0 auto;min-width:0;width:110px;font-family:var(--mono);font-size:12px}
+  .addbar .add.ghost{background:var(--card);color:var(--accent)}
   .addbar .add{background:var(--accent);color:#fff;border:1px solid var(--accent);font-weight:600;cursor:pointer;padding:8px 16px;border-radius:8px;font:inherit;font-size:12.5px}
   .addbar .add:hover{filter:brightness(.96)}
   .addbar .hint{font-size:10.5px;color:var(--muted);margin-left:auto}
@@ -144,6 +148,8 @@
     .prog-bar{display:none}
     .prog-row{gap:4px}
     .name-in.editing .edit-time{width:100%}
+    .name-in.editing .edit-remind-lbl{width:100%}
+    .name-in.editing .edit-remind{flex:1;width:auto}
     .name-in.editing .edit-name{min-width:0;width:100%}
   }
   /* ---- Plan & Rules panel ---- */
@@ -218,9 +224,11 @@
     <div class="addbar">
       <select id="addGroup"></select>
       <input id="addTime" type="text" placeholder="Time (optional)" style="max-width:120px">
+      <label class="add-remind" title="Telegram reminder time (optional)">🔔<input id="addRemind" type="time"></label>
       <input id="addName" type="text" placeholder="Add a new habit…" maxlength="48">
       <button class="add" id="addBtn">Add habit</button>
-      <span class="hint">Hover a row for ✎ edit (name, time, group) or ✕ delete · drag a row (⠿) to reorder · use Backup/Restore/OneDrive Sync above for your data</span>
+      <button class="add ghost" id="remindFillBtn" title="Give every habit that has a clock time a Telegram reminder at its start time">🔔 Reminders from times</button>
+      <span class="hint">🔔 = Telegram reminder (sent only if the habit isn't ticked yet) · Hover a row for ✎ edit (name, time, reminder, group) or ✕ delete · drag a row (⠿) to reorder · use Backup/Restore/OneDrive Sync above for your data</span>
     </div>
   </div>
 
@@ -352,6 +360,18 @@ function parseRangeHours(t){
   if(b<=a) b+=24*60;
   return (b-a)/60;
 }
+// Start of a time label ("6:30–7:30 AM", "8:00 PM", "10:30 AM–1:00 PM") as 24-hour "HH:MM"; '' if it has none.
+function startTimeOf(t){
+  const s = String(t||'').replace(/–|—/g,'-').trim();
+  const m = s.match(/^(\d{1,2})(?::(\d{2}))?\s*(AM|PM)?/i); if(!m) return '';
+  const ap = m[3] || (s.match(/(AM|PM)/i)||[])[1]; if(!ap) return '';
+  let h = +m[1] % 12; if (/pm/i.test(ap)) h += 12;
+  return String(h).padStart(2,'0') + ':' + (m[2]||'00');
+}
+function fmt12(hm){
+  const p = String(hm||'').split(':').map(Number); if (p.length<2 || isNaN(p[0])) return '';
+  return ((p[0]%12)||12) + ':' + String(p[1]).padStart(2,'0') + ' ' + (p[0]<12?'AM':'PM');
+}
 function categoryOf(h){
   const n=(h.name||'').toLowerCase();
   if(/sleep/.test(n)) return 'Sleep';
@@ -461,12 +481,13 @@ function renderGrid(){
       html += `<td class="name" colspan="1"><div class="name-in editing">`+
         `<select class="edit-group" data-h="${h.id}">${groupOpts}</select>`+
         `<input class="edit-time" data-h="${h.id}" type="text" value="${escapeHtml(h.time||'')}" placeholder="Time (optional)">`+
+        `<label class="edit-remind-lbl" title="Telegram reminder time (clear it for no reminder)">🔔<input class="edit-remind" data-h="${h.id}" type="time" value="${escapeHtml(h.remind||'')}"></label>`+
         `<input class="edit-name" data-h="${h.id}" type="text" value="${escapeHtml(h.name)}" placeholder="Habit name">`+
         `<button class="edit-done" data-h="${h.id}" title="Done editing">&#10003;</button>`+
         `</div></td>`;
     } else {
       html += `<td class="name"><div class="name-in"><span class="drag-handle" title="Drag to reorder">&#10495;</span><span class="dot" style="background:${gc}"></span>`+
-        (h.time ? `<span class="time-badge">${escapeHtml(h.time)}</span>` : '') +
+        badgeHtml(h) +
         `<span class="txt" data-h="${h.id}">${escapeHtml(h.name)}</span>`+
         `<button class="edit" data-h="${h.id}" title="Edit habit">&#9998;</button>`+
         `<button class="del" data-h="${h.id}" title="Delete habit">✕</button></div></td>`;
@@ -486,6 +507,18 @@ function renderGrid(){
   tbl.innerHTML = html;
   scrollToTodayOnce();
   renderPlan();
+}
+// Time label plus a bell when a Telegram reminder is set (the bell alone if the
+// reminder is at the label's start time, otherwise the reminder time too).
+function badgeHtml(h){
+  if (!h.time && !h.remind) return '';
+  let txt = escapeHtml(h.time||''), title = '';
+  if (h.remind){
+    title = ` title="Telegram reminder at ${fmt12(h.remind)}"`;
+    const same = startTimeOf(h.time) === h.remind;
+    txt = '🔔 ' + (same ? txt : (txt ? txt + ' · ' : '') + fmt12(h.remind).replace(' ',''));
+  }
+  return `<span class="time-badge"${title}>${txt}</span>`;
 }
 // On a narrow screen, open the grid at today's column (once per month shown),
 // so the phone doesn't start at day 1 with today off to the right.
@@ -594,7 +627,7 @@ function bind(){
     if (doneBtn){ await commitEdit(doneBtn.dataset.h); return; }
   });
   grid.addEventListener('keydown', async (e)=>{
-    if ((e.target.classList.contains('edit-name') || e.target.classList.contains('edit-time')) && e.key==='Enter'){
+    if ((e.target.classList.contains('edit-name') || e.target.classList.contains('edit-time') || e.target.classList.contains('edit-remind')) && e.key==='Enter'){
       e.preventDefault(); await commitEdit(e.target.dataset.h);
     }
   });
@@ -608,6 +641,8 @@ function bind(){
     if (name) h.name = name;
     h.time = time;
     h.group = group;
+    const remind = row.querySelector('.edit-remind').value;
+    if (remind) h.remind = remind; else delete h.remind;
     editingId = null;
     await saveHabits();
     renderGrid(); renderDerived();
@@ -657,6 +692,7 @@ function bind(){
   });
 
   document.getElementById('addBtn').onclick = addHabit;
+  document.getElementById('remindFillBtn').onclick = fillRemindersFromTimes;
   document.getElementById('addName').addEventListener('keydown', e=>{ if(e.key==='Enter') addHabit(); });
 }
 
@@ -664,11 +700,23 @@ async function addHabit(){
   const name = document.getElementById('addName').value.trim();
   const group = document.getElementById('addGroup').value;
   const time = document.getElementById('addTime').value.trim();
+  const remind = document.getElementById('addRemind').value;
   if(!name) return;
-  habits.push({id:uid(), group, name, time});
-  document.getElementById('addName').value=''; document.getElementById('addTime').value='';
+  const h = {id:uid(), group, name, time};
+  if (remind) h.remind = remind;
+  habits.push(h);
+  document.getElementById('addName').value=''; document.getElementById('addTime').value=''; document.getElementById('addRemind').value='';
   await saveHabits();
   renderGrid(); renderDerived();
+}
+async function fillRemindersFromTimes(){
+  const todo = habits.filter(h => !h.remind && startTimeOf(h.time));
+  if (!todo.length){ alert('Every habit with a clock time already has a reminder.'); return; }
+  const list = todo.map(h => '• ' + fmt12(startTimeOf(h.time)) + ' — ' + h.name).join('\n');
+  if (!confirm('Add Telegram reminders for ' + todo.length + ' habit(s)?\n\n' + list + '\n\nYou can change or clear any of them with ✎.')) return;
+  todo.forEach(h => { h.remind = startTimeOf(h.time); });
+  await saveHabits();
+  renderGrid();
 }
 async function deleteHabit(id){
   habits = habits.filter(h=>h.id!==id);
