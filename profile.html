@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>My Profile</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f3f1ec; --ink:#23222e; --muted:#76757f; --line:#e4e0d7; --card:#fff;
+    --accent:#1f6b5e; --accent-soft:#e7f4f0; --accent-ink:#164f45;
+    --shadow:0 1px 2px rgba(35,34,46,.05),0 10px 26px rgba(35,34,46,.07);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:"Inter",system-ui,sans-serif;line-height:1.45}
+  .wrap{max-width:760px;margin:0 auto;padding:24px 18px 64px}
+
+  .head{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px 24px;
+    box-shadow:var(--shadow);position:relative;overflow:hidden;margin-bottom:16px;
+    display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+  .head .strip{position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--accent),#6fc3b3)}
+
+  .photo-wrap{position:relative;flex:0 0 auto}
+  .photo{width:96px;height:96px;border-radius:50%;background:var(--accent-soft);color:var(--accent-ink);
+    display:flex;align-items:center;justify-content:center;font-family:"Fraunces",serif;font-weight:700;font-size:34px;
+    overflow:hidden;border:3px solid #fff;box-shadow:var(--shadow)}
+  .photo img{width:100%;height:100%;object-fit:cover}
+  .photo-btn{position:absolute;bottom:-2px;right:-2px;width:30px;height:30px;border-radius:50%;
+    background:var(--accent);color:#fff;border:2px solid #fff;cursor:pointer;font-size:14px;
+    display:flex;align-items:center;justify-content:center}
+  .photo-btn:hover{background:var(--accent-ink)}
+
+  .id-fields{flex:1;min-width:200px}
+  .name{font-family:"Fraunces",serif;font-weight:700;font-size:clamp(22px,5vw,30px);outline:none;border-radius:6px;padding:1px 4px;margin:-1px -4px}
+  .name:focus{background:var(--accent-soft)}
+  .name:empty:before{content:'Click to add your name';color:var(--muted);font-weight:600}
+  .role{color:var(--muted);font-size:14px;font-weight:600;margin-top:4px;outline:none;border-radius:6px;padding:1px 4px;margin-left:-4px}
+  .role:focus{background:var(--accent-soft)}
+  .role:empty:before{content:'Click to add a role or tagline';color:#a9a7ab}
+
+  .section-label{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);
+    margin:20px 2px 10px}
+  .section-label:first-of-type{margin-top:0}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);
+    padding:16px 18px;margin-bottom:14px}
+  .about{outline:none;border-radius:8px;padding:2px 4px;margin:-2px -4px;font-size:14px;min-height:1.4em}
+  .about:focus{background:var(--paper)}
+  .about:empty:before{content:'Click to write a short line about yourself.';color:var(--muted)}
+
+  .goals{list-style:none;margin:0;padding:0}
+  .goals li{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line);align-items:baseline}
+  .goals li:first-child{border-top:none}
+  .g-dot{color:var(--accent);flex:0 0 auto;font-size:13px;line-height:1.5}
+  .g-text{flex:1;outline:none;border-radius:6px;padding:1px 4px;margin:-1px -4px;font-size:13.5px}
+  .g-text:hover{background:var(--accent-soft)}
+  .g-text:focus{background:#fff;box-shadow:0 0 0 2px var(--accent)}
+  .g-text:empty:before{content:'New goal…';color:var(--muted)}
+  .g-del{border:0;background:none;color:#c0444a;cursor:pointer;font-size:15px;padding:2px 6px;border-radius:6px;flex:0 0 auto}
+  .g-del:hover{background:#fbeaea}
+  .add-goal{display:flex;align-items:center;gap:8px;justify-content:center;width:100%;background:none;
+    border:1px dashed var(--line);border-radius:10px;padding:9px;margin-top:10px;font:inherit;font-weight:600;
+    font-size:13px;color:var(--muted);cursor:pointer}
+  .add-goal:hover{background:var(--accent-soft);color:var(--accent-ink);border-color:var(--accent)}
+
+  .foot{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:16px;font-size:12px;color:var(--muted);font-weight:700}
+  .foot .dot2{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+
+  .sync-steps{list-style:none;margin:0;padding:0;counter-reset:step}
+  .sync-steps li{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+  .sync-steps li:first-child{border-top:none}
+  .sync-steps .num{counter-increment:step;content:counter(step);flex:0 0 auto;width:24px;height:24px;border-radius:50%;
+    background:var(--accent-soft);color:var(--accent-ink);font-weight:700;font-size:12px;display:flex;align-items:center;
+    justify-content:center}
+  .sync-steps .num::before{content:counter(step)}
+  .sync-steps .txt b{display:block;font-size:13.5px;margin-bottom:2px}
+  .sync-steps .txt span{font-size:12.5px;color:var(--muted);line-height:1.5}
+
+  .status-key{display:grid;grid-template-columns:1fr;gap:8px;margin-top:4px}
+  .status-key .row{display:flex;align-items:center;gap:10px;font-size:12.5px}
+  .status-key .pill{flex:0 0 auto;font-size:11px;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap}
+  .status-key .pill.ok{background:var(--accent-soft);color:var(--accent-ink)}
+  .status-key .pill.warn{background:#fbf0db;color:#8a5a12}
+  .status-key .pill.off{background:#f2efe7;color:var(--muted)}
+  .status-key .row span:last-child{color:var(--muted)}
+
+  .sync-note{background:var(--accent-soft);border-radius:12px;padding:12px 14px;font-size:12.5px;color:var(--accent-ink);margin-top:12px}
+  .sync-intro{margin:0 0 14px;font-size:13.5px;line-height:1.55}
+  .sync-tools{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .sync-tools .tool{background:var(--accent-soft);border-radius:12px;padding:12px 14px}
+  .sync-tools .tn{font-weight:700;font-size:13px;color:var(--accent-ink);margin-bottom:4px}
+  .sync-tools .td{font-size:12.5px;color:var(--ink);line-height:1.5}
+  .sync-tips{margin:0;padding-left:18px;font-size:12.5px;color:var(--muted);line-height:1.6}
+  .sync-tips li{margin:4px 0}
+  .sync-tips code,.sync-note code,.sync-steps code{font-size:11.5px}
+  @media (max-width:640px){.sync-tools{grid-template-columns:1fr}}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f6b5e">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script src="nav.js"></script>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="head">
+    <div class="photo-wrap">
+      <div class="photo" id="photo"></div>
+      <button class="photo-btn" id="photoBtn" title="Change photo">&#9998;</button>
+      <input type="file" id="photoFile" accept="image/*" hidden>
+    </div>
+    <div class="id-fields">
+      <div class="name" id="name" contenteditable="true"></div>
+      <div class="role" id="role" contenteditable="true"></div>
+    </div>
+    <div class="strip"></div>
+  </div>
+
+  <div class="section-label">About</div>
+  <div class="card">
+    <div class="about" id="about" contenteditable="true"></div>
+  </div>
+
+  <div class="section-label">Goals</div>
+  <div class="card">
+    <ul class="goals" id="goals"></ul>
+    <button class="add-goal" id="addGoal" type="button">+ Add a goal</button>
+  </div>
+
+  <div class="section-label">How Saving &amp; Syncing Works</div>
+  <div class="card">
+    <p class="sync-intro"><b>In one line:</b> everything you type here is saved automatically on the computer you are using. To use it on a second computer, or to keep a safety copy, use the three buttons in the top bar of every page.</p>
+
+    <div class="sync-tools">
+      <div class="tool"><div class="tn">1 · Auto-save</div><div class="td">Happens by itself. Every tick, note or entry is stored in your web browser the moment you make it. Nothing to press.</div></div>
+      <div class="tool"><div class="tn">2 · OneDrive Sync</div><div class="td">Optional. Keeps one file in your OneDrive folder up to date, so your other devices can read the same data.</div></div>
+      <div class="tool"><div class="tn">3 · Backup &amp; Restore</div><div class="td">Manual. Backup downloads a copy of everything. Restore loads that copy back. Think of it as an insurance file.</div></div>
+    </div>
+
+    <div class="section-label" style="margin-top:20px">Set up OneDrive Sync (first time on each device)</div>
+    <ol class="sync-steps">
+      <li><span class="num"></span><span class="txt"><b>Use Chrome or Edge</b><span>Sync does not work in other browsers (such as Firefox or Safari). On those, the button says "needs Chrome/Edge", and you can still use Backup and Restore.</span></span></li>
+      <li><span class="num"></span><span class="txt"><b>On your first device: click "OneDrive Sync"</b><span>It is in the top bar. Choose <b>Create new sync file</b>, then save the file, named <code>dashboard-sync.json</code>, inside your OneDrive folder (the same folder as your dashboard pages is a good place).</span></span></li>
+      <li><span class="num"></span><span class="txt"><b>That is it for this device</b><span>From now on, a few seconds after every change, the dashboard updates that file for you. The button turns to <b>Synced ✓</b>.</span></span></li>
+      <li><span class="num"></span><span class="txt"><b>On your second device: connect to the same file</b><span>Make sure OneDrive has finished downloading <code>dashboard-sync.json</code> on that device. Open the dashboard, click "OneDrive Sync", choose <b>Use existing sync file</b>, and pick that same file. Do this once per device.</span></span></li>
+    </ol>
+
+    <div class="section-label" style="margin-top:20px">What happens after that</div>
+    <ol class="sync-steps">
+      <li><span class="num"></span><span class="txt"><b>You make a change on one device</b><span>It saves in that browser instantly and is copied into <code>dashboard-sync.json</code> a few seconds later.</span></span></li>
+      <li><span class="num"></span><span class="txt"><b>OneDrive carries the file across</b><span>OneDrive, not the dashboard, uploads the file and downloads it on your other devices. This can take a short while, so it is not instant.</span></span></li>
+      <li><span class="num"></span><span class="txt"><b>The other device picks it up</b><span>The dashboard there checks the file every so often and brings in any new changes. Reloading the page makes it check straight away.</span></span></li>
+      <li><span class="num"></span><span class="txt"><b>It works both ways</b><span>If you change the same item on two devices, the most recent change wins. For best results, use one device at a time.</span></span></li>
+    </ol>
+
+    <div class="section-label" style="margin-top:20px">What the "OneDrive Sync" button tells you</div>
+    <div class="status-key">
+      <div class="row"><span class="pill ok">Synced ✓</span><span>Everything is saved to the file and up to date. This is the normal state.</span></div>
+      <div class="row"><span class="pill ok">Saving…</span><span>A save is in progress. Wait a second or two.</span></div>
+      <div class="row"><span class="pill off">OneDrive Sync</span><span>Grey means this device is not connected yet. Click it and follow the steps above.</span></div>
+      <div class="row"><span class="pill warn">Reconnect OneDrive</span><span>The browser needs your permission again, which happens from time to time. Click it and allow access.</span></div>
+      <div class="row"><span class="pill warn">Sync error — retry</span><span>A short hiccup, usually OneDrive being busy. The dashboard retries by itself, so you can normally ignore it.</span></div>
+    </div>
+
+    <div class="section-label" style="margin-top:20px">Backup and Restore</div>
+    <div class="sync-note"><b>Backup</b> downloads one file, <code>my-dashboard-backup.json</code>, holding all your data. <b>Restore</b> loads such a file back into the browser you are using, then reloads the page. Neither runs by itself. Use Backup before clearing your browser's data or switching browsers, and Restore only when you need to bring your data back. Restore takes the Backup file, not <code>dashboard-sync.json</code>.</div>
+
+    <div class="section-label" style="margin-top:20px">Good to know</div>
+    <ul class="sync-tips">
+      <li>Your data is not stored inside the page files. Replacing or updating a page (for example <code>calendar.html</code>) does not erase it.</li>
+      <li>Clearing your browser's "site data" or "cookies" does erase it from that browser. With OneDrive Sync connected or a recent Backup, you can get it back.</li>
+      <li>Keep all the dashboard pages and <code>nav.js</code> together in one folder. If a page says "file not found", the file is missing from that folder or has a different name.</li>
+    </ul>
+  </div>
+
+  <div class="foot"><span class="dot2"></span><span id="pStatus">Saved</span></div>
+</div>
+
+<script>
+(function(){
+  var KEY = 'profile.v1';
+  var status = document.getElementById('pStatus');
+  var saveTimer;
+  var nameEl = document.getElementById('name'), roleEl = document.getElementById('role'), aboutEl = document.getElementById('about');
+  var photoEl = document.getElementById('photo'), goalsEl = document.getElementById('goals');
+
+  function defaultState(){ return { name:'', role:'', about:'', photo:'', goals:[] }; }
+  function load(){
+    try{ var raw = localStorage.getItem(KEY); if(raw){ var d = JSON.parse(raw); if(d && typeof d==='object') return Object.assign(defaultState(), d); } }catch(e){}
+    return defaultState();
+  }
+  var state = load();
+
+  function flash(msg){
+    status.textContent = 'Saving…';
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function(){ status.textContent = msg; }, 350);
+  }
+  function save(){
+    try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+    flash('Saved');
+  }
+
+  function initials(name){
+    var parts = (name||'').trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return '?';
+    return (parts[0][0] + (parts.length>1 ? parts[parts.length-1][0] : '')).toUpperCase();
+  }
+  function renderPhoto(){
+    if (state.photo) photoEl.innerHTML = '<img src="'+state.photo+'" alt="">';
+    else photoEl.textContent = initials(state.name);
+  }
+
+  function renderGoals(){
+    goalsEl.innerHTML = '';
+    state.goals.forEach(function(g, i){
+      var li = document.createElement('li');
+      li.innerHTML = '<span class="g-dot">&#9679;</span>' +
+        '<span class="g-text" contenteditable="true" data-i="'+i+'">'+esc(g)+'</span>' +
+        '<button class="g-del" data-i="'+i+'" title="Remove">&times;</button>';
+      goalsEl.appendChild(li);
+    });
+    goalsEl.querySelectorAll('.g-text').forEach(function(el){
+      el.addEventListener('input', function(){ state.goals[+el.dataset.i] = el.textContent; save(); });
+    });
+    goalsEl.querySelectorAll('.g-del').forEach(function(btn){
+      btn.addEventListener('click', function(){ state.goals.splice(+btn.dataset.i,1); save(); renderGoals(); });
+    });
+  }
+  function esc(t){ return (t||'').replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+  // ---- restore into DOM ----
+  nameEl.textContent = state.name;
+  roleEl.textContent = state.role;
+  aboutEl.textContent = state.about;
+  renderPhoto();
+  renderGoals();
+
+  // ---- wire edits ----
+  nameEl.addEventListener('input', function(){ state.name = nameEl.textContent; if(!state.photo) renderPhoto(); save(); });
+  roleEl.addEventListener('input', function(){ state.role = roleEl.textContent; save(); });
+  aboutEl.addEventListener('input', function(){ state.about = aboutEl.textContent; save(); });
+
+  document.getElementById('addGoal').addEventListener('click', function(){
+    state.goals.push(''); save(); renderGoals();
+    var last = goalsEl.querySelectorAll('.g-text'); last[last.length-1]?.focus();
+  });
+
+  // ---- photo upload, compressed to keep it small (localStorage-friendly) ----
+  document.getElementById('photoBtn').addEventListener('click', function(){ document.getElementById('photoFile').click(); });
+  document.getElementById('photoFile').addEventListener('change', function(e){
+    var f = e.target.files[0]; if(!f) return;
+    var img = new Image();
+    var reader = new FileReader();
+    reader.onload = function(ev){
+      img.onload = function(){
+        var size = 220; // square, small enough to be light in storage
+        var canvas = document.createElement('canvas');
+        canvas.width = size; canvas.height = size;
+        var ctx = canvas.getContext('2d');
+        var scale = Math.max(size/img.width, size/img.height);
+        var w = img.width*scale, h = img.height*scale;
+        ctx.drawImage(img, (size-w)/2, (size-h)/2, w, h);
+        state.photo = canvas.toDataURL('image/jpeg', 0.85);
+        renderPhoto(); save();
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(f);
+    e.target.value = '';
+  });
+})();
+</script>
+</body>
+</html>

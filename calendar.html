@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calendar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#faf8f3; --ink:#23222e; --muted:#76757f; --line:#e7e3da; --card:#fff;
+    --accent:#3E6E94; --accent-ink:#28547a;
+    --wk:#eef1f3; --wk-ink:#64748b;
+    --gh:#fdeceb; --gh-bd:#f3cdc9; --gh-ink:#b3493f;
+    --rh:#fbf0db; --rh-bd:#f0dcae; --rh-ink:#b07d24;
+    --cl:#e4f1e7; --cl-bd:#bfe0c8; --cl-ink:#3f7d57;
+    --el:#e6e9fb; --el-bd:#c7cdf2; --el-ink:#4a52a8;
+    --today:#6fc3b3;
+    --shadow:0 1px 2px rgba(35,34,46,.05),0 10px 26px rgba(35,34,46,.07);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:"Inter",system-ui,sans-serif;line-height:1.45}
+  .wrap{max-width:1040px;margin:0 auto;padding:24px 18px 64px}
+
+  .head{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 24px;
+    box-shadow:var(--shadow);position:relative;overflow:hidden;margin-bottom:18px}
+  .head .kicker{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+  .head h1{font-family:"Fraunces",serif;font-weight:700;font-size:clamp(24px,5vw,34px);margin:4px 0 6px}
+  .head p{margin:0;color:var(--muted);font-size:14px}
+  .head .strip{position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--accent),#6fc3b3)}
+
+  .counters{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:18px}
+  @media(max-width:820px){.counters{grid-template-columns:repeat(2,1fr)}}
+  .ctr{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 15px;box-shadow:var(--shadow)}
+  .ctr .v{font-size:22px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}
+  .ctr .v small{font-size:13px;font-weight:600;color:var(--muted)}
+  .ctr .k{font-size:11px;font-weight:700;color:var(--muted);margin-top:5px;text-transform:uppercase;letter-spacing:.05em}
+  .ctr.live .v{color:var(--accent)}
+  .ctr .pbar{height:6px;border-radius:4px;background:#eee;margin-top:8px;overflow:hidden}
+  .ctr .pbar span{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#6fc3b3)}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:16px 18px 18px;margin-bottom:18px}
+  .cal-top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .cal-top h2{font-family:"Fraunces",serif;font-weight:600;font-size:20px;margin:0;flex:1;text-align:center}
+  .navbtn{font:inherit;font-weight:700;font-size:16px;cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:9px;width:38px;height:36px;color:var(--ink)}
+  .navbtn:hover{background:#f6f4ee}
+  .todaybtn{font:inherit;font-weight:600;font-size:13px;cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 12px;color:var(--ink)}
+  .todaybtn:hover{background:#f6f4ee}
+
+  .dow{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:6px}
+  .dow div{text-align:center;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding:4px 0}
+  .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+  .cell{aspect-ratio:1/.92;border:1px solid var(--line);border-radius:11px;padding:6px 7px;position:relative;
+    display:flex;flex-direction:column;background:#fff;cursor:default;min-height:54px;overflow:hidden}
+  .cell.blank{border:0;background:transparent}
+  .cell .d{font-size:14px;font-weight:600}
+  .cell.wkday{cursor:pointer;transition:.12s} .cell.wkday:hover{border-color:var(--accent);background:#f5f9fc}
+  .cell.weekend{background:var(--wk);color:var(--wk-ink);border-color:#e1e6ea;cursor:pointer}
+  .cell.weekend:hover{border-color:var(--accent)}
+  .cell.gh{background:var(--gh);border-color:var(--gh-bd);cursor:pointer} .cell.gh .tag{color:var(--gh-ink)} .cell.gh:hover{border-color:var(--gh-bd);background:var(--gh)}
+  .cell.rh{background:var(--rh);border-color:var(--rh-bd)} .cell.rh .tag{color:var(--rh-ink)}
+  .cell.cl{background:var(--cl);border-color:var(--cl-bd)} .cell.cl .tag{color:var(--cl-ink)}
+  .cell.el{background:var(--el);border-color:var(--el-bd)} .cell.el .tag{color:var(--el-ink)}
+  .cell.today{box-shadow:0 0 0 2px var(--today);border-color:transparent}
+  .cell .tag{margin-top:auto;font-size:9.5px;font-weight:700;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .cell .stag{display:block;font-size:8px;font-weight:800;letter-spacing:.04em;opacity:.75;margin-top:1px}
+  .cell .wknd{margin-top:auto;font-size:9.5px;font-weight:700;color:var(--wk-ink);opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  .legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;font-size:12.5px;color:var(--muted)}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .sw{width:13px;height:13px;border-radius:4px;border:1px solid rgba(0,0,0,.06);display:inline-block}
+  .hint{font-size:12.5px;color:var(--muted);margin-top:10px}
+  .hint b{color:var(--ink)}
+  .hint ul{margin:6px 0 0;padding-left:18px}
+  .hint li{margin:3px 0}
+
+  .manage{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+  .manage input,.manage select{font:inherit;font-size:13.5px;border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:#fff;color:var(--ink)}
+  .manage .lbl{flex:1;min-width:120px}
+  .manage button{font:inherit;font-weight:600;font-size:13.5px;border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:9px;padding:8px 14px;cursor:pointer}
+  .manage button.ghost{background:#fff;color:var(--ink);border-color:var(--line)}
+  .mlist{display:flex;flex-direction:column;gap:6px;max-height:300px;overflow:auto}
+  .mitem{display:flex;align-items:center;gap:10px;font-size:13px;border:1px solid var(--line);border-radius:10px;padding:7px 11px;background:#fff}
+  .mitem .badge{font-size:10px;font-weight:800;padding:2px 8px;border-radius:999px;flex:0 0 auto}
+  .mitem .badge.gh{background:var(--gh);color:var(--gh-ink)} .mitem .badge.rh{background:var(--rh);color:var(--rh-ink)} .mitem .badge.cl{background:var(--cl);color:var(--cl-ink)} .mitem .badge.el{background:var(--el);color:var(--el-ink)}
+  .mitem .nm{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mitem .rm{margin-left:auto;border:0;background:none;color:#c0444a;cursor:pointer;font-size:15px;flex:0 0 auto}
+  .mempty{color:var(--muted);font-size:13px;padding:6px 2px}
+
+  .summary{display:flex;gap:18px;flex-wrap:wrap}
+  .sumcard{flex:1;min-width:200px;background:#fbfaf7;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .sumcard h3{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  .sumrow{display:flex;justify-content:space-between;font-size:13.5px;padding:3px 0}
+  .sumrow b{font-variant-numeric:tabular-nums}
+
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(12px);background:var(--ink);color:#fff;
+    font-size:13px;font-weight:600;padding:10px 16px;border-radius:10px;box-shadow:var(--shadow);opacity:0;
+    pointer-events:none;transition:opacity .18s,transform .18s;max-width:90vw;text-align:center;z-index:50}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .cell{cursor:pointer}
+  .cell .tl{font-size:10px;line-height:1.25;color:var(--ink);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;padding-left:9px;position:relative}
+  .cell .tl:before{content:"";position:absolute;left:0;top:.45em;width:5px;height:5px;border-radius:50%;background:var(--accent)}
+  .cell .tmore{font-size:9.5px;font-weight:700;color:var(--accent);margin-top:2px}
+  .cell .tc{display:none;font-size:9px;font-weight:700;color:var(--accent)}
+  @media (max-width:640px){.cell .tl,.cell .tmore{display:none}.cell .tc{display:block}}
+  .dayov{position:fixed;inset:0;background:rgba(35,34,46,.45);display:none;align-items:center;justify-content:center;z-index:10000;padding:16px}
+  .dayov.open{display:flex}
+  .daybox{background:#fff;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.25);width:min(520px,100%);max-height:88vh;overflow:auto;padding:20px 22px}
+  .dayh{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+  .dayh h3{font-family:"Fraunces",serif;font-size:20px;margin:0;flex:1}
+  .dayh button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:9px;padding:5px 11px;cursor:pointer;font-weight:600}
+  .dayh button:hover{background:#f6f4ee}
+  .daysub{font-size:12.5px;color:var(--muted);margin-bottom:12px}
+  .dsec{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:16px 0 8px}
+  .lvrow{display:flex;gap:8px;flex-wrap:wrap}
+  .lvrow button{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 13px;cursor:pointer}
+  .lvrow button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .lvfixed{font-size:13px;background:#f2f0ea;border-radius:10px;padding:9px 12px}
+  .dtask{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+  .dtask:first-child{border-top:none}
+  .dtask .tx{flex:1;word-break:break-word;white-space:pre-wrap}
+  .dtask input[type=text]{flex:1;font:inherit;font-size:14px;border:1px solid var(--accent);border-radius:8px;padding:5px 8px}
+  .dtask button{font:inherit;font-size:12px;font-weight:600;border:1px solid var(--line);background:#fff;border-radius:8px;padding:3px 9px;cursor:pointer}
+  .dtask button.del{color:#c0444a}
+  .dnone{font-size:13px;color:var(--muted);padding:6px 0}
+  .dadd{display:flex;gap:8px;margin-top:10px}
+  .dadd input{flex:1;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+  .dadd input:focus{outline:2px solid #dbe8f2;border-color:var(--accent)}
+  .dadd button{font:inherit;font-weight:600;border:0;background:var(--accent);color:#fff;border-radius:10px;padding:8px 16px;cursor:pointer}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f6b5e">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script src="nav.js"></script>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="head">
+    <div class="kicker">Time &amp; leaves</div>
+    <h1>Calendar</h1>
+    <div class="strip"></div>
+  </div>
+
+  <div class="counters">
+    <div class="ctr"><div class="v" id="ctrToday">—</div><div class="k" id="ctrTodayK">Today</div></div>
+    <div class="ctr"><div class="v" id="ctrDay">—</div><div class="k">Day of the year</div></div>
+    <div class="ctr"><div class="v" id="ctrLeft">—</div><div class="k">Days left in year</div></div>
+    <div class="ctr live"><div class="v" id="ctrTime">—</div><div class="k">Time left today</div></div>
+    <div class="ctr"><div class="v" id="ctrPct">—</div><div class="k">Year progress</div><div class="pbar"><span id="ctrBar" style="width:0%"></span></div></div>
+  </div>
+
+  <div class="card">
+    <div class="cal-top">
+      <button class="navbtn" id="prev" aria-label="Previous month">&#8249;</button>
+      <h2 id="monthLabel">—</h2>
+      <button class="navbtn" id="next" aria-label="Next month">&#8250;</button>
+      <button class="todaybtn" id="todayBtn">Today</button>
+    </div>
+    <div class="dow"><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div></div>
+    <div class="grid" id="grid"></div>
+    <div class="legend">
+      <span><i class="sw" style="background:var(--wk)"></i> Weekend (off)</span>
+      <span><i class="sw" style="background:var(--gh);border-color:var(--gh-bd)"></i> Gazetted holiday (fixed, closed)</span>
+      <span><i class="sw" style="background:var(--rh);border-color:var(--rh-bd)"></i> Restricted holiday (RH)</span>
+      <span><i class="sw" style="background:var(--cl);border-color:var(--cl-bd)"></i> Casual leave (CL)</span>
+      <span><i class="sw" style="background:var(--el);border-color:var(--el-bd)"></i> Earned leave (EL)</span>
+      <span><i class="sw" style="box-shadow:0 0 0 2px var(--today);background:#fff"></i> Today</span>
+    </div>
+    <div class="hint"><b>How it works</b>
+      <ul>
+        <li>Click a weekday to cycle it: Working &rarr; Casual Leave &rarr; Earned Leave &rarr; Working.</li>
+        <li>On a listed Restricted Holiday the day keeps the holiday's name and cycles RH &rarr; CL &rarr; EL &rarr; RH. It never goes back to "Working".</li>
+        <li>CL and RH can be clubbed, and EL and RH can be clubbed, but CL and EL can never sit in the same run of leave days. Weekends and gazetted holidays in between count as part of the run.</li>
+        <li>Weekends can be marked as Earned Leave: click to toggle it on or off.</li>
+        <li>Gazetted holidays are fixed by the office calendar and can't be changed. Hover a day to see its name.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin:0 0 12px;font-family:'Fraunces',serif;font-weight:600;font-size:17px">Add or manage leaves</h3>
+    <div class="manage">
+      <input type="date" id="mDate">
+      <select id="mType">
+        <option value="cl">Casual Leave (CL)</option>
+        <option value="rh">Restricted Holiday (RH)</option>
+        <option value="el">Earned Leave (EL)</option>
+        <option value="gh">Gazetted Holiday (closed)</option>
+      </select>
+      <input class="lbl" type="text" id="mName" placeholder="Note (optional)">
+      <button id="mAdd">+ Mark day</button>
+      <button class="ghost" id="reloadBtn" title="Re-add any Patent Office 2026 holidays that are missing">Reload 2026 holidays</button>
+    </div>
+    <div class="mlist" id="mList"></div>
+  </div>
+
+  <div class="card">
+    <div class="summary">
+      <div class="sumcard">
+        <h3 id="sumMonthTitle">This month</h3>
+        <div class="sumrow"><span>Weekend days off</span><b id="smWk">0</b></div>
+        <div class="sumrow"><span>Gazetted holidays</span><b id="smGh">0</b></div>
+        <div class="sumrow"><span>Restricted holidays</span><b id="smRh">0</b></div>
+        <div class="sumrow"><span>Casual leave</span><b id="smCl">0</b></div>
+        <div class="sumrow"><span>Earned leave</span><b id="smEl">0</b></div>
+      </div>
+      <div class="sumcard">
+        <h3 id="sumYearTitle">This year</h3>
+        <div class="sumrow"><span>Gazetted holidays</span><b id="syGh">0</b></div>
+        <div class="sumrow"><span>Restricted holidays</span><b id="syRh">0</b></div>
+        <div class="sumrow"><span>Casual leave taken</span><b id="syCl">0</b></div>
+        <div class="sumrow"><span>Earned leave taken</span><b id="syEl">0</b></div>
+        <div class="sumrow"><span>Days worked</span><b id="syWork">0</b></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="dayov" id="dayOv" aria-hidden="true">
+  <div class="daybox" role="dialog" aria-modal="true" aria-labelledby="dayTitle">
+    <div class="dayh">
+      <button id="dayPrev" aria-label="Previous day">&lsaquo;</button>
+      <h3 id="dayTitle">Day</h3>
+      <button id="dayNext" aria-label="Next day">&rsaquo;</button>
+      <button id="dayClose" aria-label="Close">&times;</button>
+    </div>
+    <div class="daysub" id="daySub"></div>
+    <div class="dsec">Day type</div>
+    <div id="dayLeave"></div>
+    <div class="dsec">Tasks for this day</div>
+    <div id="dayTasks"></div>
+    <div class="dadd"><input type="text" id="dayNew" placeholder="Add a task for this day…" maxlength="200"><button id="dayAdd">Add</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  /* ===== Patent Office Delhi 2026 official holidays (from the circular) ===== */
+  const OFFICIAL=[
+    // Gazetted (office closed)
+    {d:'2026-01-26',t:'gh',n:'Republic Day'},
+    {d:'2026-03-04',t:'gh',n:'Holi'},
+    {d:'2026-03-21',t:'gh',n:'Id-ul-Fitr'},
+    {d:'2026-03-26',t:'gh',n:'Ram Navami'},
+    {d:'2026-03-31',t:'gh',n:'Mahavir Jayanti'},
+    {d:'2026-04-03',t:'gh',n:'Good Friday'},
+    {d:'2026-05-01',t:'gh',n:'Budha Purnima'},
+    {d:'2026-05-27',t:'gh',n:'Id-ul-Zuha (Bakrid)'},
+    {d:'2026-06-26',t:'gh',n:'Muharram'},
+    {d:'2026-08-15',t:'gh',n:'Independence Day'},
+    {d:'2026-08-26',t:'gh',n:'Milad-un-Nabi'},
+    {d:'2026-09-04',t:'gh',n:'Janmashtami'},
+    {d:'2026-10-02',t:'gh',n:"Mahatma Gandhi's Birthday"},
+    {d:'2026-10-20',t:'gh',n:'Dussehra'},
+    {d:'2026-11-08',t:'gh',n:'Diwali'},
+    {d:'2026-11-24',t:'gh',n:"Guru Nanak's Birthday"},
+    {d:'2026-12-25',t:'gh',n:'Christmas Day'},
+    // Restricted holidays
+    {d:'2026-01-01',t:'rh',n:"New Year's Day"},
+    {d:'2026-01-03',t:'rh',n:"Hazarat Ali's Birthday"},
+    {d:'2026-01-14',t:'rh',n:'Makar Sankranti / Pongal'},
+    {d:'2026-01-23',t:'rh',n:'Basant Panchami'},
+    {d:'2026-02-01',t:'rh',n:"Guru Ravi Das's Birthday"},
+    {d:'2026-02-12',t:'rh',n:'Swami Dayananda Saraswati Birthday'},
+    {d:'2026-02-15',t:'rh',n:'Maha Shivratri'},
+    {d:'2026-02-19',t:'rh',n:'Shivaji Jayanti'},
+    {d:'2026-03-03',t:'rh',n:'Holika Dahan / Dolyatra'},
+    {d:'2026-03-19',t:'rh',n:'Gudi Padava / Ugadi / Cheti Chand'},
+    {d:'2026-03-20',t:'rh',n:'Jamat-Ul-Vida'},
+    {d:'2026-04-05',t:'rh',n:'Easter Sunday'},
+    {d:'2026-04-14',t:'rh',n:'Vaisakhi / Vishu / Meshadi'},
+    {d:'2026-04-15',t:'rh',n:'Vaisakhadi / Bahag Bihu'},
+    {d:'2026-05-09',t:'rh',n:'Rabindranath Tagore Birthday'},
+    {d:'2026-07-16',t:'rh',n:'Rath Yatra'},
+    {d:'2026-08-15',t:'rh',n:'Parsi New Year / Nauraj'},
+    {d:'2026-08-26',t:'rh',n:'Onam'},
+    {d:'2026-08-28',t:'rh',n:'Raksha Bandhan'},
+    {d:'2026-09-14',t:'rh',n:'Ganesh Chaturthi'},
+    {d:'2026-10-18',t:'rh',n:'Dussehra (Saptami)'},
+    {d:'2026-10-19',t:'rh',n:'Dussehra (Mahashtami)'},
+    {d:'2026-10-20',t:'rh',n:'Dussehra (Mahanavami)'},
+    {d:'2026-10-26',t:'rh',n:"Maharishi Valmiki's Birthday"},
+    {d:'2026-10-29',t:'rh',n:'Karwa Chauth'},
+    {d:'2026-11-08',t:'rh',n:'Naraka Chaturdasi'},
+    {d:'2026-11-09',t:'rh',n:'Govardhan Puja'},
+    {d:'2026-11-11',t:'rh',n:'Bhai Duj'},
+    {d:'2026-11-15',t:'rh',n:'Chhath Puja'},
+    {d:'2026-11-24',t:'rh',n:'Guru Teg Bahadur Martyrdom Day'},
+    {d:'2026-12-23',t:'rh',n:"Hazarat Ali's Birthday"},
+    {d:'2026-12-24',t:'rh',n:'Christmas Eve'}
+  ];
+  const RH_DATES = new Set(OFFICIAL.filter(o=>o.t==='rh').map(o=>o.d));
+  const RH_NAMES = new Map(OFFICIAL.filter(o=>o.t==='rh').map(o=>[o.d,o.n]));
+
+  const SEED_KEY='calendar.seed', SEED_VER='ipo-2026.2';
+  const MARKS_KEY='calendar.marks.v1';
+
+  function pad(n){ return String(n).padStart(2,'0'); }
+  function iso(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+  function loadMarks(){ try{ const r=localStorage.getItem(MARKS_KEY); if(r){ const o=JSON.parse(r); if(o&&typeof o==='object') return o; } }catch(e){} return {}; }
+  function saveMarks(){ try{ localStorage.setItem(MARKS_KEY, JSON.stringify(marks)); }catch(e){} }
+  const TASKS_KEY='calendar.tasks.v1';
+  function loadTasks(){ try{ const r=localStorage.getItem(TASKS_KEY); if(r){ const o=JSON.parse(r); if(o&&typeof o==='object'&&!Array.isArray(o)) return o; } }catch(e){} return {}; }
+  let dayTasks=loadTasks();
+  function saveTasks(){ Object.keys(dayTasks).forEach(k=>{ if(!dayTasks[k]||!dayTasks[k].length) delete dayTasks[k]; }); try{ localStorage.setItem(TASKS_KEY, JSON.stringify(dayTasks)); }catch(e){} }
+  let marks = loadMarks();
+
+  // migrate any old string-form values to {t,n}
+  Object.keys(marks).forEach(k=>{ if(typeof marks[k]==='string') marks[k]={t:marks[k],n:''}; });
+
+  function seedOfficial(){
+    let changed=false;
+    OFFICIAL.forEach(o=>{ if(o.t==='gh' && !marks[o.d]){ marks[o.d]={t:'gh',n:o.n}; changed=true; } });
+    OFFICIAL.forEach(o=>{ if(o.t==='rh' && !marks[o.d]){ marks[o.d]={t:'rh',n:o.n}; changed=true; } });
+    if(changed) saveMarks();
+  }
+  if(localStorage.getItem(SEED_KEY)!==SEED_VER){
+    // Only adds official holidays that are missing — your own CL/EL marks are never wiped.
+    seedOfficial();
+    try{ localStorage.setItem(SEED_KEY,SEED_VER); }catch(e){}
+  }
+
+  const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  let view = new Date(); view.setDate(1);
+
+  function renderCounters(){
+    const now=new Date(), start=new Date(now.getFullYear(),0,1), yr=now.getFullYear();
+    const leap=((yr%4===0&&yr%100!==0)||yr%400===0), daysInYear=leap?366:365;
+    const dayOfYear=Math.floor((now-start)/86400000)+1, daysLeft=daysInYear-dayOfYear;
+    const mid=new Date(now); mid.setHours(24,0,0,0); let ms=mid-now;
+    const hh=pad(Math.floor(ms/3600000)); ms%=3600000; const mm=pad(Math.floor(ms/60000)); ms%=60000; const ss=pad(Math.floor(ms/1000));
+    const pct=(dayOfYear/daysInYear*100);
+    document.getElementById('ctrToday').innerHTML=now.getDate()+' <small>'+MONTHS[now.getMonth()].slice(0,3)+'</small>';
+    document.getElementById('ctrTodayK').textContent=now.toLocaleDateString(undefined,{weekday:'long'});
+    document.getElementById('ctrDay').innerHTML=dayOfYear+' <small>/ '+daysInYear+'</small>';
+    document.getElementById('ctrLeft').textContent=daysLeft;
+    document.getElementById('ctrTime').textContent=hh+':'+mm+':'+ss;
+    document.getElementById('ctrPct').textContent=pct.toFixed(1)+'%';
+    document.getElementById('ctrBar').style.width=pct.toFixed(1)+'%';
+  }
+  renderCounters(); setInterval(renderCounters,1000);
+
+  function esc(t){ return (t==null?'':String(t)).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+  let toastTimer=null;
+  function showToast(msg){
+    const el=document.getElementById('toast'); el.textContent=msg; el.classList.add('show');
+    clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('show'),2600);
+  }
+  function dateAdd(key,n){ const d=new Date(key+'T00:00:00'); d.setDate(d.getDate()+n); return iso(d); }
+  // Walk the contiguous run of days touching `key` (excluding key itself) and return the set of
+  // leave types (cl/rh/el) found in that run. A day continues the run if it is a weekend, a
+  // gazetted holiday, or a marked leave day — so a Friday CL and a Monday EL with the weekend
+  // in between count as the same run. An ordinary unmarked working day ends the run.
+  function leaveBlockTypes(key){
+    const types=new Set();
+    const LEAVE=['cl','rh','el'];
+    function continuesRun(k){
+      const dow=new Date(k+'T00:00:00').getDay();
+      if(dow===0||dow===6) return true;
+      return !!(marks[k] && (marks[k].t==='gh' || LEAVE.includes(marks[k].t)));
+    }
+    [-1,1].forEach(function(step){
+      let k=dateAdd(key,step);
+      for(let guard=0; guard<90 && continuesRun(k); guard++){
+        if(marks[k] && LEAVE.includes(marks[k].t)) types.add(marks[k].t);
+        k=dateAdd(k,step);
+      }
+    });
+    return types;
+  }
+  // Allowed leave types to APPLY (besides 'gh' which is fixed/seeded only) for a given date.
+  // RH can only ever be applied on a date the circular actually lists as a Restricted Holiday —
+  // and on those dates the day is always one of RH/CL/EL, named after that holiday; it never
+  // reverts to a plain "Working" day via the click-cycle.
+  function cycleStates(key){
+    return RH_DATES.has(key) ? ['rh','cl','el'] : ['','cl','el'];
+  }
+  // CL and EL can never sit in the same contiguous leave block; RH clubs fine with either.
+  function clubbingConflict(key,candidate){
+    if(candidate!=='cl' && candidate!=='el') return false;
+    const block=leaveBlockTypes(key);
+    return candidate==='cl' ? block.has('el') : block.has('cl');
+  }
+
+  function renderCalendar(){
+    const y=view.getFullYear(), mo=view.getMonth();
+    document.getElementById('monthLabel').textContent=MONTHS[mo]+' '+y;
+    const first=new Date(y,mo,1), offset=(first.getDay()+6)%7, dim=new Date(y,mo+1,0).getDate();
+    const todayIso=iso(new Date());
+    const grid=document.getElementById('grid'); grid.innerHTML='';
+    let smWk=0,smGh=0,smRh=0,smCl=0,smEl=0;
+
+    for(let i=0;i<offset;i++){ const c=document.createElement('div'); c.className='cell blank'; grid.appendChild(c); }
+    for(let d=1; d<=dim; d++){
+      const date=new Date(y,mo,d), key=iso(date), dow=date.getDay(), weekend=(dow===0||dow===6);
+      const mk=marks[key], t=mk?mk.t:null, nm=mk?(mk.n||''):'';
+      const c=document.createElement('div'); let cls='cell';
+      if(weekend){ cls+=' weekend'; smWk++; if(t==='gh')smGh++; else if(t==='rh')smRh++; else if(t==='el'){cls+=' el';smEl++;} }
+      else { cls+=' wkday'; if(t==='gh'){cls+=' gh';smGh++;} else if(t==='rh'){cls+=' rh';smRh++;} else if(t==='cl'){cls+=' cl';smCl++;} else if(t==='el'){cls+=' el';smEl++;} }
+      if(key===todayIso) cls+=' today';
+      c.className=cls;
+      if(nm){
+        let tip=nm+(t==='gh'?' (Gazetted holiday — fixed)':t==='rh'?' (Restricted holiday)':t==='cl'?' (Casual leave)':t==='el'?' (Earned leave)':'');
+        if(t==='gh' && RH_DATES.has(key)) tip+=' · also listed as Restricted Holiday: '+RH_NAMES.get(key);
+        c.title=tip;
+      }
+      let tag;
+      const stagText = t==='gh'?'Holiday':t==='rh'?'RH':t==='cl'?'CL':t==='el'?'EL':'';
+      if(nm) tag='<span class="tag">'+esc(nm)+(stagText?'<span class="stag">'+stagText+'</span>':'')+'</span>';
+      else if(t) tag='<span class="tag">'+t.toUpperCase()+'</span>';
+      else tag='';
+      const dtl=dayTasks[key]||[];
+      let tHtml='';
+      dtl.slice(0,3).forEach(x=>{ tHtml+='<span class="tl">'+esc(x.text)+'</span>'; });
+      if(dtl.length>3) tHtml+='<span class="tmore">+'+(dtl.length-3)+' more</span>';
+      if(dtl.length) tHtml+='<span class="tc">'+dtl.length+' task'+(dtl.length===1?'':'s')+'</span>';
+      c.innerHTML='<span class="d">'+d+'</span>'+tHtml+tag;
+      c.addEventListener('click',()=>openDay(key));
+      grid.appendChild(c);
+    }
+    document.getElementById('sumMonthTitle').textContent='This month — '+MONTHS[mo];
+    document.getElementById('smWk').textContent=smWk;
+    document.getElementById('smGh').textContent=smGh;
+    document.getElementById('smRh').textContent=smRh;
+    document.getElementById('smCl').textContent=smCl;
+    document.getElementById('smEl').textContent=smEl;
+    let yGh=0,yRh=0,yCl=0,yEl=0;
+    Object.keys(marks).forEach(k=>{ if(k.slice(0,4)===String(y)){ const tt=marks[k].t; if(tt==='gh')yGh++; else if(tt==='rh')yRh++; else if(tt==='cl')yCl++; else if(tt==='el')yEl++; } });
+    // "Days worked" = weekdays elapsed so far this year that aren't a holiday/RH/CL/EL.
+    const today=new Date(); today.setHours(0,0,0,0);
+    const yEnd = (y===today.getFullYear()) ? today : new Date(y,11,31);
+    let yWork=0;
+    for(let dt=new Date(y,0,1); dt<=yEnd; dt.setDate(dt.getDate()+1)){
+      const dow=dt.getDay(); if(dow===0||dow===6) continue;
+      const mt=marks[iso(dt)];
+      if(!mt || (mt.t!=='gh'&&mt.t!=='rh'&&mt.t!=='cl'&&mt.t!=='el')) yWork++;
+    }
+    document.getElementById('sumYearTitle').textContent='This year — '+y;
+    document.getElementById('syGh').textContent=yGh;
+    document.getElementById('syRh').textContent=yRh;
+    document.getElementById('syCl').textContent=yCl;
+    document.getElementById('syEl').textContent=yEl;
+    document.getElementById('syWork').textContent=yWork;
+    renderList();
+  }
+
+  function renderList(){
+    const list=document.getElementById('mList');
+    const ym=view.getFullYear()+'-'+pad(view.getMonth()+1);
+    const keys=Object.keys(marks).filter(k=>k.startsWith(ym)).sort();
+    if(!keys.length){ list.innerHTML='<div class="mempty">Nothing marked for '+MONTHS[view.getMonth()]+' '+view.getFullYear()+' yet.</div>'; return; }
+    list.innerHTML='';
+    keys.forEach(k=>{
+      const t=marks[k].t, nm=marks[k].n||'';
+      const dt=new Date(k+'T00:00:00');
+      const label=dt.toLocaleDateString(undefined,{weekday:'short',day:'2-digit',month:'short',year:'numeric'});
+      const badge=t==='gh'?'Holiday':t==='rh'?'RH':t==='el'?'EL':'CL';
+      const row=document.createElement('div'); row.className='mitem';
+      row.innerHTML='<span class="badge '+t+'">'+badge+'</span><span>'+label+'</span>'+
+        (nm?'<span class="nm">'+esc(nm)+'</span>':'')+
+        '<button class="rm" title="Remove" data-k="'+k+'">&times;</button>';
+      list.appendChild(row);
+    });
+    list.querySelectorAll('.rm').forEach(b=>b.addEventListener('click',e=>{ delete marks[e.currentTarget.dataset.k]; saveMarks(); renderCalendar(); }));
+  }
+
+
+  /* ===== Day panel: leave type + tasks for one date ===== */
+  let dayKey=null, editingTask=null;
+  const LV_LABEL={'':'Working day','cl':'Casual leave (CL)','el':'Earned leave (EL)','rh':'Restricted holiday (RH)'};
+  function leaveOptions(key){
+    const dow=new Date(key+'T00:00:00').getDay(), weekend=(dow===0||dow===6);
+    if(weekend) return RH_DATES.has(key) ? ['rh','el'] : ['','el'];
+    return cycleStates(key);
+  }
+  function openDay(key){ dayKey=key; editingTask=null; renderDay(); const ov=document.getElementById('dayOv'); ov.classList.add('open'); ov.setAttribute('aria-hidden','false'); }
+  function closeDay(){ const ov=document.getElementById('dayOv'); ov.classList.remove('open'); ov.setAttribute('aria-hidden','true'); dayKey=null; }
+  function applyLeave(key,candidate){
+    const cur=marks[key]?marks[key].t:'';
+    if(candidate===cur) return;
+    if(candidate===''){ delete marks[key]; saveMarks(); renderCalendar(); renderDay(); return; }
+    if(clubbingConflict(key,candidate)){
+      showToast(candidate==='cl'
+        ? "Can't apply CL here — it's in the same run as an Earned Leave day. CL and EL can't be clubbed."
+        : "Can't apply EL here — it's in the same run as a Casual Leave day. CL and EL can't be clubbed.");
+      return;
+    }
+    const origNote=marks[key]?(marks[key].n||''):'';
+    const noteFor=RH_DATES.has(key)?(RH_NAMES.get(key)||origNote):origNote;
+    marks[key]={t:candidate,n:noteFor};
+    saveMarks(); renderCalendar(); renderDay();
+  }
+  function renderDay(){
+    if(!dayKey) return;
+    const key=dayKey, d=new Date(key+'T00:00:00');
+    document.getElementById('dayTitle').textContent=d.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+    const mk=marks[key];
+    document.getElementById('daySub').textContent=mk&&mk.n?mk.n:'';
+    const lv=document.getElementById('dayLeave');
+    if(mk && mk.t==='gh'){
+      lv.innerHTML='<div class="lvfixed">Gazetted holiday'+(mk.n?' — '+esc(mk.n):'')+'. It is fixed and the office is closed.</div>';
+    } else {
+      const cur=mk?mk.t:'';
+      lv.innerHTML='<div class="lvrow">'+leaveOptions(key).map(o=>'<button type="button" data-lv="'+o+'" class="'+(cur===o?'on':'')+'">'+LV_LABEL[o]+'</button>').join('')+'</div>';
+      lv.querySelectorAll('[data-lv]').forEach(b=>b.addEventListener('click',()=>applyLeave(key,b.getAttribute('data-lv'))));
+    }
+    const list=dayTasks[key]||[], box=document.getElementById('dayTasks');
+    if(!list.length){ box.innerHTML='<div class="dnone">No tasks yet.</div>'; return; }
+    box.innerHTML=list.map(x=>{
+      if(editingTask===x.id) return '<div class="dtask" data-id="'+x.id+'"><input type="text" value="'+esc(x.text)+'" maxlength="200" data-edit><button data-a="save">Save</button><button data-a="cancel">Cancel</button></div>';
+      return '<div class="dtask" data-id="'+x.id+'"><span class="tx">'+esc(x.text)+'</span><button data-a="edit">Edit</button><button class="del" data-a="del">Delete</button></div>';
+    }).join('');
+    const inp=box.querySelector('[data-edit]'); if(inp){ inp.focus(); inp.setSelectionRange(inp.value.length,inp.value.length); }
+  }
+  function findTask(id){ const l=dayTasks[dayKey]||[]; for(let i=0;i<l.length;i++) if(l[i].id===id) return {l:l,i:i}; return null; }
+  document.getElementById('dayTasks').addEventListener('click',e=>{
+    const b=e.target.closest('[data-a]'); if(!b) return;
+    const row=b.closest('.dtask'), id=row.getAttribute('data-id'), f=findTask(id); if(!f) return;
+    const a=b.getAttribute('data-a');
+    if(a==='edit'){ editingTask=id; renderDay(); }
+    else if(a==='cancel'){ editingTask=null; renderDay(); }
+    else if(a==='save'){
+      const v=row.querySelector('[data-edit]').value.trim();
+      if(!v){ return; }
+      f.l[f.i].text=v; editingTask=null; saveTasks(); renderCalendar(); renderDay();
+    }
+    else if(a==='del'){ f.l.splice(f.i,1); saveTasks(); renderCalendar(); renderDay(); }
+  });
+  document.getElementById('dayTasks').addEventListener('keydown',e=>{
+    if(e.target.matches('[data-edit]')){
+      if(e.key==='Enter'){ e.preventDefault(); e.target.closest('.dtask').querySelector('[data-a=save]').click(); }
+      if(e.key==='Escape'){ e.stopPropagation(); editingTask=null; renderDay(); }
+    }
+  });
+  function addDayTask(){
+    const inp=document.getElementById('dayNew'), v=inp.value.trim(); if(!v||!dayKey){ inp.focus(); return; }
+    (dayTasks[dayKey]=dayTasks[dayKey]||[]).push({id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),text:v});
+    inp.value=''; saveTasks(); renderCalendar(); renderDay(); inp.focus();
+  }
+  document.getElementById('dayAdd').addEventListener('click',addDayTask);
+  document.getElementById('dayNew').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); addDayTask(); } });
+  document.getElementById('dayClose').addEventListener('click',closeDay);
+  document.getElementById('dayOv').addEventListener('click',e=>{ if(e.target.id==='dayOv') closeDay(); });
+  document.getElementById('dayPrev').addEventListener('click',()=>{ openDay(dateAdd(dayKey,-1)); });
+  document.getElementById('dayNext').addEventListener('click',()=>{ openDay(dateAdd(dayKey,1)); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape' && dayKey) closeDay(); });
+
+  document.getElementById('prev').addEventListener('click',()=>{ view.setMonth(view.getMonth()-1); renderCalendar(); });
+  document.getElementById('next').addEventListener('click',()=>{ view.setMonth(view.getMonth()+1); renderCalendar(); });
+  document.getElementById('todayBtn').addEventListener('click',()=>{ view=new Date(); view.setDate(1); renderCalendar(); });
+  document.getElementById('mAdd').addEventListener('click',()=>{
+    const v=document.getElementById('mDate').value; if(!v) return;
+    const type=document.getElementById('mType').value;
+    if(marks[v] && marks[v].t==='gh'){
+      showToast(type==='gh'
+        ? "That day is already marked as a gazetted holiday."
+        : "That day is a gazetted holiday ("+(marks[v].n||'closed')+") — it's fixed and can't be replaced by leave.");
+      return;
+    }
+    const vDow=new Date(v+'T00:00:00').getDay();
+    if(type==='cl' && (vDow===0||vDow===6)){
+      showToast("CL can't be applied on a weekend — weekends can only be marked as Earned Leave.");
+      return;
+    }
+    if(type==='rh' && !RH_DATES.has(v)){
+      showToast("That date isn't listed as a Restricted Holiday in the circular — RH can only be applied on official RH dates.");
+      return;
+    }
+    if(clubbingConflict(v,type)){
+      showToast(type==='cl'
+        ? "Can't apply CL here — it's next to an Earned Leave day. CL and EL can't be clubbed."
+        : "Can't apply EL here — it's next to a Casual Leave day. CL and EL can't be clubbed.");
+      return;
+    }
+    marks[v]={t:type, n: RH_DATES.has(v) ? (RH_NAMES.get(v)||'') : document.getElementById('mName').value.trim()};
+    document.getElementById('mName').value='';
+    saveMarks(); view=new Date(v+'T00:00:00'); view.setDate(1); renderCalendar();
+  });
+  document.getElementById('reloadBtn').addEventListener('click',()=>{ seedOfficial(); renderCalendar(); });
+
+  renderCalendar();
+</script>
+</body>
+</html>

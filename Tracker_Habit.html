@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Habit Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#faf8f3; --ink:#23222e; --muted:#76757f; --line:#e7e3da; --card:#fff;
+    --accent:#3E6E94; --accent-soft:#e1e9f0; --accent-ink:#28547a;
+    --shadow:0 1px 2px rgba(35,34,46,.05),0 10px 26px rgba(35,34,46,.07);
+    --mono:"IBM Plex Mono",ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:"Inter",system-ui,sans-serif;line-height:1.45}
+  .wrap{max-width:1180px;margin:0 auto;padding:24px 18px 64px}
+
+  .head{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 24px;
+    box-shadow:var(--shadow);position:relative;overflow:hidden;margin-bottom:18px;
+    display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+  .head .kicker{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+  .head h1{font-family:"Fraunces",serif;font-weight:700;font-size:clamp(24px,5vw,34px);margin:4px 0 6px}
+  .head p{margin:0;color:var(--muted);font-size:14px}
+  .head .strip{position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--accent),#6fc3b3)}
+  .legend{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+  .lg{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink);font-weight:600}
+  .lg .d{width:10px;height:10px;border-radius:3px}
+
+  .navbar{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+  .navbar button{font-family:"Inter";font-weight:600;font-size:13px;border:1px solid var(--line);background:var(--card);
+    color:var(--ink);width:34px;height:34px;border-radius:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s}
+  .navbar button:hover{background:#f6f4ee}
+  .navbar .month{font-family:"Fraunces",serif;font-weight:700;font-size:19px;min-width:190px}
+  .navbar .today-btn{width:auto;padding:0 14px;font-size:12px;color:var(--accent-ink);border-color:var(--accent-soft)}
+  .navbar .spacer{flex:1}
+
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 16px;box-shadow:var(--shadow)}
+  .kpi .lbl{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+  .kpi .num{font-family:var(--mono);font-weight:600;font-size:25px;color:var(--accent-ink);line-height:1;margin-top:7px}
+  .kpi .num span{font-size:13px;color:var(--accent);font-weight:600}
+  .kpi .meta{font-size:10.5px;color:var(--muted);margin-top:5px}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:16px 18px;margin-bottom:14px}
+  .card-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+  .card-h .t{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .card-h .r{font-size:11.5px;color:var(--muted)}
+  #chart{width:100%;height:130px;display:block}
+  .chart-empty{height:130px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12.5px}
+
+  .grid-card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+  .grid-scroll{overflow-x:auto}
+  table{border-collapse:separate;border-spacing:0;width:100%}
+  thead th{position:sticky;top:0;background:var(--card);z-index:3}
+  th,td{padding:0}
+  th.corner{position:sticky;left:0;z-index:5;background:var(--card);text-align:left;padding:12px 14px;min-width:310px;width:310px;border-bottom:1.5px solid var(--line)}
+  th.corner .ttl{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  th.day{width:25px;min-width:25px;text-align:center;border-bottom:1.5px solid var(--line);padding:7px 0 8px}
+  th.day .wd{display:block;font-family:var(--mono);font-size:8px;color:var(--muted);text-transform:uppercase}
+  th.day .dn{display:block;font-family:var(--mono);font-size:10px;color:var(--ink);font-weight:600;margin-top:1px}
+  th.day.wknd,td.cell.wknd{background:#faf7f0}
+  th.day.today{background:var(--accent-soft);border-bottom:2px solid var(--accent)}
+  th.day.today .dn{color:var(--accent-ink)}
+  th.prog{position:sticky;right:0;z-index:5;background:var(--card);width:118px;min-width:118px;text-align:left;padding:9px 14px;border-bottom:1.5px solid var(--line)}
+  th.prog .ttl{font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+
+  tr.grouprow td{background:#f6f4ee;padding:6px 14px;border-bottom:1px solid var(--line)}
+  tr.grouprow .gname{font-family:"Fraunces",serif;font-weight:700;font-size:12px;letter-spacing:.04em;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+  tr.grouprow .gname .gd{width:11px;height:11px;border-radius:3px}
+  td.name{position:sticky;left:0;z-index:2;background:var(--card);min-width:310px;width:310px;padding:6px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+  .name-in{display:flex;align-items:center;gap:8px;min-height:36px}
+  .drag-handle{flex:0 0 auto;color:#c9c5b8;font-size:15px;cursor:grab;line-height:1;user-select:none}
+  .drag-handle:hover{color:var(--muted)}
+  tr.habit.dragging{opacity:.4}
+  tr.habit.drag-over-top td{box-shadow:inset 0 2px 0 0 var(--accent);}
+  tr.habit.drag-over-bottom td{box-shadow:inset 0 -2px 0 0 var(--accent);}
+  .name-in .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+  .name-in .txt{font-size:12.5px;font-weight:500;outline:none;border-radius:4px;padding:2px 3px;flex:1}
+  .time-badge{flex:0 0 auto;font-family:var(--mono);font-size:9px;font-weight:600;color:var(--muted);
+    background:#f2efe7;border-radius:5px;padding:2px 6px;white-space:nowrap}
+  .name-in .txt:focus{background:#f6f4ee}
+  .name-in .del{opacity:0;border:none;background:none;color:var(--muted);cursor:pointer;font-size:14px;line-height:1;padding:2px 4px;border-radius:4px;flex-shrink:0}
+  tr.habit:hover .name-in .del{opacity:1}
+  .name-in .edit{opacity:0;border:none;background:none;color:var(--muted);cursor:pointer;font-size:12.5px;line-height:1;padding:2px 5px;border-radius:4px;flex-shrink:0}
+  tr.habit:hover .name-in .edit{opacity:1}
+  .name-in .edit:hover{color:var(--accent-ink);background:var(--accent-soft)}
+  .name-in.editing{gap:6px;flex-wrap:wrap}
+  .name-in.editing .edit-group{font-family:"Inter";font-size:11px;border:1px solid var(--line);border-radius:6px;padding:4px 3px;flex:0 0 auto;max-width:66px}
+  .name-in.editing .edit-time{font-family:var(--mono);font-size:10.5px;border:1px solid var(--line);border-radius:6px;padding:5px 6px;flex:0 0 auto;width:92px}
+  .name-in.editing .edit-name{font-family:"Inter";font-size:12.5px;border:1px solid var(--line);border-radius:6px;padding:5px 6px;flex:1;min-width:90px}
+  .name-in.editing input:focus,.name-in.editing select:focus{outline:none;border-color:var(--accent)}
+  .name-in .edit-done{border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer;font-size:12px;
+    line-height:1;padding:5px 7px;border-radius:6px;flex:0 0 auto}
+  .name-in .edit-done:hover{filter:brightness(.95)}
+  .name-in .del:hover{color:#c0444a;background:#fbeaea}
+
+  td.cell{border-bottom:1px solid var(--line);border-left:1px solid #f2efe7;text-align:center;vertical-align:middle}
+  .box{width:18px;height:18px;margin:0 auto;border:1.5px solid var(--line);border-radius:5px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .06s}
+  .box:hover{border-color:var(--muted)}
+  .box:active{transform:scale(.88)}
+  td.cell.on .box{background:var(--gct);border-color:var(--gc)}
+  td.cell.on .box::after{content:"✓";color:var(--gc);font-size:11px;font-weight:800;line-height:1}
+  td.cell.future .box{opacity:.4}
+  td.cell.today{box-shadow:inset 2px 0 0 var(--accent-soft),inset -2px 0 0 var(--accent-soft)}
+
+  td.prog{position:sticky;right:0;z-index:2;background:var(--card);width:118px;min-width:118px;padding:5px 14px;border-bottom:1px solid var(--line);border-left:1.5px solid var(--line)}
+  .prog-row{display:flex;align-items:center;gap:8px}
+  .prog-num{font-family:var(--mono);font-size:11px;font-weight:600;color:var(--ink);min-width:20px}
+  .prog-bar{flex:1;height:6px;background:#f2efe7;border-radius:4px;overflow:hidden}
+  .prog-bar i{display:block;height:100%;border-radius:4px}
+  .prog-pct{font-family:var(--mono);font-size:9px;color:var(--muted);min-width:26px;text-align:right}
+
+  .addbar{display:flex;align-items:center;gap:9px;padding:12px 14px;border-top:1px solid var(--line);flex-wrap:wrap}
+  .addbar select,.addbar input{font-family:"Inter";font-size:12.5px;border:1px solid var(--line);border-radius:8px;padding:7px 9px;color:var(--ink);background:var(--card)}
+  .addbar input{flex:1;min-width:160px}
+  .addbar .add{background:var(--accent);color:#fff;border:1px solid var(--accent);font-weight:600;cursor:pointer;padding:8px 16px;border-radius:8px;font:inherit;font-size:12.5px}
+  .addbar .add:hover{filter:brightness(.96)}
+  .addbar .hint{font-size:10.5px;color:var(--muted);margin-left:auto}
+
+  .foot{display:flex;justify-content:space-between;align-items:center;margin-top:18px;font-family:var(--mono);font-size:9.5px;color:var(--muted);letter-spacing:.06em;flex-wrap:wrap;gap:8px}
+
+  @media (max-width:640px){
+    .head h1{font-size:26px} .kpis{grid-template-columns:1fr 1fr}
+  }
+  /* ---- Plan & Rules panel ---- */
+  details.plan{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);margin-top:18px;overflow:hidden}
+  details.plan>summary{cursor:pointer;list-style:none;padding:16px 20px;font-family:"Fraunces",serif;font-weight:600;font-size:17px;display:flex;align-items:center;gap:10px}
+  details.plan>summary::-webkit-details-marker{display:none}
+  details.plan>summary:after{content:"▾";margin-left:auto;color:var(--muted);transition:.15s}
+  details.plan[open]>summary:after{transform:rotate(180deg)}
+  details.plan>summary small{font:600 12px "Inter",sans-serif;color:var(--muted)}
+  .plan-body{padding:4px 20px 20px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .plan-sec{border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+  .plan-sec.wide{grid-column:1/-1}
+  .plan-sec h3{margin:0 0 10px;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-ink)}
+  .plan-goal{font-family:"Fraunces",serif;font-size:16px;margin:0 0 12px}
+  .plan-sec ul{margin:0;padding-left:18px;font-size:13.5px} .plan-sec li{margin:5px 0}
+  .plan-sec .sub{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:12px 0 4px}
+  .ta-row{display:grid;grid-template-columns:130px 1fr 64px;gap:10px;align-items:center;margin:7px 0;font-size:13px}
+  .ta-row .bar{height:10px;background:#eceae4;border-radius:6px;overflow:hidden}
+  .ta-row .bar span{display:block;height:100%;background:var(--accent);border-radius:6px}
+  .ta-row .hrs{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+  .ta-row.free .bar span{background:#c9c6bd}
+  .ta-total{border-top:1px solid var(--line);margin-top:10px;padding-top:10px;display:flex;justify-content:space-between;font-size:13px;font-weight:700}
+  .ta-note{font-size:11.5px;color:var(--muted);margin:8px 0 0}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chips span{background:var(--accent-soft);color:var(--accent-ink);font-size:12.5px;font-weight:600;border-radius:999px;padding:5px 12px}
+  @media (max-width:760px){.plan-body{grid-template-columns:1fr}.ta-row{grid-template-columns:100px 1fr 56px}}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f6b5e">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script src="nav.js"></script>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="head">
+    <div>
+      <div class="kicker">Personal Performance Protocol</div>
+      <h1>Habit Tracker</h1>
+      <p>Check off each non-negotiable, every day. Your habits will determine your future.</p>
+    </div>
+    <div class="legend" id="legend"></div>
+    <div class="strip"></div>
+  </div>
+
+  <div class="navbar">
+    <button id="prev" aria-label="Previous month">‹</button>
+    <div class="month" id="monthLabel">—</div>
+    <button id="next" aria-label="Next month">›</button>
+    <button class="today-btn" id="todayBtn">Today</button>
+    <div class="spacer"></div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="lbl">Today</div><div class="num" id="kToday">0<span>/0</span></div><div class="meta" id="kTodayMeta">habits done</div></div>
+    <div class="kpi"><div class="lbl">This month</div><div class="num" id="kMonth">0<span>%</span></div><div class="meta" id="kMonthMeta">overall completion</div></div>
+    <div class="kpi"><div class="lbl">Day streak</div><div class="num" id="kStreak">0<span> d</span></div><div class="meta">consecutive days ≥ 80%</div></div>
+    <div class="kpi"><div class="lbl">Perfect days</div><div class="num" id="kPerfect">0</div><div class="meta">every habit complete</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><span class="t">Completion Trend</span><span class="r" id="chartRange">— daily %</span></div>
+    <svg id="chart" viewBox="0 0 1000 130" preserveAspectRatio="none"></svg>
+    <div class="chart-empty" id="chartEmpty" style="display:none;">Mark some habits to see your trend build through the month.</div>
+  </div>
+
+  <div class="grid-card">
+    <div class="grid-scroll">
+      <table id="grid"></table>
+    </div>
+    <div class="addbar">
+      <select id="addGroup"></select>
+      <input id="addTime" type="text" placeholder="Time (optional)" style="max-width:120px">
+      <input id="addName" type="text" placeholder="Add a new habit…" maxlength="48">
+      <button class="add" id="addBtn">Add habit</button>
+      <span class="hint">Hover a row for ✎ edit (name, time, group) or ✕ delete · drag a row (⠿) to reorder · use Backup/Restore/OneDrive Sync above for your data</span>
+    </div>
+  </div>
+
+  <details class="plan" id="plan">
+    <summary>Plan &amp; Rules <small>time allocation · goals · daily non-negotiables</small></summary>
+    <div class="plan-body">
+      <div class="plan-sec wide">
+        <h3>Goal</h3>
+        <p class="plan-goal">Reach 74–75 kg while building elite mastery in patent examination, patent drafting, and IP law.</p>
+        <div class="plan-cols" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px">
+          <div><div class="sub" style="margin-top:0">Physical targets</div><ul>
+            <li>90 kg → 74–75 kg</li><li>Maintain muscle</li><li>Deficit protocol</li><li>Daily walking — morning + evening</li><li>Strength 6×/wk</li></ul></div>
+          <div><div class="sub" style="margin-top:0">Tracking &amp; optimization</div><ul>
+            <li>Monitor scale weight weekly</li><li>Track waist metrics and clothing fit</li></ul></div>
+          <div><div class="sub" style="margin-top:0">Nutrition &amp; fitness discipline</div><ul>
+            <li>Zero oil at dinner, zero added sugar</li><li>No cheat meals — allowed only on reaching 74–75 kg</li></ul></div>
+        </div>
+      </div>
+
+      <div class="plan-sec">
+        <h3>Time allocation <span style="text-transform:none;letter-spacing:0;font-weight:600;color:var(--muted)">· from your habit times</span></h3>
+        <div id="taRows"></div>
+        <div class="ta-total"><span>Scheduled</span><span id="taTotal">—</span></div>
+        <p class="ta-note">Calculated from habits that have a time range. Commute, breaks and personal time aren't habits, so they fall under "Unscheduled".</p>
+      </div>
+
+      <div class="plan-sec">
+        <h3>Daily non-negotiables</h3>
+        <ul>
+          <li><b>Sleep window:</b> 10:00 PM – 6:00 AM, protected.</li>
+          <li><b>Movement:</b> morning walk + strength, evening speed walks.</li>
+          <li><b>Deep work:</b> 1:30–5:30 PM study block, minimal distraction.</li>
+          <li><b>Dinner:</b> one major meal — see the Diet Plan.</li>
+        </ul>
+        <div class="sub">Always on</div>
+        <div class="chips"><span>4–5 L water</span><span>Supplements D3 · K2 · Ca</span><span>Minoxidil + face pack</span><span>Brush twice</span><span>Recovery drink</span></div>
+      </div>
+    </div>
+  </details>
+
+  <div class="foot">
+    <span>DAILY OPERATING SYSTEM · HABIT TRACKER</span>
+    <span>BODY · MIND · FUEL · CARE</span>
+  </div>
+
+</div>
+
+<script>
+/* ---------- storage (plain localStorage — Backup/Restore/Sync live in the shared nav bar) ---------- */
+const Store = {
+  async get(key){ try{ return localStorage.getItem(key); }catch(e){ return null; } },
+  async set(key,val){ try{ localStorage.setItem(key,val); }catch(e){} }
+};
+
+/* ---------- groups & defaults ---------- */
+const GROUPS = {
+  Body: {color:'#5F9C93', tint:'#E0EDEB'},
+  Mind: {color:'#3E6E94', tint:'#E1E9F0'},
+  Fuel: {color:'#B0822A', tint:'#F2E9D6'},
+  Care: {color:'#9B7BA0', tint:'#ECE4EE'},
+};
+const GROUP_ORDER = ['Body','Mind','Fuel','Care'];
+
+const OLD_DEFAULT_NAMES = ['Fasted walk — 10 km','Strength training','Abs circuit','Evening walk — 7 km',
+  'Study Block A — deep work','Study Block B — evening','Study Block C — night','Water — 4–5 L',
+  'Black coffee — no sugar','Clean diet — no sugar/fried/maida','Kitchen closed by 7 PM',
+  'Supplements — D3·K2·Ca','Minoxidil + face pack','Brush ×2'];
+
+const PREV_DEFAULT_NAMES = ['Water — 4–5 L','Morning walk + dumbbell','AM skincare (face pack, serum, moisturizer, sunscreen)',
+  'Newspaper & daily planning','Protein / sattu breakfast','Black coffee — no sugar','Office work — FER/SER drafting',
+  'Study block','Evening walk + resistance training','Recovery drink','PM skincare + Minoxidil',
+  'Dinner — zero oil, zero grains','Supplements — D3·K2·Ca','Kitchen closed by 8 PM','Evening speed walk ×2',
+  'Brush ×2','Sleep by 10:00 PM (8 hrs)'];
+
+// The 18-item set shipped just before this text-wording update.
+const PREV2_DEFAULT_NAMES = ['Warm water with lemon','Water — 4–5 L','Morning walk + dumbbell',
+  'AM skincare (face pack, serum, moisturizer, sunscreen)','Newspaper & daily planning','Protein / sattu breakfast',
+  'Black coffee — no sugar','Office work — FER/SER drafting','Study block','Evening walk + resistance training',
+  'Recovery drink','PM skincare + Minoxidil','Dinner — zero oil, zero grains','Supplements — D3·K2·Ca',
+  'Kitchen closed by 8 PM','Evening speed walk ×2','Brush ×2','Sleep by 10:00 PM (8 hrs)'];
+
+// The 17-item set shipped before the December 2026 routine update.
+const PREV3_DEFAULT_NAMES = ['Warm Lemon Water — 4–5 L','Morning walk + dumbbell',
+  'AM skincare (cleanser, Besan+Haldi+Curd mask, ice dip, Vitamin C, moisturiser, sunscreen, eye cream, SPF lip balm)',
+  "Newspaper & Day's Schedule",'Protein / Sattu Drink','Black coffee — no sugar','Office work — FER/SER drafting',
+  'Study Block','Evening walk + resistance training','Recovery drink',
+  'PM skincare (cleanser, mask, ice dip, night serum, eye cream, moisturiser, thick lip balm) + Minoxidil',
+  'Dinner — zero oil, zero grains','Supplements — D3·K2·Ca, Minoxidil tablet','Kitchen closed by 8 PM',
+  'Post-dinner speed walk','Teeth brush ×2','Sleep by 10:00 PM (8 hrs)'];
+
+const KNOWN_DEFAULT_SETS = [OLD_DEFAULT_NAMES, PREV_DEFAULT_NAMES, PREV2_DEFAULT_NAMES, PREV3_DEFAULT_NAMES];
+
+// [group, name, time-label] — order here IS the display order: a straight
+// chronological run through the day, not grouped by category.
+const DEFAULT_HABITS = [
+  ['Fuel',  'Warm Lemon Water — 4–5 L',                                              'All day'],
+  ['Fuel',  'Clean diet — no sugar, fried food or maida',                            'All day'],
+  ['Body',  'Morning walk/run',                                                      '6:30–7:30 AM'],
+  ['Body',  'Workout (your plan)',                                                   '7:30–8:00 AM'],
+  ['Fuel',  'Batch drink — curd 800g + sattu 120g + 2 whey',                         '8:00 AM'],
+  ['Care',  'AM skincare (cleanser, Besan+Haldi+Curd mask, ice dip, Vitamin C, moisturiser, sunscreen, eye cream, SPF lip balm)', '8:00–8:30 AM'],
+  ['Mind',  "Newspaper & Day's Schedule",                                            '8:30–10:00 AM'],
+  ['Fuel',  'Black coffee — no sugar, none after 3 PM',                              'Until 3 PM'],
+  ['Mind',  'Office work — FER/SER drafting',                                        '10:30 AM–1:00 PM'],
+  ['Mind',  'Study Block A — deep work',                                             '1:30–3:30 PM'],
+  ['Mind',  'Study Block B',                                                         '3:30–5:30 PM'],
+  ['Body',  'Evening speed walk',                                                    '6:00–6:45 PM'],
+  ['Body',  'Workout (your plan)',                                                   '6:45–7:15 PM'],
+  ['Fuel',  'Post-workout shake — 1 whey',                                           'After workout'],
+  ['Care',  'PM skincare (cleanser, mask, ice dip, night serum, eye cream, moisturiser, thick lip balm) + Minoxidil', '7:15–7:30 PM'],
+  ['Fuel',  'The one meal — dal, sabzi, soya, soup, salad (rice sometimes)',         '7:30–8:00 PM'],
+  ['Care',  'Supplements — D3, K2, Ca, Minoxidil, Hair Gummies, Multi-vitamin',      'With dinner'],
+  ['Fuel',  'Kitchen closed by 8 PM',                                                '8:00 PM'],
+  ['Body',  'Easy walk after dinner',                                                '8:00–8:45 PM'],
+  ['Mind',  'Study Block C',                                                         '8:45–10:00 PM'],
+  ['Care',  'Teeth brush ×2',                                                        'AM & PM'],
+  ['Care',  'Sleep by 10:00 PM (8 hrs)',                                             '10:00 PM'],
+];
+
+
+/* ---------- Plan & Rules: time allocation from habit time labels ---------- */
+function parseRangeHours(t){
+  if(!t) return null;
+  const m = String(t).replace(/\u2013|\u2014/g,'-').match(/(\d{1,2})(?::(\d{2}))?\s*(AM|PM)?\s*-\s*(\d{1,2})(?::(\d{2}))?\s*(AM|PM)/i);
+  if(!m) return null;
+  const to24=(h,mi,ap)=>{h=+h%12; if(/pm/i.test(ap)) h+=12; return h*60+(+mi||0);};
+  const endAp=m[6], startAp=m[3]||m[6];
+  let a=to24(m[1],m[2],startAp), b=to24(m[4],m[5],endAp);
+  if(b<=a) b+=24*60;
+  return (b-a)/60;
+}
+function categoryOf(h){
+  const n=(h.name||'').toLowerCase();
+  if(/sleep/.test(n)) return 'Sleep';
+  if(h.group==='Body') return 'Exercise / Walking';
+  if(/office/.test(n)) return 'Office Work';
+  if(/study/.test(n)) return 'Study';
+  if(h.group==='Care') return 'Grooming / Routine';
+  if(/dinner|breakfast|lunch|meal/.test(n)) return 'Meals';
+  if(/newspaper|plan/.test(n)) return 'Planning';
+  return 'Other';
+}
+function fmtHrs(x){ return (Math.round(x*10)/10).toString().replace(/\.0$/,'')+' hr'+(x===1?'':'s'); }
+function renderPlan(){
+  const box=document.getElementById('taRows'); if(!box) return;
+  const tot={};
+  habits.forEach(h=>{
+    let hrs=parseRangeHours(h.time);
+    if(hrs==null && /sleep/i.test(h.name||'')){ const m=(h.name||'').match(/\((\d+(?:\.\d+)?)\s*hrs?\)/i); if(m) hrs=+m[1]; }
+    if(!hrs) return;
+    const c=categoryOf(h); tot[c]=(tot[c]||0)+hrs;
+  });
+  const order=['Sleep','Exercise / Walking','Office Work','Study','Grooming / Routine','Meals','Planning','Other'];
+  const rows=order.filter(c=>tot[c]).map(c=>[c,tot[c],false]);
+  const used=rows.reduce((a,r)=>a+r[1],0);
+  rows.push(['Unscheduled',Math.max(0,24-used),true]);
+  box.innerHTML=rows.map(r=>'<div class="ta-row'+(r[2]?' free':'')+'"><span>'+r[0]+'</span><div class="bar"><span style="width:'+Math.min(100,r[1]/24*100)+'%"></span></div><span class="hrs">'+fmtHrs(r[1])+'</span></div>').join('');
+  document.getElementById('taTotal').textContent=fmtHrs(used)+' of 24';
+}
+
+/* ---------- state ---------- */
+const NOW = new Date(); // today's real date
+let viewYear = NOW.getFullYear();
+let viewMonth = NOW.getMonth();
+let habits = [];
+let checks = {}; // { habitId: { day: true } }
+let editingId = null; // id of the habit currently in inline edit mode, or null
+
+const uid = () => 'h_' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+const monthKey = () => viewYear + '-' + String(viewMonth+1).padStart(2,'0');
+const daysInMonth = (y,m) => new Date(y, m+1, 0).getDate();
+const WD = ['S','M','T','W','T','F','S'];
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const isCurrentMonth = () => viewYear===NOW.getFullYear() && viewMonth===NOW.getMonth();
+const elapsedDays = () => isCurrentMonth() ? NOW.getDate() : daysInMonth(viewYear,viewMonth);
+
+/* ---------- load / save ---------- */
+async function loadHabits(){
+  const raw = await Store.get('ht:habits');
+  if (raw){ try{ habits = JSON.parse(raw); }catch(e){ habits=[]; } }
+  const matchesSet = (names) => habits && habits.length === names.length &&
+    names.every((n,i)=> habits[i] && habits[i].name === n);
+  const isStaleDefault = KNOWN_DEFAULT_SETS.some(matchesSet);
+  if (!habits || !habits.length || isStaleDefault){
+    habits = DEFAULT_HABITS.map(([g,n,t]) => ({id:uid(), group:g, name:n, time:t}));
+    await saveHabits();
+  }
+}
+async function saveHabits(){ await Store.set('ht:habits', JSON.stringify(habits)); }
+async function loadChecks(){
+  const raw = await Store.get('ht:checks:'+monthKey());
+  if (raw){ try{ checks = JSON.parse(raw); }catch(e){ checks={}; } } else { checks = {}; }
+}
+async function saveChecks(){ await Store.set('ht:checks:'+monthKey(), JSON.stringify(checks)); }
+
+/* ---------- derived ---------- */
+function doneForHabit(h){
+  const c = checks[h.id]||{}; let n=0;
+  const dim = daysInMonth(viewYear,viewMonth);
+  for (let d=1; d<=dim; d++) if (c[d]) n++;
+  return n;
+}
+function doneForDay(d){ let n=0; for (const h of habits) if (checks[h.id] && checks[h.id][d]) n++; return n; }
+function dailyPercents(){
+  const out=[]; const tot=habits.length||1; const upto=elapsedDays();
+  for (let d=1; d<=upto; d++) out.push(Math.round(doneForDay(d)/tot*100));
+  return out;
+}
+
+/* ---------- render: legend & add-group ---------- */
+function renderStatic(){
+  const lg = document.getElementById('legend');
+  lg.innerHTML = GROUP_ORDER.map(g=>`<span class="lg"><span class="d" style="background:${GROUPS[g].color}"></span>${g}</span>`).join('');
+  const sel = document.getElementById('addGroup');
+  sel.innerHTML = GROUP_ORDER.map(g=>`<option value="${g}">${g}</option>`).join('');
+}
+
+/* ---------- render grid ---------- */
+function renderGrid(){
+  const dim = daysInMonth(viewYear,viewMonth);
+  const tbl = document.getElementById('grid');
+  let html = '<thead><tr>';
+  html += '<th class="corner"><span class="ttl">Habit</span></th>';
+  for (let d=1; d<=dim; d++){
+    const dow = new Date(viewYear,viewMonth,d).getDay();
+    const wknd = (dow===0||dow===6) ? ' wknd' : '';
+    const today = (isCurrentMonth() && d===NOW.getDate()) ? ' today' : '';
+    html += `<th class="day${wknd}${today}"><span class="wd">${WD[dow]}</span><span class="dn">${d}</span></th>`;
+  }
+  html += '<th class="prog"><span class="ttl">Done</span></th></tr></thead><tbody>';
+
+  for (const h of habits){
+    const g = GROUPS[h.group] ? h.group : 'Body';
+    const gc = GROUPS[g].color, gct = GROUPS[g].tint;
+    html += `<tr class="habit" data-h="${h.id}" draggable="${editingId!==h.id}" style="--gc:${gc};--gct:${gct}">`;
+    if (editingId === h.id){
+      const groupOpts = GROUP_ORDER.map(go=>`<option value="${go}"${go===g?' selected':''}>${go}</option>`).join('');
+      html += `<td class="name" colspan="1"><div class="name-in editing">`+
+        `<select class="edit-group" data-h="${h.id}">${groupOpts}</select>`+
+        `<input class="edit-time" data-h="${h.id}" type="text" value="${escapeHtml(h.time||'')}" placeholder="Time (optional)">`+
+        `<input class="edit-name" data-h="${h.id}" type="text" value="${escapeHtml(h.name)}" placeholder="Habit name">`+
+        `<button class="edit-done" data-h="${h.id}" title="Done editing">&#10003;</button>`+
+        `</div></td>`;
+    } else {
+      html += `<td class="name"><div class="name-in"><span class="drag-handle" title="Drag to reorder">&#10495;</span><span class="dot" style="background:${gc}"></span>`+
+        (h.time ? `<span class="time-badge">${escapeHtml(h.time)}</span>` : '') +
+        `<span class="txt" data-h="${h.id}">${escapeHtml(h.name)}</span>`+
+        `<button class="edit" data-h="${h.id}" title="Edit habit">&#9998;</button>`+
+        `<button class="del" data-h="${h.id}" title="Delete habit">✕</button></div></td>`;
+    }
+    for (let d=1; d<=dim; d++){
+      const dow = new Date(viewYear,viewMonth,d).getDay();
+      const wknd = (dow===0||dow===6) ? ' wknd' : '';
+      const today = (isCurrentMonth() && d===NOW.getDate()) ? ' today' : '';
+      const future = (isCurrentMonth() && d>NOW.getDate()) ? ' future' : '';
+      const on = (checks[h.id] && checks[h.id][d]) ? ' on' : '';
+      html += `<td class="cell${wknd}${today}${future}${on}" data-h="${h.id}" data-d="${d}"><div class="box"></div></td>`;
+    }
+    html += `<td class="prog" id="prog-${h.id}">${progInner(h)}</td>`;
+    html += '</tr>';
+  }
+  html += '</tbody>';
+  tbl.innerHTML = html;
+  renderPlan();
+}
+function progInner(h){
+  const done = doneForHabit(h);
+  const denom = elapsedDays()||1;
+  const pct = Math.round(done/denom*100);
+  const gc = GROUPS[h.group].color;
+  return `<div class="prog-row"><span class="prog-num">${done}</span><span class="prog-bar"><i style="width:${Math.min(pct,100)}%;background:${gc}"></i></span><span class="prog-pct">${pct}%</span></div>`;
+}
+
+/* ---------- render KPIs + chart ---------- */
+function renderDerived(){
+  const tot = habits.length||1;
+  const kT = document.getElementById('kToday');
+  if (isCurrentMonth()){
+    const dt = doneForDay(NOW.getDate());
+    kT.innerHTML = `${dt}<span>/${tot}</span>`;
+    document.getElementById('kTodayMeta').textContent = dt===tot ? 'all done — perfect day' : 'habits done';
+  } else {
+    kT.innerHTML = `—`; document.getElementById('kTodayMeta').textContent = 'not current month';
+  }
+  const upto = elapsedDays();
+  let checked=0; for (let d=1; d<=upto; d++) checked += doneForDay(d);
+  const monthPct = Math.round(checked/((tot*upto)||1)*100);
+  document.getElementById('kMonth').innerHTML = `${monthPct}<span>%</span>`;
+  document.getElementById('kMonthMeta').textContent = `${checked} of ${tot*upto} possible`;
+  let perfect=0, streak=0, run=0;
+  for (let d=1; d<=upto; d++){
+    const dc = doneForDay(d);
+    if (dc===tot && tot>0) perfect++;
+    if (dc/tot >= 0.8 && tot>0) run++; else run=0;
+    streak = Math.max(streak, run);
+  }
+  let cur=0; for (let d=upto; d>=1; d--){ if (doneForDay(d)/tot>=0.8 && tot>0) cur++; else break; }
+  document.getElementById('kStreak').innerHTML = `${cur}<span> d</span>`;
+  document.getElementById('kPerfect').textContent = perfect;
+  renderChart();
+}
+
+function renderChart(){
+  const data = dailyPercents();
+  const svg = document.getElementById('chart');
+  const empty = document.getElementById('chartEmpty');
+  const anyData = data.some(v=>v>0);
+  if (!data.length || !anyData){ svg.style.display='none'; empty.style.display='flex'; document.getElementById('chartRange').textContent='— daily %'; return; }
+  svg.style.display='block'; empty.style.display='none';
+  const W=1000,H=130,pad=14, padB=18, padT=10;
+  const n = data.length;
+  const dim = daysInMonth(viewYear,viewMonth);
+  const x = i => pad + (dim<=1?0:(i/(dim-1)))*(W-2*pad);
+  const y = v => (H-padB) - (v/100)*(H-padB-padT);
+  let line='', area='';
+  data.forEach((v,i)=>{ const px=x(i), py=y(v); line += (i===0?'M':'L')+px.toFixed(1)+' '+py.toFixed(1)+' '; });
+  area = line + 'L'+x(n-1).toFixed(1)+' '+(H-padB)+' L'+x(0).toFixed(1)+' '+(H-padB)+' Z';
+  const grid = [0,50,100].map(v=>`<line x1="${pad}" y1="${y(v)}" x2="${W-pad}" y2="${y(v)}" stroke="#EEF1F4" stroke-width="1"/><text x="${W-pad+1}" y="${y(v)+3}" font-family="IBM Plex Mono" font-size="9" fill="#A9B3BD" text-anchor="start">${v}</text>`).join('');
+  let marker='';
+  if (isCurrentMonth()){
+    const i = NOW.getDate()-1; if (i<data.length){ const px=x(i), py=y(data[i]); marker=`<line x1="${px}" y1="${padT}" x2="${px}" y2="${H-padB}" stroke="#3E6E94" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="${px}" cy="${py}" r="3.5" fill="#3E6E94"/>`; }
+  }
+  svg.innerHTML = `<defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3E6E94" stop-opacity="0.22"/><stop offset="1" stop-color="#3E6E94" stop-opacity="0.02"/></linearGradient></defs>${grid}<path d="${area}" fill="url(#ag)"/><path d="${line}" fill="none" stroke="#28547a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${marker}`;
+  const avg = Math.round(data.reduce((a,b)=>a+b,0)/data.length);
+  document.getElementById('chartRange').textContent = `avg ${avg}% · days 1–${n}`;
+}
+
+/* ---------- helpers ---------- */
+function escapeHtml(s){ return s.replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+/* ---------- events ---------- */
+function bind(){
+  document.getElementById('prev').onclick = async ()=>{ viewMonth--; if(viewMonth<0){viewMonth=11;viewYear--;} await changeMonth(); };
+  document.getElementById('next').onclick = async ()=>{ viewMonth++; if(viewMonth>11){viewMonth=0;viewYear++;} await changeMonth(); };
+  document.getElementById('todayBtn').onclick = async ()=>{ viewYear=NOW.getFullYear(); viewMonth=NOW.getMonth(); await changeMonth(); };
+
+  const grid = document.getElementById('grid');
+  grid.addEventListener('click', async (e)=>{
+    const cell = e.target.closest('td.cell');
+    if (cell){
+      const id=cell.dataset.h, d=+cell.dataset.d;
+      if(!checks[id]) checks[id]={};
+      if(checks[id][d]){ delete checks[id][d]; cell.classList.remove('on'); }
+      else { checks[id][d]=true; cell.classList.add('on'); }
+      await saveChecks();
+      const h = habits.find(x=>x.id===id);
+      document.getElementById('prog-'+id).innerHTML = progInner(h);
+      renderDerived();
+      return;
+    }
+    const del = e.target.closest('.del');
+    if (del){ await deleteHabit(del.dataset.h); return; }
+
+    const editBtn = e.target.closest('.edit');
+    if (editBtn){ editingId = editBtn.dataset.h; renderGrid(); return; }
+
+    const doneBtn = e.target.closest('.edit-done');
+    if (doneBtn){ await commitEdit(doneBtn.dataset.h); return; }
+  });
+  grid.addEventListener('keydown', async (e)=>{
+    if ((e.target.classList.contains('edit-name') || e.target.classList.contains('edit-time')) && e.key==='Enter'){
+      e.preventDefault(); await commitEdit(e.target.dataset.h);
+    }
+  });
+
+  async function commitEdit(id){
+    const h = habits.find(x=>x.id===id); if(!h) return;
+    const row = grid.querySelector(`tr.habit[data-h="${id}"]`); if(!row) return;
+    const name = row.querySelector('.edit-name').value.trim();
+    const time = row.querySelector('.edit-time').value.trim();
+    const group = row.querySelector('.edit-group').value;
+    if (name) h.name = name;
+    h.time = time;
+    h.group = group;
+    editingId = null;
+    await saveHabits();
+    renderGrid(); renderDerived();
+  }
+
+  // ---- drag-to-reorder ----
+  let dragId = null;
+  grid.addEventListener('dragstart', (e)=>{
+    const row = e.target.closest('tr.habit'); if(!row) return;
+    dragId = row.dataset.h;
+    row.classList.add('dragging');
+    e.dataTransfer.effectAllowed = 'move';
+    try{ e.dataTransfer.setData('text/plain', dragId); }catch(err){}
+  });
+  grid.addEventListener('dragover', (e)=>{
+    const row = e.target.closest('tr.habit'); if(!row || !dragId || row.dataset.h===dragId) return;
+    e.preventDefault();
+    const rect = row.getBoundingClientRect();
+    const before = (e.clientY - rect.top) < rect.height/2;
+    row.classList.toggle('drag-over-top', before);
+    row.classList.toggle('drag-over-bottom', !before);
+  });
+  grid.addEventListener('dragleave', (e)=>{
+    const row = e.target.closest('tr.habit'); if(!row) return;
+    row.classList.remove('drag-over-top','drag-over-bottom');
+  });
+  grid.addEventListener('drop', async (e)=>{
+    const row = e.target.closest('tr.habit'); if(!row || !dragId) return;
+    e.preventDefault();
+    const targetId = row.dataset.h;
+    row.classList.remove('drag-over-top','drag-over-bottom');
+    if (targetId === dragId) return;
+    const before = row.classList.contains('drag-over-top') ||
+      (e.clientY - row.getBoundingClientRect().top) < row.getBoundingClientRect().height/2;
+    const fromIdx = habits.findIndex(h=>h.id===dragId);
+    if (fromIdx===-1) return;
+    const [moved] = habits.splice(fromIdx,1);
+    let toIdx = habits.findIndex(h=>h.id===targetId);
+    if (!before) toIdx += 1;
+    habits.splice(toIdx,0,moved);
+    await saveHabits();
+    renderGrid(); renderDerived();
+  });
+  grid.addEventListener('dragend', ()=>{
+    dragId = null;
+    grid.querySelectorAll('tr.habit').forEach(r=>r.classList.remove('dragging','drag-over-top','drag-over-bottom'));
+  });
+
+  document.getElementById('addBtn').onclick = addHabit;
+  document.getElementById('addName').addEventListener('keydown', e=>{ if(e.key==='Enter') addHabit(); });
+}
+
+async function addHabit(){
+  const name = document.getElementById('addName').value.trim();
+  const group = document.getElementById('addGroup').value;
+  const time = document.getElementById('addTime').value.trim();
+  if(!name) return;
+  habits.push({id:uid(), group, name, time});
+  document.getElementById('addName').value=''; document.getElementById('addTime').value='';
+  await saveHabits();
+  renderGrid(); renderDerived();
+}
+async function deleteHabit(id){
+  habits = habits.filter(h=>h.id!==id);
+  delete checks[id];
+  await saveHabits(); await saveChecks();
+  renderGrid(); renderDerived();
+}
+async function changeMonth(){
+  document.getElementById('monthLabel').textContent = MONTHS[viewMonth]+' '+viewYear;
+  await loadChecks();
+  renderGrid(); renderDerived();
+}
+
+/* ---------- init ---------- */
+(async function init(){
+  renderStatic();
+  await loadHabits();
+  document.getElementById('monthLabel').textContent = MONTHS[viewMonth]+' '+viewYear;
+  await loadChecks();
+  bind();
+  renderGrid();
+  renderDerived();
+})();
+</script>
+</body>
+</html>

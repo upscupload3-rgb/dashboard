@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exam Ledger — Government Exam Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F3EEE4;
+    --ink:#1F2A24;
+    --ink-soft:#4A5A50;
+    --line:#C9BFA8;
+    --maroon:#7A2E2E;
+    --maroon-deep:#5B2020;
+    --gold:#A9802F;
+    --green:#3D6B4C;
+    --green-soft:#E4EEE3;
+    --amber:#9C6B1F;
+    --amber-soft:#F3E6CB;
+    --blue:#2E4F6B;
+    --blue-soft:#E1E9EF;
+    --card:#FBF8F1;
+    --shadow: 2px 2px 0 var(--line);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    background-image:
+      linear-gradient(var(--paper),var(--paper)),
+      repeating-linear-gradient(0deg, rgba(122,46,46,0.025) 0px, rgba(122,46,46,0.025) 1px, transparent 1px, transparent 28px);
+    color:var(--ink);
+    font-family: 'Inter', system-ui, sans-serif;
+    min-height:100vh;
+  }
+  .display{
+    font-family:'Fraunces',Georgia,serif;
+  }
+  header.masthead{
+    border-bottom:3px double var(--maroon);
+    padding:28px 32px 18px;
+    background:var(--card);
+  }
+  .masthead-inner{
+    max-width:1180px;
+    margin:0 auto;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    flex-wrap:wrap;
+    gap:14px;
+  }
+  .seal{
+    display:flex;
+    align-items:center;
+    gap:14px;
+  }
+  .seal-mark{
+    width:54px;height:54px;
+    border-radius:50%;
+    border:2px solid var(--maroon);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Fraunces',Georgia,serif;
+    font-weight:700;
+    color:var(--maroon);
+    font-size:20px;
+    flex:none;
+    background:
+      repeating-conic-gradient(from 0deg, var(--maroon) 0deg 4deg, transparent 4deg 18deg);
+    background-color:var(--card);
+  }
+  .seal-mark span{
+    background:var(--card);
+    width:42px;height:42px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+  }
+  h1{
+    font-family:'Fraunces',Georgia,serif;
+    font-size:30px;
+    margin:0;
+    letter-spacing:0.5px;
+    color:var(--maroon-deep);
+  }
+  .subtitle{
+    margin:2px 0 0;
+    font-size:12.5px;
+    color:var(--ink-soft);
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+  }
+  .file-no{
+    font-size:11.5px;
+    color:var(--ink-soft);
+    text-align:right;
+    line-height:1.6;
+  }
+  .file-no b{color:var(--ink);}
+
+  main{
+    max-width:1180px;
+    margin:0 auto;
+    padding:26px 32px 80px;
+  }
+
+  /* Summary strip */
+  .summary{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:14px;
+    margin-bottom:24px;
+  }
+  .summary .stat{
+    background:var(--card);
+    border:1px solid var(--line);
+    box-shadow:var(--shadow);
+    padding:14px 16px;
+    position:relative;
+  }
+  .summary .stat .count{
+    font-family:'Fraunces',Georgia,serif;
+    font-size:28px;
+    font-weight:700;
+  }
+  .summary .stat .label{
+    font-size:11px;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin-top:2px;
+  }
+  .summary .stat.upcoming .count{color:var(--blue);}
+  .summary .stat.applied .count{color:var(--amber);}
+  .summary .stat.appeared .count{color:var(--maroon);}
+  .summary .stat.result .count{color:var(--green);}
+
+  /* Toolbar */
+  .toolbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:12px;
+    margin-bottom:18px;
+    border-top:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+    padding:10px 0;
+  }
+  .filters{
+    display:flex;
+    gap:6px;
+    flex-wrap:wrap;
+  }
+  .filters button{
+    font-family:inherit;
+    font-size:11.5px;
+    letter-spacing:0.5px;
+    text-transform:uppercase;
+    background:none;
+    border:1px solid var(--line);
+    padding:6px 12px;
+    cursor:pointer;
+    color:var(--ink-soft);
+  }
+  .filters button.active{
+    background:var(--maroon);
+    border-color:var(--maroon);
+    color:var(--card);
+  }
+  .actions{display:flex;gap:8px;flex-wrap:wrap;}
+  button.btn, .btn{
+    font-family:inherit;
+    font-size:12px;
+    letter-spacing:0.5px;
+    padding:8px 14px;
+    border:1px solid var(--ink);
+    background:var(--card);
+    color:var(--ink);
+    cursor:pointer;
+    text-transform:uppercase;
+  }
+  .btn.primary{
+    background:var(--maroon);
+    border-color:var(--maroon);
+    color:var(--card);
+  }
+  .btn:hover{ filter:brightness(0.95); }
+  .btn.small{ padding:5px 10px; font-size:11px; }
+
+  /* Entry list */
+  #entries{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+  }
+  .entry{
+    background:var(--card);
+    border:1px solid var(--line);
+    box-shadow:var(--shadow);
+  }
+  .entry-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    padding:14px 18px;
+    cursor:pointer;
+  }
+  .entry-head-left{display:flex;align-items:center;gap:14px;min-width:0;}
+  .stamp{
+    font-size:10px;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    padding:4px 9px;
+    border:1px solid currentColor;
+    white-space:nowrap;
+    flex:none;
+  }
+  .stamp.Upcoming{color:var(--blue); background:var(--blue-soft);}
+  .stamp.Applied{color:var(--amber); background:var(--amber-soft);}
+  .stamp.Appeared{color:var(--maroon); background:#F1E2E2;}
+  .stamp.Result-Declared{color:var(--green); background:var(--green-soft);}
+
+  .entry-title{
+    font-family:'Fraunces',Georgia,serif;
+    font-size:18px;
+    font-weight:700;
+    color:var(--ink);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .entry-sub{
+    font-size:11.5px;
+    color:var(--ink-soft);
+    margin-top:2px;
+  }
+  .entry-head-right{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex:none;
+  }
+  .next-date{
+    font-size:11.5px;
+    text-align:right;
+    color:var(--ink-soft);
+    line-height:1.4;
+  }
+  .next-date b{ color:var(--ink); display:block; font-size:13px;}
+  .chevron{
+    font-size:16px;
+    color:var(--ink-soft);
+    transition:transform 0.15s ease;
+  }
+  .entry.open .chevron{ transform:rotate(90deg); }
+
+  .entry-body{
+    display:none;
+    padding:0 18px 18px;
+    border-top:1px dashed var(--line);
+  }
+  .entry.open .entry-body{ display:block; }
+
+  .body-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:18px;
+    margin-top:16px;
+  }
+  .field-block h4{
+    margin:0 0 8px;
+    font-size:10.5px;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    color:var(--maroon);
+    border-bottom:1px solid var(--line);
+    padding-bottom:4px;
+  }
+  .kv{
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    font-size:12.5px;
+    padding:3px 0;
+    color:var(--ink-soft);
+  }
+  .kv b{color:var(--ink); font-weight:600; text-align:right;}
+  .kv a{ color:var(--blue); }
+  .stage-row{
+    display:flex;
+    justify-content:space-between;
+    font-size:12.5px;
+    padding:3px 0;
+  }
+  .stage-pill{
+    font-size:10px;
+    padding:1px 7px;
+    border:1px solid var(--line);
+    text-transform:uppercase;
+  }
+  .stage-pill.done{ border-color:var(--green); color:var(--green); }
+  .stage-pill.pending{ color:var(--ink-soft); }
+  .notes-box{
+    font-size:12.5px;
+    color:var(--ink-soft);
+    white-space:pre-wrap;
+    line-height:1.5;
+  }
+  .entry-footer{
+    display:flex;
+    justify-content:flex-end;
+    gap:8px;
+    margin-top:16px;
+    padding-top:12px;
+    border-top:1px solid var(--line);
+  }
+
+  .empty-state{
+    text-align:center;
+    padding:60px 20px;
+    color:var(--ink-soft);
+    border:1px dashed var(--line);
+    background:var(--card);
+  }
+  .empty-state .display{ font-size:20px; color:var(--ink); margin-bottom:6px;}
+
+  /* Modal */
+  .modal-overlay{
+    display:none;
+    position:fixed; inset:0;
+    background:rgba(31,42,36,0.55);
+    z-index:50;
+    align-items:flex-start;
+    justify-content:center;
+    overflow-y:auto;
+    padding:40px 16px;
+  }
+  .modal-overlay.open{ display:flex; }
+  .modal{
+    background:var(--paper);
+    border:1px solid var(--ink);
+    box-shadow:4px 4px 0 var(--maroon-deep);
+    width:100%;
+    max-width:760px;
+    padding:0;
+  }
+  .modal-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:18px 24px;
+    border-bottom:2px double var(--maroon);
+  }
+  .modal-head h2{
+    font-family:'Fraunces',Georgia,serif;
+    margin:0;
+    font-size:20px;
+    color:var(--maroon-deep);
+  }
+  .modal-close{
+    background:none;border:none;
+    font-size:20px;cursor:pointer;color:var(--ink-soft);
+    font-family:inherit;
+  }
+  .modal-body{ padding:22px 24px; }
+  fieldset{
+    border:1px solid var(--line);
+    margin:0 0 18px;
+    padding:14px 16px 16px;
+  }
+  legend{
+    font-size:10.5px;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    color:var(--maroon);
+    padding:0 6px;
+  }
+  .form-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px 16px;
+  }
+  .form-grid.cols-3{ grid-template-columns:1fr 1fr 1fr; }
+  .form-field{ display:flex; flex-direction:column; gap:4px; }
+  .form-field.full{ grid-column:1/-1; }
+  label{
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.5px;
+    color:var(--ink-soft);
+  }
+  input, select, textarea{
+    font-family:inherit;
+    font-size:13px;
+    padding:8px 9px;
+    border:1px solid var(--line);
+    background:var(--card);
+    color:var(--ink);
+  }
+  input:focus, select:focus, textarea:focus{
+    outline:2px solid var(--maroon);
+    outline-offset:0;
+  }
+  textarea{ resize:vertical; min-height:60px; }
+  .stage-input-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:6px 0;
+    font-size:12.5px;
+  }
+  .stage-input-row label.inline{
+    display:flex; align-items:center; gap:6px;
+    text-transform:none; letter-spacing:0; font-size:12.5px; color:var(--ink);
+  }
+  .modal-footer{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:16px 24px 22px;
+    border-top:1px solid var(--line);
+  }
+  .hint{ font-size:11px; color:var(--ink-soft); }
+
+  .confirm-box{
+    background:var(--card);
+    border:1px solid var(--ink);
+    box-shadow:4px 4px 0 var(--maroon-deep);
+    max-width:380px;
+    padding:20px;
+  }
+  .confirm-box p{ font-size:13px; line-height:1.5; }
+  .confirm-actions{ display:flex; justify-content:flex-end; gap:8px; margin-top:14px; }
+
+  #toast{
+    position:fixed;
+    bottom:24px; left:50%;
+    transform:translateX(-50%) translateY(20px);
+    background:var(--ink);
+    color:var(--paper);
+    font-size:12.5px;
+    padding:10px 18px;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity 0.2s ease, transform 0.2s ease;
+    z-index:100;
+    letter-spacing:0.3px;
+  }
+  #toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+  footer.page-footer{
+    max-width:1180px;
+    margin:0 auto;
+    padding:0 32px 50px;
+    font-size:11px;
+    color:var(--ink-soft);
+    text-align:center;
+  }
+
+  @media (max-width: 880px){
+    .summary{ grid-template-columns:repeat(2,1fr); }
+    .body-grid{ grid-template-columns:1fr; }
+    .form-grid, .form-grid.cols-3{ grid-template-columns:1fr; }
+    .entry-head{ flex-wrap:wrap; }
+    .next-date{ text-align:left; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ transition:none !important; }
+  }
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f6b5e">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script src="nav.js"></script>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="seal">
+      <div class="seal-mark"><span>EL</span></div>
+      <div>
+        <h1>Exam Ledger</h1>
+        <p class="subtitle">Personal Register of Government Examinations</p>
+      </div>
+    </div>
+    <div class="file-no">
+      Register maintained locally on this device<br>
+      <b id="entryCountLabel">0 entries on file</b>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <section class="summary" id="summary">
+    <div class="stat upcoming"><div class="count" id="countUpcoming">0</div><div class="label">Upcoming</div></div>
+    <div class="stat applied"><div class="count" id="countApplied">0</div><div class="label">Applied</div></div>
+    <div class="stat appeared"><div class="count" id="countAppeared">0</div><div class="label">Appeared</div></div>
+    <div class="stat result"><div class="count" id="countResult">0</div><div class="label">Result Declared</div></div>
+  </section>
+
+  <div class="toolbar">
+    <div class="filters" id="filters">
+      <button class="active" data-filter="All">All</button>
+      <button data-filter="Upcoming">Upcoming</button>
+      <button data-filter="Applied">Applied</button>
+      <button data-filter="Appeared">Appeared</button>
+      <button data-filter="Result Declared">Result Declared</button>
+    </div>
+    <div class="actions">
+      <button class="btn" id="linkFileBtn">⛓ Link to File</button>
+      <button class="btn" id="importBtn">Import JSON</button>
+      <button class="btn" id="exportBtn">Export JSON</button>
+      <button class="btn primary" id="addBtn">+ Add Exam</button>
+      <input type="file" id="importFile" accept="application/json" style="display:none;">
+    </div>
+  </div>
+
+  <div id="linkStatus" style="display:none; font-size:11.5px; color:var(--green); margin:-10px 0 18px; padding:8px 12px; background:var(--green-soft); border:1px solid var(--green);"></div>
+  <div id="linkUnsupported" style="display:none; font-size:11.5px; color:var(--amber); margin:-10px 0 18px; padding:8px 12px; background:var(--amber-soft); border:1px solid var(--amber);">
+    Direct file-linking isn't supported in this browser (works in Chrome / Edge). Please use Export / Import JSON instead.
+  </div>
+
+  <div id="entries"></div>
+
+  <div class="empty-state" id="emptyState" style="display:none;">
+    <div class="display">No entries on file yet</div>
+    <p>Add your first government exam to begin the register, or import a previously exported JSON file.</p>
+  </div>
+
+</main>
+
+<footer class="page-footer">
+  Data lives only in this browser tab session and the files you export — use "Export JSON" regularly to keep a backup.
+</footer>
+
+<!-- Add/Edit Modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="modalTitle">Add Exam Entry</h2>
+      <button class="modal-close" id="modalClose">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="examForm">
+        <fieldset>
+          <legend>Basic Details</legend>
+          <div class="form-grid">
+            <div class="form-field full">
+              <label for="f_name">Exam Name *</label>
+              <input type="text" id="f_name" required placeholder="e.g. UPSC Civil Services 2026">
+            </div>
+            <div class="form-field">
+              <label for="f_org">Conducting Body</label>
+              <input type="text" id="f_org" placeholder="e.g. UPSC / SSC / State PSC">
+            </div>
+            <div class="form-field">
+              <label for="f_status">Status *</label>
+              <select id="f_status" required>
+                <option value="Upcoming">Upcoming</option>
+                <option value="Applied">Applied</option>
+                <option value="Appeared">Appeared</option>
+                <option value="Result Declared">Result Declared</option>
+              </select>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Important Dates</legend>
+          <div class="form-grid cols-3">
+            <div class="form-field">
+              <label for="f_dateNotification">Notification Date</label>
+              <input type="date" id="f_dateNotification">
+            </div>
+            <div class="form-field">
+              <label for="f_dateDeadline">Application Deadline</label>
+              <input type="date" id="f_dateDeadline">
+            </div>
+            <div class="form-field">
+              <label for="f_dateExam">Exam Date</label>
+              <input type="date" id="f_dateExam">
+            </div>
+            <div class="form-field">
+              <label for="f_dateAdmit">Admit Card Date</label>
+              <input type="date" id="f_dateAdmit">
+            </div>
+            <div class="form-field">
+              <label for="f_dateResult">Result Date</label>
+              <input type="date" id="f_dateResult">
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Application Details</legend>
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="f_regNo">Registration / Roll Number</label>
+              <input type="text" id="f_regNo" placeholder="e.g. REG123456">
+            </div>
+            <div class="form-field">
+              <label for="f_loginNote">Login Details Note</label>
+              <input type="text" id="f_loginNote" placeholder="e.g. login via registered email, see notes file">
+            </div>
+            <div class="form-field">
+              <label for="f_feeStatus">Fee Status</label>
+              <select id="f_feeStatus">
+                <option value="Not Applicable">Not Applicable</option>
+                <option value="Pending">Pending</option>
+                <option value="Paid">Paid</option>
+                <option value="Refunded">Refunded</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="f_feeAmount">Fee Amount</label>
+              <input type="text" id="f_feeAmount" placeholder="e.g. ₹250">
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Exam Stage Tracking</legend>
+          <div class="stage-input-row">
+            <label class="inline"><input type="checkbox" id="f_stagePrelims"> Prelims cleared / completed</label>
+          </div>
+          <div class="stage-input-row">
+            <label class="inline"><input type="checkbox" id="f_stageMains"> Mains cleared / completed</label>
+          </div>
+          <div class="stage-input-row">
+            <label class="inline"><input type="checkbox" id="f_stageInterview"> Interview / Document Verification cleared</label>
+          </div>
+          <div class="stage-input-row">
+            <label class="inline"><input type="checkbox" id="f_stageFinal"> Final selection / allotment</label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Links</legend>
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="f_linkNotification">Official Notification</label>
+              <input type="url" id="f_linkNotification" placeholder="https://...">
+            </div>
+            <div class="form-field">
+              <label for="f_linkAdmit">Admit Card Portal</label>
+              <input type="url" id="f_linkAdmit" placeholder="https://...">
+            </div>
+            <div class="form-field full">
+              <label for="f_linkResult">Result Portal</label>
+              <input type="url" id="f_linkResult" placeholder="https://...">
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Notes / Remarks</legend>
+          <div class="form-field full">
+            <textarea id="f_notes" placeholder="Anything else worth remembering about this exam..."></textarea>
+          </div>
+        </fieldset>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <span class="hint">* required field</span>
+      <div>
+        <button class="btn" id="cancelBtn">Cancel</button>
+        <button class="btn primary" id="saveBtn">Save Entry</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Delete confirm -->
+<div class="modal-overlay" id="confirmOverlay">
+  <div class="confirm-box">
+    <h2 style="font-family:'Fraunces',Georgia,serif;font-size:17px;margin:0 0 8px;color:var(--maroon-deep);">Remove this entry?</h2>
+    <p>This will permanently delete this exam record from your current register. Export a backup first if you may need it later.</p>
+    <div class="confirm-actions">
+      <button class="btn" id="confirmCancel">Cancel</button>
+      <button class="btn primary" id="confirmDelete">Delete</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(function(){
+  let entries = [];
+  let editingId = null;
+  let deletingId = null;
+  let currentFilter = 'All';
+  let linkedFileHandle = null;
+  let linkedFileName = null;
+  let autoSaving = false;
+
+  // Mirror entries into local storage so the shell can back up / sync this page
+  // alongside the others. The "Link to File" feature continues to work too.
+  const EXAM_LS_KEY = 'examLedger.v1';
+  function persistLocal(){ try{ localStorage.setItem(EXAM_LS_KEY, JSON.stringify(entries)); }catch(e){} }
+
+  const $ = (id) => document.getElementById(id);
+  const fsApiSupported = typeof window.showOpenFilePicker === 'function';
+
+  function setLinkStatus(msg){
+    const el = $('linkStatus');
+    if(msg){ el.textContent = msg; el.style.display = 'block'; }
+    else{ el.style.display = 'none'; }
+  }
+
+  async function linkToFile(){
+    if(!fsApiSupported){
+      showToast('File-linking not supported in this browser — use Export/Import instead');
+      return;
+    }
+    try{
+      const [handle] = await window.showOpenFilePicker({
+        types: [{ description: 'Exam Ledger JSON', accept: { 'application/json': ['.json'] } }],
+        excludeAcceptAllOption: false,
+        multiple: false
+      });
+      const perm = await handle.requestPermission({ mode: 'readwrite' });
+      if(perm !== 'granted'){
+        showToast('Write permission was not granted');
+        return;
+      }
+      // Try reading existing content first
+      const file = await handle.getFile();
+      const text = await file.text();
+      linkedFileHandle = handle;
+      linkedFileName = handle.name;
+
+      if(text && text.trim().length){
+        try{
+          const parsed = JSON.parse(text);
+          const incoming = Array.isArray(parsed) ? parsed : parsed.entries;
+          if(Array.isArray(incoming)){
+            entries = incoming.map(normalizeEntry);
+            showToast('Linked and loaded ' + entries.length + ' entries from ' + linkedFileName);
+          } else {
+            showToast('Linked to ' + linkedFileName + ' (file had no entries — will write fresh data on next change)');
+          }
+        } catch(e){
+          showToast('Linked to ' + linkedFileName + ' (existing content unreadable — will overwrite on next change)');
+        }
+      } else {
+        showToast('Linked to ' + linkedFileName + ' (empty file — will populate on next change)');
+      }
+
+      setLinkStatus('Linked to "' + linkedFileName + '" — changes now auto-save directly to this file.');
+      $('linkUnsupported').style.display = 'none';
+      $('linkFileBtn').textContent = '⛓ Re-link File';
+      render();
+    } catch(err){
+      if(err.name !== 'AbortError'){
+        showToast('Could not link file: ' + err.message);
+      }
+    }
+  }
+
+  async function autoSaveToLinkedFile(){
+    persistLocal();
+    if(!linkedFileHandle) return;
+    autoSaving = true;
+    try{
+      const writable = await linkedFileHandle.createWritable();
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        source: 'Exam Ledger',
+        entries
+      };
+      await writable.write(JSON.stringify(payload, null, 2));
+      await writable.close();
+      setLinkStatus('Linked to "' + linkedFileName + '" — saved ' + new Date().toLocaleTimeString() + '.');
+    } catch(err){
+      setLinkStatus('Linked to "' + linkedFileName + '" — last auto-save FAILED (' + err.message + '). Use Export JSON as backup.');
+    } finally {
+      autoSaving = false;
+    }
+  }
+
+  function normalizeEntry(e){
+    return {
+      id: e.id || uid(),
+      name: e.name || 'Untitled Exam',
+      org: e.org || '',
+      status: ['Upcoming','Applied','Appeared','Result Declared'].includes(e.status) ? e.status : 'Upcoming',
+      dateNotification: e.dateNotification || '',
+      dateDeadline: e.dateDeadline || '',
+      dateExam: e.dateExam || '',
+      dateAdmit: e.dateAdmit || '',
+      dateResult: e.dateResult || '',
+      regNo: e.regNo || '',
+      loginNote: e.loginNote || '',
+      feeStatus: e.feeStatus || 'Not Applicable',
+      feeAmount: e.feeAmount || '',
+      stagePrelims: !!e.stagePrelims,
+      stageMains: !!e.stageMains,
+      stageInterview: !!e.stageInterview,
+      stageFinal: !!e.stageFinal,
+      linkNotification: e.linkNotification || '',
+      linkAdmit: e.linkAdmit || '',
+      linkResult: e.linkResult || '',
+      notes: e.notes || ''
+    };
+  }
+
+  function uid(){ return 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+  function statusClass(s){ return s.replace(/\s+/g,'-'); }
+
+  function fmtDate(d){
+    if(!d) return null;
+    const dt = new Date(d + 'T00:00:00');
+    if(isNaN(dt)) return null;
+    return dt.toLocaleDateString(undefined,{ day:'2-digit', month:'short', year:'numeric' });
+  }
+
+  // Determine the most relevant "next date" to show on collapsed card per status
+  function nextDateFor(e){
+    const map = {
+      'Upcoming': [['Application Deadline', e.dateDeadline], ['Notification', e.dateNotification]],
+      'Applied': [['Exam Date', e.dateExam], ['Admit Card', e.dateAdmit]],
+      'Appeared': [['Result Date', e.dateResult]],
+      'Result Declared': [['Result Date', e.dateResult]]
+    };
+    const candidates = map[e.status] || [];
+    for(const [label, val] of candidates){
+      if(val) return { label, value: fmtDate(val) };
+    }
+    return null;
+  }
+
+  function render(){
+    const list = $('entries');
+    const empty = $('emptyState');
+    list.innerHTML = '';
+
+    const filtered = entries.filter(e => currentFilter === 'All' || e.status === currentFilter);
+
+    $('entryCountLabel').textContent = entries.length + (entries.length === 1 ? ' entry on file' : ' entries on file');
+
+    // summary counts
+    $('countUpcoming').textContent = entries.filter(e=>e.status==='Upcoming').length;
+    $('countApplied').textContent = entries.filter(e=>e.status==='Applied').length;
+    $('countAppeared').textContent = entries.filter(e=>e.status==='Appeared').length;
+    $('countResult').textContent = entries.filter(e=>e.status==='Result Declared').length;
+
+    if(filtered.length === 0){
+      empty.style.display = 'block';
+      empty.querySelector('.display').textContent = entries.length === 0 ? 'No entries on file yet' : 'No entries match this filter';
+      empty.querySelector('p').textContent = entries.length === 0
+        ? 'Add your first government exam to begin the register, or import a previously exported JSON file.'
+        : 'Try a different filter, or add a new exam in this status.';
+      return;
+    }
+    empty.style.display = 'none';
+
+    filtered
+      .slice()
+      .sort((a,b) => (a.name||'').localeCompare(b.name||''))
+      .forEach(e => list.appendChild(renderEntry(e)));
+  }
+
+  function renderEntry(e){
+    const card = document.createElement('div');
+    card.className = 'entry';
+    card.dataset.id = e.id;
+
+    const nd = nextDateFor(e);
+
+    const stages = [
+      ['Prelims', e.stagePrelims],
+      ['Mains', e.stageMains],
+      ['Interview / DV', e.stageInterview],
+      ['Final Selection', e.stageFinal]
+    ];
+
+    card.innerHTML = `
+      <div class="entry-head">
+        <div class="entry-head-left">
+          <span class="stamp ${statusClass(e.status)}">${e.status}</span>
+          <div>
+            <div class="entry-title">${escapeHtml(e.name)}</div>
+            <div class="entry-sub">${escapeHtml(e.org || 'Conducting body not specified')}</div>
+          </div>
+        </div>
+        <div class="entry-head-right">
+          ${nd ? `<div class="next-date">${nd.label}<b>${nd.value}</b></div>` : ''}
+          <span class="chevron">▸</span>
+        </div>
+      </div>
+      <div class="entry-body">
+        <div class="body-grid">
+          <div class="field-block">
+            <h4>Dates</h4>
+            ${rowOrNone('Notification', fmtDate(e.dateNotification))}
+            ${rowOrNone('Deadline', fmtDate(e.dateDeadline))}
+            ${rowOrNone('Admit Card', fmtDate(e.dateAdmit))}
+            ${rowOrNone('Exam Date', fmtDate(e.dateExam))}
+            ${rowOrNone('Result Date', fmtDate(e.dateResult))}
+          </div>
+          <div class="field-block">
+            <h4>Application</h4>
+            ${rowOrNone('Reg. / Roll No.', e.regNo)}
+            ${rowOrNone('Login Note', e.loginNote)}
+            ${rowOrNone('Fee Status', e.feeStatus)}
+            ${rowOrNone('Fee Amount', e.feeAmount)}
+            <h4 style="margin-top:14px;">Links</h4>
+            ${linkRowOrNone('Notification', e.linkNotification)}
+            ${linkRowOrNone('Admit Card', e.linkAdmit)}
+            ${linkRowOrNone('Result Portal', e.linkResult)}
+          </div>
+          <div class="field-block">
+            <h4>Stage Tracking</h4>
+            ${stages.map(([label, done]) => `
+              <div class="stage-row">
+                <span>${label}</span>
+                <span class="stage-pill ${done ? 'done' : 'pending'}">${done ? 'Cleared' : 'Pending'}</span>
+              </div>`).join('')}
+            <h4 style="margin-top:14px;">Notes</h4>
+            <div class="notes-box">${e.notes ? escapeHtml(e.notes) : 'No notes added.'}</div>
+          </div>
+        </div>
+        <div class="entry-footer">
+          <button class="btn small" data-action="edit">Edit</button>
+          <button class="btn small" data-action="delete">Delete</button>
+        </div>
+      </div>
+    `;
+
+    card.querySelector('.entry-head').addEventListener('click', () => {
+      card.classList.toggle('open');
+    });
+    card.querySelector('[data-action="edit"]').addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      openEditModal(e.id);
+    });
+    card.querySelector('[data-action="delete"]').addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      openDeleteConfirm(e.id);
+    });
+
+    return card;
+  }
+
+  function rowOrNone(label, value){
+    return `<div class="kv"><span>${label}</span><b>${value ? escapeHtml(String(value)) : '—'}</b></div>`;
+  }
+  function linkRowOrNone(label, url){
+    if(!url) return `<div class="kv"><span>${label}</span><b>—</b></div>`;
+    return `<div class="kv"><span>${label}</span><a href="${escapeAttr(url)}" target="_blank" rel="noopener">Open ↗</a></div>`;
+  }
+  function escapeHtml(str){
+    return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function escapeAttr(str){ return escapeHtml(str); }
+
+  // ---- Modal handling ----
+  function resetForm(){
+    $('examForm').reset();
+    $('f_status').value = 'Upcoming';
+    $('f_feeStatus').value = 'Not Applicable';
+  }
+
+  function openAddModal(){
+    editingId = null;
+    resetForm();
+    $('modalTitle').textContent = 'Add Exam Entry';
+    $('modalOverlay').classList.add('open');
+    $('f_name').focus();
+  }
+
+  function openEditModal(id){
+    const e = entries.find(x => x.id === id);
+    if(!e) return;
+    editingId = id;
+    resetForm();
+    $('modalTitle').textContent = 'Edit Exam Entry';
+    $('f_name').value = e.name || '';
+    $('f_org').value = e.org || '';
+    $('f_status').value = e.status || 'Upcoming';
+    $('f_dateNotification').value = e.dateNotification || '';
+    $('f_dateDeadline').value = e.dateDeadline || '';
+    $('f_dateExam').value = e.dateExam || '';
+    $('f_dateAdmit').value = e.dateAdmit || '';
+    $('f_dateResult').value = e.dateResult || '';
+    $('f_regNo').value = e.regNo || '';
+    $('f_loginNote').value = e.loginNote || '';
+    $('f_feeStatus').value = e.feeStatus || 'Not Applicable';
+    $('f_feeAmount').value = e.feeAmount || '';
+    $('f_stagePrelims').checked = !!e.stagePrelims;
+    $('f_stageMains').checked = !!e.stageMains;
+    $('f_stageInterview').checked = !!e.stageInterview;
+    $('f_stageFinal').checked = !!e.stageFinal;
+    $('f_linkNotification').value = e.linkNotification || '';
+    $('f_linkAdmit').value = e.linkAdmit || '';
+    $('f_linkResult').value = e.linkResult || '';
+    $('f_notes').value = e.notes || '';
+    $('modalOverlay').classList.add('open');
+    $('f_name').focus();
+  }
+
+  function closeModal(){
+    $('modalOverlay').classList.remove('open');
+    editingId = null;
+  }
+
+  function saveEntry(){
+    const name = $('f_name').value.trim();
+    if(!name){
+      $('f_name').focus();
+      showToast('Exam name is required');
+      return;
+    }
+    const data = {
+      name,
+      org: $('f_org').value.trim(),
+      status: $('f_status').value,
+      dateNotification: $('f_dateNotification').value,
+      dateDeadline: $('f_dateDeadline').value,
+      dateExam: $('f_dateExam').value,
+      dateAdmit: $('f_dateAdmit').value,
+      dateResult: $('f_dateResult').value,
+      regNo: $('f_regNo').value.trim(),
+      loginNote: $('f_loginNote').value.trim(),
+      feeStatus: $('f_feeStatus').value,
+      feeAmount: $('f_feeAmount').value.trim(),
+      stagePrelims: $('f_stagePrelims').checked,
+      stageMains: $('f_stageMains').checked,
+      stageInterview: $('f_stageInterview').checked,
+      stageFinal: $('f_stageFinal').checked,
+      linkNotification: $('f_linkNotification').value.trim(),
+      linkAdmit: $('f_linkAdmit').value.trim(),
+      linkResult: $('f_linkResult').value.trim(),
+      notes: $('f_notes').value.trim()
+    };
+
+    if(editingId){
+      const idx = entries.findIndex(x => x.id === editingId);
+      if(idx > -1) entries[idx] = { ...entries[idx], ...data };
+      showToast('Entry updated');
+    } else {
+      entries.push({ id: uid(), ...data });
+      showToast('Entry added');
+    }
+    closeModal();
+    render();
+    autoSaveToLinkedFile();
+  }
+
+  function openDeleteConfirm(id){
+    deletingId = id;
+    $('confirmOverlay').classList.add('open');
+  }
+  function closeConfirm(){
+    deletingId = null;
+    $('confirmOverlay').classList.remove('open');
+  }
+  function doDelete(){
+    entries = entries.filter(e => e.id !== deletingId);
+    closeConfirm();
+    render();
+    showToast('Entry deleted');
+    autoSaveToLinkedFile();
+  }
+
+  // ---- Export / Import ----
+  function exportJson(){
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      source: 'Exam Ledger',
+      entries
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const stamp = new Date().toISOString().slice(0,10);
+    a.href = url;
+    a.download = `exam-ledger-${stamp}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('Exported ' + entries.length + ' entries');
+  }
+
+  function importJson(file){
+    const reader = new FileReader();
+    reader.onload = function(ev){
+      try{
+        const parsed = JSON.parse(ev.target.result);
+        const incoming = Array.isArray(parsed) ? parsed : parsed.entries;
+        if(!Array.isArray(incoming)) throw new Error('No entries array found');
+        const cleaned = incoming.map(normalizeEntry);
+        // Merge: replace entries with matching id, append new ones
+        cleaned.forEach(ce => {
+          const idx = entries.findIndex(x => x.id === ce.id);
+          if(idx > -1) entries[idx] = ce; else entries.push(ce);
+        });
+        render();
+        showToast('Imported ' + cleaned.length + ' entries');
+        autoSaveToLinkedFile();
+      } catch(err){
+        showToast('Import failed: invalid JSON file');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  // ---- Toast ----
+  let toastTimer = null;
+  function showToast(msg){
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+  }
+
+  // ---- Wire up events ----
+  $('addBtn').addEventListener('click', openAddModal);
+  $('modalClose').addEventListener('click', closeModal);
+  $('cancelBtn').addEventListener('click', closeModal);
+  $('saveBtn').addEventListener('click', saveEntry);
+  $('modalOverlay').addEventListener('click', (e) => { if(e.target === $('modalOverlay')) closeModal(); });
+
+  $('confirmCancel').addEventListener('click', closeConfirm);
+  $('confirmDelete').addEventListener('click', doDelete);
+  $('confirmOverlay').addEventListener('click', (e) => { if(e.target === $('confirmOverlay')) closeConfirm(); });
+
+  $('exportBtn').addEventListener('click', exportJson);
+  $('linkFileBtn').addEventListener('click', linkToFile);
+  $('importBtn').addEventListener('click', () => $('importFile').click());
+  $('importFile').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if(file) importJson(file);
+    e.target.value = '';
+  });
+
+  $('filters').addEventListener('click', (e) => {
+    if(e.target.tagName !== 'BUTTON') return;
+    document.querySelectorAll('#filters button').forEach(b => b.classList.remove('active'));
+    e.target.classList.add('active');
+    currentFilter = e.target.dataset.filter;
+    render();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if(e.key === 'Escape'){
+      if($('modalOverlay').classList.contains('open')) closeModal();
+      if($('confirmOverlay').classList.contains('open')) closeConfirm();
+    }
+  });
+
+  // Start empty; load saved entries if there are any (an empty saved list stays empty).
+  entries = [];
+  try{
+    const _raw = localStorage.getItem(EXAM_LS_KEY);
+    if(_raw){ const _arr = JSON.parse(_raw); if(Array.isArray(_arr)) entries = _arr.map(normalizeEntry); }
+  }catch(e){}
+
+  if(!fsApiSupported){
+    $('linkUnsupported').style.display = 'block';
+    $('linkFileBtn').disabled = true;
+    $('linkFileBtn').title = 'Not supported in this browser';
+  }
+
+  render();
+})();
+</script>
+
+</body>
+</html>

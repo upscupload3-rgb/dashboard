@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Exercise</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#faf8f3; --ink:#23222e; --muted:#76757f; --line:#e7e3da;
+    --card:#fff; --accent:#5E7048; --accent-deep:#4c5b3a; --warm:#e8a13a; --red:#c0444a;
+    --shadow:0 1px 2px rgba(35,34,46,.05),0 10px 26px rgba(35,34,46,.07);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:"Inter",system-ui,sans-serif;line-height:1.45;}
+  .wrap{max-width:880px;margin:0 auto;padding:26px 18px 64px;}
+
+  .head{background:var(--card);border:1px solid var(--line);border-radius:18px;
+    padding:22px 24px;box-shadow:var(--shadow);position:relative;overflow:hidden;margin-bottom:20px}
+  .head .kicker{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+  .head h1{font-family:"Fraunces",serif;font-weight:700;font-size:clamp(24px,5vw,34px);margin:4px 0 6px}
+  .head p{margin:0;color:var(--muted);font-size:14px}
+  .head .strip{position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--accent),var(--warm))}
+
+  .add{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:22px;box-shadow:var(--shadow)}
+  .add .modes{display:flex;gap:6px;margin-bottom:12px}
+  .add .mode-btn{font:inherit;font-weight:600;font-size:13px;cursor:pointer;border:1px solid var(--line);
+    background:#fff;color:var(--muted);border-radius:999px;padding:6px 14px;transition:.15s}
+  .add .mode-btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
+  .add .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .add input{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:9px;padding:9px 11px;background:#fff;color:var(--ink)}
+  .add .url{flex:2;min-width:200px}
+  .add .ttl{flex:1;min-width:120px}
+  .add button{font:inherit;font-weight:600;font-size:14px;border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:9px;padding:9px 16px;cursor:pointer}
+  .add button:hover{background:var(--accent-deep)}
+  .add button.ghost{background:#fff;color:var(--ink);border-color:var(--line)}
+  .add button.ghost:hover{background:#f6f4ee}
+  .add .err{flex-basis:100%;color:var(--red);font-size:12.5px;margin:6px 2px 0;display:none}
+  .add .hint{flex-basis:100%;color:var(--muted);font-size:12px;margin:8px 2px 0;line-height:1.5}
+  .mode-pane{display:none}
+  .mode-pane.active{display:block}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+  .vid{position:relative;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card);box-shadow:var(--shadow);transition:.18s}
+  .vid:hover{transform:translateY(-2px);box-shadow:0 4px 10px rgba(35,34,46,.08),0 16px 34px rgba(35,34,46,.10)}
+  .vid a.thumb{display:block;position:relative;aspect-ratio:16/9;background:#000;text-decoration:none}
+  .vid a.thumb.local{background:linear-gradient(135deg,var(--accent),var(--accent-deep))}
+  .vid img{width:100%;height:100%;object-fit:cover;display:block;opacity:.95}
+  .vid .filename{position:absolute;left:0;right:0;bottom:10px;text-align:center;color:rgba(255,255,255,.85);
+    font-size:11.5px;font-weight:600;padding:0 12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .vid .play{position:absolute;inset:0;margin:auto;width:54px;height:54px;border-radius:50%;
+    background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-size:19px;padding-left:3px;
+    box-shadow:0 6px 18px rgba(0,0,0,.35);top:-14px}
+  .vid a.thumb.local .play{background:rgba(255,255,255,.22);top:0}
+  .vid .meta{padding:11px 13px;display:flex;align-items:center;gap:8px}
+  .vid .meta .t{font-weight:600;font-size:14px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .vid .meta a{font-size:12px;font-weight:600;color:var(--accent-deep);text-decoration:none;white-space:nowrap}
+  .vid .meta .badge{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--accent-deep);
+    background:#eef1e6;border-radius:999px;padding:2px 8px;white-space:nowrap}
+  .vid .del{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:50%;border:0;
+    background:rgba(0,0,0,.55);color:#fff;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2}
+  .vid .del:hover{background:#000}
+
+  .empty{color:var(--muted);font-size:14px;text-align:center;padding:30px}
+  .foot{text-align:center;color:#b6b3aa;font-size:12px;margin-top:22px}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f6b5e">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script src="nav.js"></script>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="head">
+    <div class="kicker">Daily routine</div>
+    <h1>Exercise</h1>
+    <p>Your saved workout videos — from YouTube or your own files.</p>
+    <div class="strip"></div>
+  </div>
+
+  <div class="add">
+    <div class="modes">
+      <button class="mode-btn active" id="modeYt" type="button">YouTube link</button>
+      <button class="mode-btn" id="modeLocal" type="button">Local video</button>
+    </div>
+
+    <div class="mode-pane active" id="paneYt">
+      <div class="row">
+        <input class="url" id="vUrl" type="text" placeholder="Paste a YouTube link (https://www.youtube.com/watch?v=...)">
+        <input class="ttl" id="vTitle" type="text" placeholder="Title (optional)">
+        <button id="vAdd">+ Add video</button>
+      </div>
+      <div class="err" id="vErr">That did not look like a YouTube link - please paste the full video URL.</div>
+    </div>
+
+    <div class="mode-pane" id="paneLocal">
+      <div class="row">
+        <button type="button" class="ghost" id="browseBtn">Choose videos…</button>
+        <button type="button" class="ghost" id="folderBtn">Choose a whole folder…</button>
+        <input class="url" id="lFile" type="text" placeholder="Nothing chosen yet" readonly>
+        <input class="ttl" id="lTitle" type="text" placeholder="Title (optional)">
+        <button id="lAdd">+ Add video</button>
+        <input type="file" id="lPicker" accept="video/*" multiple hidden>
+      </div>
+      <div class="err" id="lErr">Enter a filename first.</div>
+      <div class="hint">
+        Click <b>Choose videos…</b> and select as many videos as you like in one go (Ctrl+A in the file window picks everything in a folder), or click <b>Choose a whole folder…</b> to add every video inside it. Then press <b>+ Add video</b>. The page remembers where the file is, and clicking the card plays it in a window right here. Nothing is uploaded.<br>
+        If Chrome asks "Allow access?" when you open a video, click Allow. If a card says it can't find the file, it asks you to pick the file again once. Videos are remembered per browser, so on another computer pick them again.
+      </div>
+    </div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" style="display:none">No videos yet. Add a YouTube link or a local video above to start your list.</div>
+
+  <div class="foot">Videos open in a new tab to play, either on YouTube or straight from your videos folder. Your list is saved in this browser.</div>
+</div>
+
+<script>
+  const KEY='exerciseVideos.v1';
+  const SEED=[{ id:'UAw3YLDLMHo', title:'Dumbbell workout' }];
+
+  function load(){
+    try{ const raw=localStorage.getItem(KEY); if(raw){ const a=JSON.parse(raw); if(Array.isArray(a)) return a; } }catch(e){}
+    return SEED.slice();
+  }
+  function save(list){ try{ localStorage.setItem(KEY, JSON.stringify(list)); }catch(e){} }
+
+  function parseId(url){
+    if(!url) return null;
+    url=url.trim();
+    if(/^[\w-]{11}$/.test(url)) return url;
+    let m;
+    if((m=url.match(/[?&]v=([\w-]{11})/))) return m[1];
+    if((m=url.match(/youtu\.be\/([\w-]{11})/))) return m[1];
+    if((m=url.match(/\/embed\/([\w-]{11})/))) return m[1];
+    if((m=url.match(/\/shorts\/([\w-]{11})/))) return m[1];
+    return null;
+  }
+  function esc(t){ return (t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+  let videos=load();
+  const grid=document.getElementById('grid'), empty=document.getElementById('empty');
+
+  function render(){
+    grid.innerHTML='';
+    empty.style.display = videos.length? 'none':'block';
+    videos.forEach((v,idx)=>{
+      const card=document.createElement('div');
+      card.className='vid';
+      if (v.file){
+        // Local file — opened by direct navigation in a new tab (Chrome blocks embedded
+        // playback of local files, but a plain link opening the file directly works fine).
+        card.innerHTML=
+          '<a class="thumb local" href="#" data-play="'+idx+'">'+
+            '<span class="play">&#9658;</span>'+
+            '<span class="filename">'+esc(v.file)+'</span>'+
+          '</a>'+
+          '<button class="del" title="Remove" data-i="'+idx+'">&times;</button>'+
+          '<div class="meta"><span class="t">'+esc(v.title||v.file)+'</span><span class="badge">Local</span></div>';
+      } else {
+        const watch='https://www.youtube.com/watch?v='+v.id;
+        card.innerHTML=
+          '<a class="thumb" href="'+watch+'" target="_blank" rel="noopener">'+
+            '<img src="https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg" alt="" loading="lazy" '+
+              'onerror="this.onerror=null;this.src=\'https://i.ytimg.com/vi/'+v.id+'/0.jpg\'">'+
+            '<span class="play">&#9658;</span>'+
+          '</a>'+
+          '<button class="del" title="Remove" data-i="'+idx+'">&times;</button>'+
+          '<div class="meta"><span class="t">'+esc(v.title||'Workout')+'</span>'+
+            '<a href="'+watch+'" target="_blank" rel="noopener">Open &#8599;</a></div>';
+      }
+      grid.appendChild(card);
+    });
+    grid.querySelectorAll('.del').forEach(b=>b.addEventListener('click',e=>{
+      const i=+e.currentTarget.dataset.i;
+      videos.splice(i,1); save(videos); render();
+    }));
+  }
+
+  /* ---- mode switch ---- */
+  const modeYt=document.getElementById('modeYt'), modeLocal=document.getElementById('modeLocal');
+  const paneYt=document.getElementById('paneYt'), paneLocal=document.getElementById('paneLocal');
+  modeYt.addEventListener('click', ()=>{
+    modeYt.classList.add('active'); modeLocal.classList.remove('active');
+    paneYt.classList.add('active'); paneLocal.classList.remove('active');
+  });
+  modeLocal.addEventListener('click', ()=>{
+    modeLocal.classList.add('active'); modeYt.classList.remove('active');
+    paneLocal.classList.add('active'); paneYt.classList.remove('active');
+  });
+
+  /* ---- YouTube add ---- */
+  document.getElementById('vAdd').addEventListener('click',()=>{
+    const url=document.getElementById('vUrl').value;
+    const title=document.getElementById('vTitle').value.trim();
+    const err=document.getElementById('vErr');
+    const id=parseId(url);
+    if(!id){ err.style.display='block'; return; }
+    err.style.display='none';
+    videos.unshift({ id, title: title || 'Workout' });
+    save(videos);
+    document.getElementById('vUrl').value=''; document.getElementById('vTitle').value='';
+    render();
+  });
+  document.getElementById('vUrl').addEventListener('keydown',e=>{ if(e.key==='Enter') document.getElementById('vAdd').click(); });
+
+  /* ---- Local video add ---- */
+  const lFile=document.getElementById('lFile'), lTitle=document.getElementById('lTitle'), lErr=document.getElementById('lErr');
+  const VTYPES=[{description:'Video files',accept:{'video/*':['.mp4','.m4v','.mov','.webm','.mkv','.avi']}}];
+  const dbp=new Promise(res=>{ try{ const r=indexedDB.open('exerciseVideoHandles',1);
+    r.onupgradeneeded=()=>r.result.createObjectStore('h'); r.onsuccess=()=>res(r.result); r.onerror=()=>res(null); }catch(e){res(null);} });
+  async function hPut(k,v){ const db=await dbp; if(!db) return false; return new Promise(r=>{ try{ const t=db.transaction('h','readwrite'); t.objectStore('h').put(v,k); t.oncomplete=()=>r(true); t.onerror=()=>r(false);}catch(e){r(false);} }); }
+  async function hGet(k){ const db=await dbp; if(!db) return null; return new Promise(r=>{ try{ const q=db.transaction('h').objectStore('h').get(k); q.onsuccess=()=>r(q.result||null); q.onerror=()=>r(null);}catch(e){r(null);} }); }
+  const uid=()=>'v'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+  let pending=[];   // [{name, handle?|file?}]
+  const VEXT=/\.(mp4|m4v|mov|webm|mkv|avi)$/i;
+  function setPending(list){
+    pending=list; lErr.style.display='none';
+    lFile.value = list.length===0 ? '' : list.length===1 ? list[0].name : list.length+' videos selected';
+  }
+  document.getElementById('browseBtn').addEventListener('click', async ()=>{
+    if(window.showOpenFilePicker){
+      try{ const hs=await showOpenFilePicker({types:VTYPES, multiple:true}); setPending(hs.map(h=>({name:h.name,handle:h}))); }catch(e){}
+    } else document.getElementById('lPicker').click();
+  });
+  document.getElementById('folderBtn').addEventListener('click', async ()=>{
+    if(!window.showDirectoryPicker){ alert('Folder selection needs Chrome or Edge. Use "Choose videos…" instead.'); return; }
+    try{
+      const dir=await showDirectoryPicker(); const list=[];
+      for await (const [name,h] of dir.entries()){ if(h.kind==='file' && VEXT.test(name)) list.push({name,handle:h}); }
+      list.sort((x,y)=>x.name.localeCompare(y.name,undefined,{numeric:true}));
+      if(!list.length){ lErr.textContent='No video files found in that folder.'; lErr.style.display='block'; return; }
+      setPending(list);
+    }catch(e){}
+  });
+  document.getElementById('lPicker').addEventListener('change', (e)=>{
+    const fs=[...e.target.files]; if(!fs.length) return;
+    setPending(fs.map(f=>({name:f.name,file:f})));
+  });
+  document.getElementById('lAdd').addEventListener('click', async ()=>{
+    if(!pending.length){ lErr.textContent='Choose one or more videos first.'; lErr.style.display='block'; return; }
+    lErr.style.display='none';
+    const title=lTitle.value.trim();
+    const entries=[];
+    for(const it of pending){
+      const e={file:it.name, title:(pending.length===1&&title)?title:it.name.replace(/\.[^.]+$/,'')};
+      if(it.handle){ e.id=uid(); await hPut(e.id,it.handle); }
+      entries.push(e);
+    }
+    videos=entries.concat(videos);
+    save(videos);
+    setPending([]); lTitle.value='';
+    render();
+  });
+
+  /* ---- Player window ---- */
+  const ov=document.createElement('div');
+  ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:9999;padding:20px;flex-direction:column;gap:10px';
+  ov.innerHTML='<div style="color:#fff;font:600 15px Inter,sans-serif;width:min(1000px,100%);display:flex;justify-content:space-between"><span id="pvT"></span><button id="pvX" type="button" style="background:#fff;border:0;border-radius:8px;padding:6px 12px;cursor:pointer;font-weight:600">Close ✕</button></div><video id="pvV" controls style="max-width:min(1000px,100%);max-height:80vh;background:#000;border-radius:10px"></video><div id="pvM" style="color:#fbb;font:14px Inter,sans-serif;display:none;max-width:700px;text-align:center"></div>';
+  document.body.appendChild(ov);
+  const pvV=ov.querySelector('#pvV'), pvM=ov.querySelector('#pvM');
+  let curUrl=null;
+  function closePlayer(){ pvV.pause(); pvV.removeAttribute('src'); pvV.load(); if(curUrl){URL.revokeObjectURL(curUrl);curUrl=null;} ov.style.display='none'; }
+  ov.querySelector('#pvX').addEventListener('click',closePlayer);
+  ov.addEventListener('click',e=>{ if(e.target===ov) closePlayer(); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&ov.style.display!=='none') closePlayer(); });
+  function play(file,title){
+    if(curUrl) URL.revokeObjectURL(curUrl);
+    curUrl=URL.createObjectURL(file);
+    ov.querySelector('#pvT').textContent=title||file.name;
+    pvM.style.display='none';
+    pvV.onerror=()=>{ pvM.textContent="Chrome can't play this video format. MP4 (H.264) works best. Convert the file, or open it from your folder with a media player."; pvM.style.display='block'; };
+    pvV.src=curUrl; ov.style.display='flex'; pvV.play().catch(()=>{});
+  }
+  async function openVideo(i){
+    const v=videos[i]; if(!v) return;
+    if(v.id){
+      const h=await hGet(v.id);
+      if(h){ try{
+        let p=await h.queryPermission({mode:'read'});
+        if(p!=='granted') p=await h.requestPermission({mode:'read'});
+        if(p==='granted'){ play(await h.getFile(), v.title); return; }
+      }catch(e){} }
+    }
+    // no saved link (older entry, or file moved): ask once to locate it
+    if(window.showOpenFilePicker){
+      try{
+        alert('Please select the file "'+v.file+'" once so the page can find it.');
+        const [nh]=await showOpenFilePicker({types:VTYPES});
+        if(!v.id){ v.id=uid(); save(videos); }
+        await hPut(v.id,nh);
+        play(await nh.getFile(), v.title);
+      }catch(e){}
+    } else alert('This browser cannot reopen saved videos. Use Chrome or Edge.');
+  }
+  grid.addEventListener('click',e=>{
+    const a=e.target.closest('[data-play]'); if(!a) return;
+    e.preventDefault(); openVideo(+a.dataset.play);
+  });
+  lFile.addEventListener('keydown', e=>{ if(e.key==='Enter') document.getElementById('lAdd').click(); });
+
+  save(videos);
+  render();
+</script>
+</body>
+</html>

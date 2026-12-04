@@ -1,0 +1,11 @@
+# This repository is PUBLIC (GitHub Pages). Only the website files below are
+# published; everything else in this folder stays private on this PC.
+# Your data lives in Supabase and in backup .json files, which are never uploaded.
+/*
+!/.gitignore
+!/*.html
+!/nav.js
+!/sw.js
+!/manifest.webmanifest
+!/icons/
+!/.nojekyll

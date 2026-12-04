@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Medication</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#faf8f3; --ink:#23222e; --muted:#76757f; --line:#e7e3da; --card:#fff;
+    --accent:#7a64b8; --accent-soft:#efeaf8; --accent-ink:#5b4893; --teal:#2f8f7f;
+    --shadow:0 1px 2px rgba(35,34,46,.05),0 10px 26px rgba(35,34,46,.07);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:"Inter",system-ui,sans-serif;line-height:1.45}
+  .wrap{max-width:1000px;margin:0 auto;padding:24px 18px 64px}
+
+  .head{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 24px;
+    box-shadow:var(--shadow);position:relative;overflow:hidden;margin-bottom:16px}
+  .head .kicker{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+  .head h1{font-family:"Fraunces",serif;font-weight:700;font-size:clamp(24px,5vw,34px);margin:4px 0 6px}
+  .head p{margin:0;color:var(--muted);font-size:14px}
+  .head .strip{position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--accent),var(--teal))}
+
+  .disclaimer{background:#fbf6e9;border:1px solid #f0e3bf;color:#7a6320;border-radius:12px;
+    padding:11px 15px;font-size:13px;margin-bottom:18px;display:flex;gap:9px;align-items:flex-start}
+  .disclaimer b{color:#5e4c12}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+  .card-head{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+  .card-head h2{font-family:"Fraunces",serif;font-weight:600;font-size:17px;margin:0;flex:1}
+  .card-head .today{font-size:12px;color:var(--muted);font-weight:600}
+  .btn{font:inherit;font-weight:600;font-size:13.5px;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;padding:8px 13px;transition:.15s}
+  .btn:hover{background:#f6f4ee}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.primary:hover{filter:brightness(.97)}
+
+  table{width:100%;border-collapse:collapse}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);font-size:13.5px;vertical-align:middle}
+  th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700;background:#fbfaf7}
+  td input{font:inherit;font-size:13.5px;border:1px solid transparent;background:transparent;border-radius:7px;padding:6px 7px;width:100%;color:var(--ink)}
+  td input:hover{border-color:var(--line)}
+  td input:focus{outline:none;border-color:var(--accent);background:#fff}
+  .took{display:flex;align-items:center;justify-content:center}
+  .took input{width:20px;height:20px;accent-color:var(--teal);cursor:pointer}
+  .del{border:0;background:none;color:#c0444a;cursor:pointer;font-size:16px;padding:4px 8px;border-radius:6px}
+  .del:hover{background:#fbeaea}
+  .empty{text-align:center;color:var(--muted);font-size:14px;padding:30px}
+  .foot{text-align:center;color:#b6b3aa;font-size:12px;margin-top:18px}
+  @media(max-width:640px){.notes-col{display:none}}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f6b5e">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script src="nav.js"></script>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="head">
+    <div class="kicker">Health log</div>
+    <h1>Medication</h1>
+    <p>A personal list of what you take and when. Click any cell to edit.</p>
+    <div class="strip"></div>
+  </div>
+
+  <div class="disclaimer">
+    <span>&#9432;</span>
+    <div>This is just a personal organiser to help you keep track &mdash; <b>not medical advice</b>. Enter only what your own doctor has prescribed, and follow their instructions.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <h2>My medicines</h2>
+      <span class="today" id="todayLabel"></span>
+      <button class="btn primary" id="addBtn">+ Add medicine</button>
+    </div>
+    <div style="overflow-x:auto">
+      <table>
+        <thead><tr>
+          <th style="min-width:150px">Medicine</th><th style="width:110px">Dose</th>
+          <th style="min-width:140px">When / schedule</th><th class="notes-col" style="min-width:140px">Notes</th>
+          <th style="width:90px;text-align:center">Taken<br>today</th><th style="width:40px"></th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div class="empty" id="empty" style="display:none">No medicines listed yet. Click <b>+ Add medicine</b> to add one.</div>
+  </div>
+
+  <div class="foot">Saved automatically in this browser. The "taken today" ticks clear at the start of each day.</div>
+</div>
+
+<script>
+  const KEY='medications.v1';
+  const TAKEN='medications.taken';
+
+  function load(){ try{ const r=localStorage.getItem(KEY); if(r){ const a=JSON.parse(r); if(Array.isArray(a)) return a; } }catch(e){} return []; }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(data)); }catch(e){} }
+  function uid(){ return 'm'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+  let data=load();
+
+  function today(){ const d=new Date(),z=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate()); }
+  function loadTaken(){ try{ const r=JSON.parse(localStorage.getItem(TAKEN)||'{}'); if(r.date!==today()) return {}; return r.state||{}; }catch(e){ return {}; } }
+  function saveTaken(state){ try{ localStorage.setItem(TAKEN, JSON.stringify({date:today(),state})); }catch(e){} }
+  let taken=loadTaken();
+
+  const rows=document.getElementById('rows'), empty=document.getElementById('empty');
+  document.getElementById('todayLabel').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'short'});
+
+  function esc(t){ return (t==null?'':String(t)).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+  function render(){
+    rows.innerHTML='';
+    empty.style.display=data.length?'none':'block';
+    data.forEach((m,i)=>{
+      if(!m.id) m.id=uid();
+      const tr=document.createElement('tr');
+      tr.innerHTML=
+        '<td><input data-f="name" data-i="'+i+'" value="'+esc(m.name)+'" placeholder="Medicine name"></td>'+
+        '<td><input data-f="dose" data-i="'+i+'" value="'+esc(m.dose)+'" placeholder="e.g. 1 tablet"></td>'+
+        '<td><input data-f="when" data-i="'+i+'" value="'+esc(m.when)+'" placeholder="e.g. after breakfast"></td>'+
+        '<td class="notes-col"><input data-f="notes" data-i="'+i+'" value="'+esc(m.notes)+'" placeholder="—"></td>'+
+        '<td><div class="took"><input type="checkbox" data-id="'+m.id+'" '+(taken[m.id]?'checked':'')+'></div></td>'+
+        '<td><button class="del" data-i="'+i+'" title="Remove">&times;</button></td>';
+      rows.appendChild(tr);
+    });
+    rows.querySelectorAll('input[data-f]').forEach(el=>{
+      el.addEventListener('input',e=>{ data[+e.target.dataset.i][e.target.dataset.f]=e.target.value; save(); });
+    });
+    rows.querySelectorAll('input[type="checkbox"]').forEach(cb=>{
+      cb.addEventListener('change',e=>{ taken[e.target.dataset.id]=e.target.checked; saveTaken(taken); });
+    });
+    rows.querySelectorAll('.del').forEach(b=>b.addEventListener('click',e=>{
+      data.splice(+e.currentTarget.dataset.i,1); save(); render();
+    }));
+  }
+
+  document.getElementById('addBtn').addEventListener('click',()=>{
+    data.push({ id:uid(), name:'', dose:'', when:'', notes:'' });
+    save(); render();
+    const inps=rows.querySelectorAll('input[data-f="name"]'); inps[inps.length-1]?.focus();
+  });
+
+  save(); render();
+</script>
+</body>
+</html>

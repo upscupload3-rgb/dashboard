@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Skincare</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#faf8f3; --ink:#23222e; --muted:#76757f; --line:#e7e3da; --card:#fff;
+    --accent:#a4506f; --accent-soft:#f7e9ef; --accent-ink:#7d3a54;
+    --sun:#c9962e; --sun-soft:#fbf1d9; --cool:#3E6E94; --cool-soft:#e1e9f0;
+    --warn:#c0444a; --warn-soft:#fbeaea; --ok:#3f7d57; --ok-soft:#e6f3ec;
+    --shadow:0 1px 2px rgba(35,34,46,.05),0 10px 26px rgba(35,34,46,.07);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:"Inter",system-ui,sans-serif;line-height:1.5}
+  .wrap{max-width:980px;margin:0 auto;padding:24px 18px 64px}
+
+  .head{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 24px;box-shadow:var(--shadow);position:relative;overflow:hidden;margin-bottom:18px}
+  .kicker{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+  .head h1{font-family:"Fraunces",serif;font-weight:700;font-size:clamp(24px,5vw,34px);margin:4px 0 8px}
+  .head p{margin:0;color:var(--muted);font-size:14px;max-width:640px}
+  .head .strip{position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--accent),#e8a13a)}
+  .phase-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:14px;font-size:13px}
+  .phase-row label{font-weight:600;color:var(--muted)}
+  .phase-row input{font:inherit;border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:#fff}
+  .pill{font-weight:700;font-size:12px;background:var(--accent-soft);color:var(--accent-ink);border-radius:999px;padding:4px 12px}
+
+  h2.sec{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:26px 2px 10px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:16px 18px;margin-bottom:14px}
+  .callout{border-radius:14px;padding:13px 16px;font-size:13.5px;margin-bottom:14px}
+  .callout.warn{background:var(--warn-soft);color:#7a2a2f}
+  .callout.info{background:var(--cool-soft);color:#28547a}
+  .callout.sun{background:var(--sun-soft);color:#6f520d}
+
+  .today{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+  .today b{font-family:"Fraunces",serif;font-size:17px}
+  .today span{font-size:12px;color:var(--muted);font-weight:600}
+  .block{border-top:1px solid var(--line);padding:12px 0}
+  .block:first-of-type{border-top:none}
+  .block-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+  .block-h .t{font-family:"Fraunces",serif;font-weight:600;font-size:16px}
+  .block-h .when{font-size:11.5px;font-weight:600;color:var(--muted)}
+  .done{margin-left:auto;display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;font-weight:700;color:var(--muted);user-select:none}
+  .done input{accent-color:var(--accent);width:16px;height:16px;cursor:pointer}
+  ol.steps{margin:0;padding:0;list-style:none;counter-reset:s}
+  ol.steps li{counter-increment:s;display:grid;grid-template-columns:26px 1fr;gap:6px;padding:7px 0;font-size:13.5px;border-top:1px dashed var(--line)}
+  ol.steps li:first-child{border-top:none}
+  ol.steps li:before{content:counter(s);width:22px;height:22px;border-radius:7px;background:var(--accent-soft);color:var(--accent-ink);font-weight:700;font-size:12px;display:grid;place-items:center}
+  ol.steps b{font-weight:600}
+  ol.steps small{display:block;color:var(--muted);font-size:12px}
+
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:7px 8px;border-bottom:1px solid var(--line)}
+  td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  td.pr{white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums}
+  .scroll{overflow-x:auto}
+
+  .phases{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+  .ph{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff}
+  .ph.now{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+  .ph .n{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-ink)}
+  .ph h3{font-family:"Fraunces",serif;font-size:16px;margin:2px 0 6px}
+  .ph ul{margin:0;padding-left:17px;font-size:13px}
+  .ph li{margin:4px 0}
+
+  ul.plain{margin:0;padding-left:18px;font-size:13.5px} ul.plain li{margin:5px 0}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .rule{display:grid;grid-template-columns:130px 1fr;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:13px}
+  .rule:first-child{border-top:none}
+  .rule b{font-weight:600}
+  .verdict{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:2px 9px;margin-right:6px}
+  .v-ok{background:var(--ok-soft);color:var(--ok)} .v-wait{background:var(--sun-soft);color:#8a6410} .v-skip{background:var(--warn-soft);color:var(--warn)}
+  .foot{font-size:12px;color:var(--muted);margin-top:22px}
+  .foot a{color:var(--accent-ink)}
+  @media (max-width:700px){.two{grid-template-columns:1fr}.rule{grid-template-columns:1fr;gap:2px}}
+  .chip{display:inline-block;font-size:10.5px;font-weight:700;border-radius:999px;padding:1px 8px;margin-left:4px;vertical-align:middle}
+  .chip.own{background:var(--ok-soft);color:var(--ok)} .chip.sug{background:var(--accent-soft);color:var(--accent-ink)} .chip.exp{background:var(--warn-soft);color:var(--warn)}
+  .pickrow-top{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .pbtn{font:inherit;font-size:12.5px;font-weight:600;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 13px;cursor:pointer}
+  .pbtn:hover{background:#f6f4ee}
+  .pk-row{display:grid;grid-template-columns:150px 1fr;gap:6px 12px;padding:9px 0;border-top:1px solid var(--line);align-items:start}
+  .pk-row:first-of-type{border-top:none}
+  .pk-row label{font-size:13px;font-weight:600;padding-top:6px}
+  .pk-row select{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:10px;padding:7px 9px;background:#fff;width:100%}
+  .pk-row .pn{grid-column:2;font-size:12px;color:var(--muted);margin-top:-2px}
+  .pk{font-weight:600;color:var(--accent-ink)}
+  #warns .w{border-radius:12px;padding:10px 14px;font-size:13px;margin-top:10px}
+  #warns .w.bad{background:var(--warn-soft);color:#7a2a2f} #warns .w.caution{background:var(--sun-soft);color:#6f520d}
+  @media (max-width:640px){.pk-row{grid-template-columns:1fr}.pk-row .pn{grid-column:1}}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f6b5e">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script src="nav.js"></script>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="head">
+    <div class="kicker">Dry skin · tan · dark lips</div>
+    <h1>Skincare Routine</h1>
+    <p>Daily timings, the exact products, and what each step does. Built around indoor workouts, an AC office day from 10 to 5, and a dry skin that over-reacts to too many actives at once.</p>
+    <div class="phase-row">
+      <label for="startDate">Plan start date</label>
+      <input type="date" id="startDate">
+      <span class="pill" id="phasePill">Set a start date to track your phase</span>
+    </div>
+    <div class="strip"></div>
+  </div>
+
+  <div class="callout warn"><b>If your skin is currently burnt, peeling or stinging (Phase 0):</b> pause retinol, Vitamin C and the glycolic exfoliant until it has healed. Use only the gentle cleanser, moisturiser and sunscreen. Actives on a damaged barrier cause more darkening, not less.</div>
+
+  <h2 class="sec">Choose your products</h2>
+  <div class="card">
+    <p style="margin:0 0 10px;font-size:13px;color:var(--muted)">The routine below uses my suggested products by default. Where you already own something, pick it for that step. Products you own are marked <span class="chip own">own</span>, my earlier suggestions <span class="chip sug">suggested</span>.</p>
+    <div class="pickrow-top"><button type="button" class="pbtn" id="presetSug">Reset to my suggestions</button><button type="button" class="pbtn" id="presetOwn">Add my products where I have them</button></div>
+    <div id="pickers"></div>
+    <div id="warns"></div>
+  </div>
+
+  <h2 class="sec">Today's routine</h2>
+  <div class="card">
+    <div class="today"><b id="todayLabel">Today</b><span id="todayCount">0 of 5 done</span></div>
+
+    <div class="block">
+      <div class="block-h"><span class="t">Before the run</span><span class="when">before treadmill, ~6:30 AM</span>
+        <label class="done"><input type="checkbox" data-done="prerun"> Done</label></div>
+      <ol class="steps">
+        <li><span><b>Water rinse</b><small>No cleanser needed; skin is already clean from the night.</small></span></li>
+        <li><span><b>Sunscreen SPF 50</b> · <span class="pk" data-s="spf"></span><small>Optional for an indoor run; skip it if you shower straight after and apply it again before office.</small></span></li>
+      </ol>
+    </div>
+
+    <div class="block">
+      <div class="block-h"><span class="t">Morning, after the run</span><span class="when">8:00 – 9:00 AM</span>
+        <label class="done"><input type="checkbox" data-done="am"> Done</label></div>
+      <ol class="steps">
+        <li><span><b>Cleanse</b> · <span class="pk" data-s="cleanser"></span><small>Removes sweat and sunscreen. Use a gentle cleanser daily; a glycolic wash only 1–2 times a week, in the evening.</small></span></li>
+        <li><span><b>Besan + haldi + curd mask, 5 min</b><small>Lifts dullness and tan. Keep it short in the morning and leave out coffee.</small></span></li>
+        <li><span><b>Ice-water dip, 15–20 sec</b><small>De-puffs and calms redness. Pat dry, don't rub.</small></span></li>
+        <li><span><b>Vitamin C</b> · <span class="pk" data-s="vitc"></span><small>On slightly damp skin. Brightens and blocks tan pigment.</small></span></li>
+        <li data-opt="hydra"><span><b>Hydrating serum</b> · <span class="pk" data-s="hydra"></span><small>Extra hydration layer; helpful on dry days.</small></span></li>
+        <li><span><b>Moisturiser</b> · <span class="pk" data-s="moist"></span><small>Thin layer, within minutes of rinsing.</small></span></li>
+        <li><span><b>Sunscreen SPF 50</b> · <span class="pk" data-s="spf"></span><small>The step that stops the tan coming back. Never skip it.</small></span></li>
+        <li><span><b>Eye care</b> · <span class="pk" data-s="eye"></span><small>Mild de-puffing; tap with the ring finger and keep it off the lash line.</small></span></li>
+        <li><span><b>SPF lip balm</b> · <span class="pk" data-s="lipday"></span><small>Lips have no natural UV protection.</small></span></li>
+      </ol>
+    </div>
+
+    <div class="block">
+      <div class="block-h"><span class="t">Daytime top-ups</span><span class="when">after meals · 5:15 PM before leaving</span>
+        <label class="done"><input type="checkbox" data-done="day"> Done</label></div>
+      <ol class="steps">
+        <li><span><b>SPF lip balm</b> after lunch and tea<small>Reapply after eating or drinking.</small></span></li>
+        <li><span><b>Sunscreen touch-up</b> at 5:15 PM<small>The morning layer has worn off by the evening commute.</small></span></li>
+      </ol>
+    </div>
+
+    <div class="block">
+      <div class="block-h"><span class="t">Evening, after the workout</span><span class="when">7:00 – 7:30 PM</span>
+        <label class="done"><input type="checkbox" data-done="pm"> Done</label></div>
+      <ol class="steps">
+        <li><span><b>Cleanse</b> · <span class="pk" data-s="cleanser"></span><small>Double lather. Skip the glycolic wash on retinol nights.</small></span></li>
+        <li><span><b>Besan + haldi + curd mask, 10 min</b><small>Skip on retinol and glycolic nights.</small></span></li>
+        <li><span><b>Ice-water dip, 15–20 sec</b><small>Drop this one first if skin feels tight.</small></span></li>
+        <li><span><b>Serum of the night</b><small><b>Retinol nights (1–2 a week):</b> <span class="pk" data-s="retinol"></span> — skin fully dry, pea-sized, moisturiser before and after. Nothing else active that night.<br><b>Other nights:</b> <span class="pk" data-s="fading"></span> from week 5, and <span class="pk" data-s="niac"></span>.</small></span></li>
+        <li data-opt="hydra"><span><b>Hydrating serum</b> · <span class="pk" data-s="hydra"></span><small>On damp skin before the moisturiser.</small></span></li>
+        <li><span><b>Eye care</b> · <span class="pk" data-s="eye"></span><small>Second application of the day.</small></span></li>
+        <li><span><b>Night moisturiser</b> · <span class="pk" data-s="moist"></span><small>Richer layer; barrier repair happens mostly during sleep.</small></span></li>
+        <li data-opt="aloe"><span><b>Soothing gel</b> · <span class="pk" data-s="aloe"></span><small>Optional, for sun-stressed or tight skin, or after sunburn.</small></span></li>
+        <li><span><b>Thick lip balm</b> · <span class="pk" data-s="lipnight"></span><small>Seals the lips overnight.</small></span></li>
+      </ol>
+    </div>
+
+    <div class="block">
+      <div class="block-h"><span class="t">Hair</span><span class="when">after the evening shower</span>
+        <label class="done"><input type="checkbox" data-done="hair"> Done</label></div>
+      <ol class="steps">
+        <li><span><b>Minoxidil 5%</b> on a dry scalp<small>Hair growth and density; follow the dose on your product.</small></span></li>
+        <li><span><b>Ketoconazole shampoo</b> 2–3 times a week<small>Controls dandruff.</small></span></li>
+      </ol>
+    </div>
+  </div>
+
+  <h2 class="sec">Tan &amp; dark-spot plan</h2>
+  <div class="phases" id="phases">
+    <div class="ph" data-ph="0"><div class="n">Phase 0 · until healed</div><h3>Calm the skin</h3><ul><li>Cleanser, moisturiser, sunscreen only</li><li>No retinol, Vitamin C or glycolic</li><li>Skip the mask if skin stings</li></ul></div>
+    <div class="ph" data-ph="1"><div class="n">Phase 1 · weeks 1–4</div><h3>Protect &amp; repair</h3><ul><li>Sunscreen every morning, reapply at 5:15 PM</li><li>Vitamin C 10% each morning</li><li>Ceramide moisturiser twice a day</li></ul></div>
+    <div class="ph" data-ph="2"><div class="n">Phase 2 · weeks 5–12</div><h3>Add one fading active</h3><ul><li>Alpha Arbutin 2% on non-retinol nights</li><li>Niacinamide on the other nights</li><li>Retinol 1–2 nights a week</li></ul></div>
+    <div class="ph" data-ph="3"><div class="n">Phase 3 · month 3 onward</div><h3>Review</h3><ul><li>If fading has stalled: tranexamic or azelaic acid</li><li>Hydroquinone and tretinoin only through a dermatologist</li><li>See one if there's no change after 8–12 weeks</li></ul></div>
+  </div>
+  <p style="font-size:12.5px;color:var(--muted)">Expect subtle change at 6–8 weeks and real results at 3–6 months. Add one new active at a time.</p>
+
+  <h2 class="sec">Dark lips plan</h2>
+  <div class="card two">
+    <div>
+      <ul class="plain">
+        <li><b>Day:</b> Minimalist Lip Balm SPF 30, reapplied after meals.</li>
+        <li><b>Night:</b> thick balm (Aquaphor Lip Repair or petroleum jelly).</li>
+        <li><b>A few nights a week:</b> a brightening lip product with niacinamide, kojic acid or licorice, once the sun protection is in place.</li>
+        <li><b>Exfoliate</b> at most once a week, very gently.</li>
+      </ul>
+    </div>
+    <div>
+      <ul class="plain">
+        <li>Don't lick or pick your lips.</li>
+        <li>Avoid fragranced balms and switching products often. The balm or toothpaste can itself be the irritant.</li>
+        <li>Lips darken from sun, irritation and dehydration; fix those first.</li>
+        <li><b>See a dermatologist</b> if the darkening is sudden, patchy, scaly, or no better after 8–12 weeks.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2 class="sec">Face mask recipe &amp; safeguards</h2>
+  <div class="card">
+    <p style="margin:0 0 8px;font-size:13.5px"><b>Mask:</b> 1 tbsp besan, 2 tbsp thick curd, a pinch of haldi. A small spoon of honey is optional and helps dry skin. Leave on 5–10 min, rinse with lukewarm water, then moisturise.</p>
+    <ul class="plain">
+      <li>Patch-test first; haldi can stain or irritate.</li>
+      <li>Two masks a day is hard on dry skin. If skin feels tight, flaky or stingy for two days, drop the morning mask first.</li>
+      <li>Skip the evening mask on retinol and glycolic nights.</li>
+      <li>Moisturise within a few minutes of every rinse.</li>
+    </ul>
+  </div>
+
+  <h2 class="sec">Products</h2>
+  <div class="card scroll">
+    <table>
+      <thead><tr><th>Step</th><th>Product</th><th>What it does</th><th>Price</th></tr></thead>
+      <tbody>
+        <tr><td>Sunscreen</td><td>Re'equil Oxybenzone &amp; OMC Free Sunscreen SPF 50 PA++++ (lotion)</td><td>Broad-spectrum protection, hydrating enough for dry skin</td><td class="pr">check</td></tr>
+        <tr><td>Cleanser</td><td>Minimalist Aquaporin Booster 5%, 100 ml</td><td>Gentle cleanse for dry skin</td><td class="pr">₹299</td></tr>
+        <tr><td>Vitamin C</td><td>Minimalist Vitamin C 10%, 10 ml</td><td>Brightens, blocks tan pigment</td><td class="pr">₹299</td></tr>
+        <tr><td>Moisturiser</td><td>Re'equil Ceramide &amp; Hyaluronic Acid (backup: CeraVe Moisturising Cream)</td><td>Barrier repair, day and night</td><td class="pr">check</td></tr>
+        <tr><td>Eye cream</td><td>mCaffeine Coffee Under Eye Cream</td><td>Mild de-puffing</td><td class="pr">check</td></tr>
+        <tr><td>Retinol</td><td>Minimalist Retinol 0.3% + Q10, 30 ml</td><td>Speeds cell turnover; 1–2 nights a week</td><td class="pr">₹599</td></tr>
+        <tr><td>Fading serum</td><td>Minimalist Alpha Arbutin 2% + HA 1%, 30 ml</td><td>Gentle tan and dark-spot fading, from week 5</td><td class="pr">₹549</td></tr>
+        <tr><td>Other nights</td><td>Minimalist Niacinamide 5% + HA 1%, 30 ml</td><td>Evens tone, supports the barrier</td><td class="pr">₹599</td></tr>
+        <tr><td>Lip balm, day</td><td>Minimalist Lip Balm SPF 30</td><td>UV protection with ceramide, HA and shea</td><td class="pr">₹299</td></tr>
+        <tr><td>Lip balm, night</td><td>Aquaphor Lip Repair or petroleum jelly</td><td>Seals lips overnight</td><td class="pr">check</td></tr>
+        <tr><td>Weekly exfoliant</td><td>Minimalist Alpha Lipoic + Glycolic 7% cleanser</td><td>Once a week at most, on a non-retinol night</td><td class="pr">₹399</td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:12px;color:var(--muted);margin:8px 0 0">Prices are as listed online and can change. "check" means the price wasn't verified.</p>
+  </div>
+
+  <h2 class="sec">Products you already own</h2>
+  <div class="card scroll">
+    <table>
+      <thead><tr><th>Product</th><th>What it is</th><th>How to use it</th></tr></thead>
+      <tbody>
+        <tr><td>Dot &amp; Key 10% Vitamin C+E Super Bright</td><td>10% Vitamin C, 5% niacinamide</td><td>Morning Vitamin C; the gentlest of your three</td></tr>
+        <tr><td>Dot &amp; Key Glow Revealing Vitamin C</td><td>Kakadu plum and acerola, 30 ml</td><td>Alternative morning Vitamin C; use one Vitamin C at a time</td></tr>
+        <tr><td>Dot &amp; Key 20% Vitamin C (powder activator)</td><td>Freshly mixed, strong</td><td>Patch-test first; start 2–3 mornings a week; it loses strength once mixed, so discard it if it turns dark brown</td></tr>
+        <tr><td>Dot &amp; Key Water Drench Hyaluronic Serum</td><td>HA with 5 ceramides, 30 ml</td><td>Hydrating layer, morning or night, before the moisturiser</td></tr>
+        <tr><td>Plum 10% Niacinamide + rice water</td><td>10% niacinamide, 30 ml</td><td>Evenings on non-retinol nights; 10% can sting dry skin, so start on alternate nights</td></tr>
+        <tr><td>WOW Caffeine Face Serum</td><td>Oil-free caffeine serum, 30 ml</td><td>Mild de-puffing; it is a face serum, not an eye cream</td></tr>
+        <tr><td>Re'equil retinol night cream (30 g)</td><td>Retinol; pea-sized, 2–3 nights a week per the label</td><td>Evenings only; no AHA, BHA or Vitamin C the same night; start once a week</td></tr>
+        <tr><td>Simple moisturiser (125 ml)</td><td>Niacinamide, panthenol, barrier ingredients</td><td>Day and night moisturiser; check the date on the pack</td></tr>
+        <tr><td>Be Nectar tinted sunscreen, SPF 50 PA+++</td><td>Iron-oxide tint, niacinamide, centella</td><td>Last step every morning; apply 15 minutes before sun</td></tr>
+        <tr><td>Be Nectar glycolic + niacinamide face wash</td><td>Contains glycolic acid (an AHA)</td><td>1–2 evenings a week, short contact, never on retinol nights</td></tr>
+        <tr><td>BoroPlus Aloe Vera Gel (150 ml)</td><td>Soothing gel</td><td>After sun exposure, sunburn or tight skin</td></tr>
+        <tr><td>Plum Aloe face gel; Soulflower Aloe + Vitamin C + HA gel</td><td>Both past their use-before date (07/2025)</td><td>Better to discard, especially for the face</td></tr>
+        <tr><td>Blue-bottle body wash (salicylic + glycolic acid)</td><td>Body wash</td><td>Body only, not the face</td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:12px;color:var(--muted);margin:8px 0 0">Read from your photos. Some dates were hard to read, so check expiry dates on the packs.</p>
+  </div>
+
+  <h2 class="sec">Clinic &amp; extra treatments</h2>
+  <div class="card">
+    <div class="rule"><b>Hydrafacial</b><span><span class="verdict v-ok">Every 4–6 weeks</span>Good for hydration and a short-term glow; won't treat tan on its own. Only on skin that isn't sunburnt. Ask the clinic when to stop retinol and glycolic beforehand.</span></div>
+    <div class="rule"><b>Detan</b><span><span class="verdict v-ok">Every 3–4 weeks</span>Maintenance only: it fades existing tan but doesn't prevent new tan. Sunscreen does that.</span></div>
+    <div class="rule"><b>Korean glass-skin sheet mask</b><span><span class="verdict v-wait">Optional, later</span>Glass skin is a layering routine, not one mask. A hydrating sheet mask once a week on a no-retinol night is fine after the basics have run for a few weeks.</span></div>
+    <div class="rule"><b>Carbon laser peel</b><span><span class="verdict v-skip">Skip for now</span>A clinic procedure for dullness and pores, not a first choice for tan. On tanned or burnt skin it needs a dermatologist's assessment. Revisit after Phase 1–2.</span></div>
+  </div>
+
+  <p class="foot">General guidance, not medical advice. Sources: <a href="https://www.drsu.in/blogs/derm-school/hyperpigmentation-of-the-lips-causes-safe-treatments-and-prevention" target="_blank" rel="noopener">Dr. Su on lip hyperpigmentation</a> · <a href="https://www.janeyoomd.com/?p=6013" target="_blank" rel="noopener">Dr. Jane Yoo, hyperpigmentation guide</a>. Your ticks and start date save in this browser.</p>
+</div>
+
+<script>
+(function(){
+  var DONEKEY='skincare.done', STARTKEY='skincare.start';
+  function today(){ var d=new Date(),z=function(n){return String(n).padStart(2,'0');}; return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate()); }
+  function get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+
+  document.getElementById('todayLabel').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
+
+  var boxes=document.querySelectorAll('[data-done]');
+  function loadDone(){ try{ var r=JSON.parse(get(DONEKEY)||'{}'); return r.date===today()?(r.state||{}):{}; }catch(e){ return {}; } }
+  function count(){ var n=0; boxes.forEach(function(b){ if(b.checked) n++; }); document.getElementById('todayCount').textContent=n+' of '+boxes.length+' done'; }
+  var done=loadDone();
+  boxes.forEach(function(b){
+    b.checked=!!done[b.getAttribute('data-done')];
+    b.addEventListener('change',function(){
+      var s={}; boxes.forEach(function(x){ s[x.getAttribute('data-done')]=x.checked; });
+      set(DONEKEY,JSON.stringify({date:today(),state:s})); count();
+    });
+  });
+  count();
+
+  var start=document.getElementById('startDate'), pill=document.getElementById('phasePill');
+  function phaseFor(week){ return week<=4?1:(week<=12?2:3); }
+  function renderPhase(){
+    document.querySelectorAll('.ph').forEach(function(p){ p.classList.remove('now'); });
+    var v=start.value;
+    if(!v){ pill.textContent='Set a start date to track your phase'; return; }
+    var days=Math.floor((new Date(today()+'T00:00:00')-new Date(v+'T00:00:00'))/86400000);
+    if(days<0){ pill.textContent='Starts in '+(-days)+' day'+(days===-1?'':'s'); return; }
+    var week=Math.floor(days/7)+1, ph=phaseFor(week);
+    pill.textContent='Week '+week+' · Phase '+ph;
+    var el=document.querySelector('.ph[data-ph="'+ph+'"]'); if(el) el.classList.add('now');
+  }
+  start.value=get(STARTKEY)||'';
+  start.addEventListener('change',function(){ set(STARTKEY,start.value); renderPhase(); });
+  renderPhase();
+})();
+</script>
+<script>
+(function(){
+  var KEY='skincare.picks';
+  function O(id,name,kind,note){ return {id:id,name:name,kind:kind,note:note||''}; }
+  var SLOTS=[
+    {id:'cleanser',label:'Cleanser',def:'aqua',opts:[
+      O('aqua','Minimalist Aquaporin Booster 5%','sug','Gentle daily cleanser for dry skin.'),
+      O('glyc','Be Nectar glycolic + niacinamide face wash','own','Contains glycolic acid (AHA). Use 1–2 evenings a week only, short contact, never on retinol nights.'),
+      O('water','Water only (morning)','sug','Fine in the morning after an indoor workout; use a cleanser at night.')]},
+    {id:'vitc',label:'Vitamin C (morning)',def:'min',opts:[
+      O('min','Minimalist Vitamin C 10%','sug','Daily morning Vitamin C.'),
+      O('dk10','Dot & Key 10% Vitamin C+E Super Bright (5% niacinamide)','own','Best daily choice of your three; gentle for dry skin.'),
+      O('dkglow','Dot & Key Glow Revealing Vitamin C (kakadu plum, acerola)','own','Fruit-based; a fine alternative. Use one Vitamin C at a time.'),
+      O('dk20','Dot & Key 20% Vitamin C (powder activator)','own','Strong: patch-test and start 2–3 mornings a week. Loses strength once mixed; discard if dark brown.')]},
+    {id:'hydra',label:'Hydrating serum (optional)',def:'none',opts:[
+      O('none','Not using','sug','This step is hidden from the routine.'),
+      O('dkhydra','Dot & Key Water Drench Hyaluronic Serum (5 ceramides)','own','Apply on slightly damp skin before the moisturiser.')]},
+    {id:'niac',label:'Niacinamide (evening)',def:'min5',opts:[
+      O('min5','Minimalist Niacinamide 5% + HA 1%','sug','Evens tone and supports the barrier.'),
+      O('plum10','Plum 10% Niacinamide + rice water','own','10% can sting dry skin: patch-test and start on alternate nights.')]},
+    {id:'retinol',label:'Retinol (1–2 nights a week)',def:'minret',opts:[
+      O('minret','Minimalist Retinol 0.3% + Q10','sug','Moisturiser, retinol, moisturiser (sandwich).'),
+      O('reret',"Re'equil retinol night cream (30 g)",'own','Label: pea-sized, 2–3 nights a week, no AHA, BHA or Vitamin C the same night. Start once a week.')]},
+    {id:'fading',label:'Fading serum (from week 5)',def:'arb',opts:[
+      O('arb','Minimalist Alpha Arbutin 2% + HA 1%','sug','Gentle tan and dark-spot fading, on non-retinol nights.'),
+      O('none','Skip for now','sug','')]},
+    {id:'moist',label:'Moisturiser',def:'rcer',opts:[
+      O('rcer',"Re'equil Ceramide & Hyaluronic Acid",'sug','Day and night.'),
+      O('simple','Simple moisturiser (125 ml)','own','Niacinamide, panthenol and barrier ingredients. Check the date on the pack.'),
+      O('cerave','CeraVe Moisturising Cream','sug','Backup if the Re\'equil one is hard to find.')]},
+    {id:'spf',label:'Sunscreen',def:'req',opts:[
+      O('req',"Re'equil Oxybenzone & OMC Free SPF 50 PA++++ (lotion)",'sug','Hydrating enough for dry skin.'),
+      O('nectar','Be Nectar tinted sunscreen SPF 50 PA+++','own','Iron-oxide tint helps with visible-light pigmentation; has niacinamide and centella. Apply 15 minutes before sun.')]},
+    {id:'eye',label:'Eye care',def:'mcaf',opts:[
+      O('mcaf','mCaffeine Coffee Under Eye Cream','sug','Mild de-puffing.'),
+      O('wow','WOW Caffeine Face Serum','own','A face serum, not an eye cream: keep it off the lash line.')]},
+    {id:'aloe',label:'Soothing gel (optional)',def:'none',opts:[
+      O('none','Not using','sug','This step is hidden from the routine.'),
+      O('boro','BoroPlus Aloe Vera Gel','own','Soothes sun-stressed or tight skin; use after sunburn.'),
+      O('plumaloe','Plum Aloe face gel (made 07/2023)','exp','Past its use-before date (07/2025). Better to discard.'),
+      O('soul','Soulflower Aloe + Vitamin C + HA gel (made Aug 2023)','exp','Past its use-before date (Jul 2025). Better to discard.')]},
+    {id:'lipday',label:'Lip balm, day',def:'minlip',opts:[
+      O('minlip','Minimalist Lip Balm SPF 30','sug','Reapply after meals.')]},
+    {id:'lipnight',label:'Lip balm, night',def:'aqph',opts:[
+      O('aqph','Aquaphor Lip Repair','sug','Seals the lips overnight.'),
+      O('pj','Plain petroleum jelly','sug','A cheap alternative.')]}
+  ];
+  var OWN_PRESET={cleanser:'aqua',vitc:'dk10',hydra:'dkhydra',niac:'plum10',retinol:'reret',moist:'simple',spf:'nectar',eye:'wow',aloe:'boro'};
+  var picks={};
+  function defaults(){ var p={}; SLOTS.forEach(function(s){ p[s.id]=s.def; }); return p; }
+  function load(){ picks=defaults(); try{ var r=JSON.parse(localStorage.getItem(KEY)||'{}'); SLOTS.forEach(function(s){ if(r[s.id] && s.opts.some(function(o){return o.id===r[s.id];})) picks[s.id]=r[s.id]; }); }catch(e){} }
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(picks)); }catch(e){} }
+  function opt(slot,id){ for(var i=0;i<slot.opts.length;i++) if(slot.opts[i].id===id) return slot.opts[i]; return slot.opts[0]; }
+  function esc(t){ return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  function chip(k){ return k==='own'?'<span class="chip own">own</span>':k==='exp'?'<span class="chip exp">expired</span>':''; }
+
+  function renderPickers(){
+    var box=document.getElementById('pickers');
+    box.innerHTML=SLOTS.map(function(s){
+      var cur=opt(s,picks[s.id]);
+      var own=s.opts.filter(function(o){return o.kind!=='sug';}), sug=s.opts.filter(function(o){return o.kind==='sug';});
+      function group(l,arr){ return arr.length?'<optgroup label="'+l+'">'+arr.map(function(o){return '<option value="'+o.id+'"'+(o.id===cur.id?' selected':'')+'>'+esc(o.name)+'</option>';}).join('')+'</optgroup>':''; }
+      var inner = own.length ? group('My suggestions',sug)+group('Products you own',own) : sug.map(function(o){return '<option value="'+o.id+'"'+(o.id===cur.id?' selected':'')+'>'+esc(o.name)+'</option>';}).join('');
+      return '<div class="pk-row"><label for="pk-'+s.id+'">'+s.label+'</label><select id="pk-'+s.id+'" data-slot="'+s.id+'">'+inner+'</select>'+(cur.note?'<div class="pn">'+chip(cur.kind)+' '+esc(cur.note)+'</div>':'')+'</div>';
+    }).join('');
+    box.querySelectorAll('select').forEach(function(el){ el.addEventListener('change',function(){ picks[el.getAttribute('data-slot')]=el.value; save(); renderAll(); }); });
+  }
+  function renderRoutine(){
+    document.querySelectorAll('.pk').forEach(function(el){
+      var s=SLOTS.filter(function(x){return x.id===el.getAttribute('data-s');})[0]; if(!s) return;
+      var o=opt(s,picks[s.id]); el.innerHTML=o.id==='none'?'':esc(o.name)+chip(o.kind);
+    });
+    document.querySelectorAll('[data-opt]').forEach(function(li){ li.style.display = picks[li.getAttribute('data-opt')]==='none' ? 'none' : ''; });
+  }
+  function renderWarns(){
+    var w=[];
+    SLOTS.forEach(function(s){ var o=opt(s,picks[s.id]); if(o.kind==='exp') w.push(['bad',o.name+' is past its use-before date. Better to discard it.']); });
+    if(picks.cleanser==='glyc') w.push(['caution','The glycolic wash is an acid. Use it 1–2 evenings a week, never on a retinol night, and use a gentle cleanser on all other days.']);
+    if(picks.vitc==='dk20') w.push(['caution','20% Vitamin C is strong for dry skin. Patch-test, start 2–3 mornings a week, and watch for stinging or tightness.']);
+    if(picks.niac==='plum10') w.push(['caution','10% niacinamide can sting dry skin. Patch-test and start on alternate nights.']);
+    w.push(['caution','Rule: retinol, Vitamin C and glycolic acid never go on the same night. Vitamin C is for mornings, retinol and acids for evenings.']);
+    document.getElementById('warns').innerHTML=w.map(function(x){return '<div class="w '+x[0]+'">'+esc(x[1])+'</div>';}).join('');
+  }
+  function renderAll(){ renderPickers(); renderRoutine(); renderWarns(); }
+  document.getElementById('presetSug').addEventListener('click',function(){ picks=defaults(); save(); renderAll(); });
+  document.getElementById('presetOwn').addEventListener('click',function(){ picks=defaults(); Object.keys(OWN_PRESET).forEach(function(k){ picks[k]=OWN_PRESET[k]; }); save(); renderAll(); });
+  load(); renderAll();
+})();
+</script>
+</body>
+</html>

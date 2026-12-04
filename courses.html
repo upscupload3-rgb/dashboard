@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Online Courses</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#faf8f3; --ink:#23222e; --muted:#76757f; --line:#e7e3da; --card:#fff;
+    --accent:#3E6E94; --accent-soft:#e6eef5; --accent-ink:#28547a;
+    --green:#4c8a5f; --green-soft:#e4f1e7; --amber:#c98a2e; --amber-soft:#fbf0db; --slate:#7b8794; --slate-soft:#eef1f3;
+    --shadow:0 1px 2px rgba(35,34,46,.05),0 10px 26px rgba(35,34,46,.07);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:"Inter",system-ui,sans-serif;line-height:1.45}
+  .wrap{max-width:1000px;margin:0 auto;padding:24px 18px 64px}
+
+  .head{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 24px;
+    box-shadow:var(--shadow);position:relative;overflow:hidden;margin-bottom:18px}
+  .head .kicker{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+  .head h1{font-family:"Fraunces",serif;font-weight:700;font-size:clamp(24px,5vw,34px);margin:4px 0 6px}
+  .head p{margin:0;color:var(--muted);font-size:14px}
+  .head .strip{position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--accent),#6fc3b3)}
+
+  .summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow)}
+  .stat .count{font-size:26px;font-weight:800;line-height:1}
+  .stat .label{font-size:12px;font-weight:600;color:var(--muted);margin-top:4px;text-transform:uppercase;letter-spacing:.06em}
+  .stat.prog .count{color:var(--amber)} .stat.done .count{color:var(--green)} .stat.plan .count{color:var(--slate)}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+  .card-head{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+  .card-head h2{font-family:"Fraunces",serif;font-weight:600;font-size:17px;margin:0;flex:1}
+  .btn{font:inherit;font-weight:600;font-size:13.5px;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;padding:8px 13px;transition:.15s}
+  .btn:hover{background:#f6f4ee}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.primary:hover{filter:brightness(.97)}
+
+  table{width:100%;border-collapse:collapse}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);font-size:13.5px;vertical-align:middle}
+  th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700;background:#fbfaf7}
+  td input,td select{font:inherit;font-size:13.5px;border:1px solid transparent;background:transparent;border-radius:7px;padding:6px 7px;width:100%;color:var(--ink)}
+  td input:hover,td select:hover{border-color:var(--line)}
+  td input:focus,td select:focus{outline:none;border-color:var(--accent);background:#fff}
+  td.link a{color:var(--accent-ink);font-weight:600;text-decoration:none;font-size:12.5px}
+  .pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px}
+  .status-sel{font-weight:700;border-radius:8px}
+  .del{border:0;background:none;color:#c0444a;cursor:pointer;font-size:16px;padding:4px 8px;border-radius:6px}
+  .del:hover{background:#fbeaea}
+  .empty{text-align:center;color:var(--muted);font-size:14px;padding:30px}
+  .foot{text-align:center;color:#b6b3aa;font-size:12px;margin-top:18px}
+  @media(max-width:640px){.summary{grid-template-columns:1fr 1fr}.notes-col{display:none}}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f6b5e">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script src="nav.js"></script>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="head">
+    <div class="kicker">Learning</div>
+    <h1>Online Courses</h1>
+    <p>Courses you are currently taking or have completed. Click any cell to edit.</p>
+    <div class="strip"></div>
+  </div>
+
+  <div class="summary">
+    <div class="stat prog"><div class="count" id="cProg">0</div><div class="label">In progress</div></div>
+    <div class="stat done"><div class="count" id="cDone">0</div><div class="label">Completed</div></div>
+    <div class="stat plan"><div class="count" id="cPlan">0</div><div class="label">Planned</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <h2>My courses</h2>
+      <button class="btn primary" id="addBtn">+ Add course</button>
+    </div>
+    <div style="overflow-x:auto">
+      <table>
+        <thead><tr>
+          <th style="min-width:160px">Course</th><th style="min-width:120px">Platform</th>
+          <th style="min-width:130px">Status</th><th style="width:90px">Progress</th>
+          <th style="width:70px">Link</th><th class="notes-col" style="min-width:140px">Notes</th><th style="width:40px"></th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div class="empty" id="empty" style="display:none">No courses yet. Click <b>+ Add course</b> to start your list.</div>
+  </div>
+
+  <div class="foot">Saved automatically in this browser. Use Backup in the top bar to carry it across devices.</div>
+</div>
+
+<script>
+  const KEY='courses.v1';
+  const STATUSES=['Planned','In Progress','Completed'];
+  const STYLE={'Planned':'slate','In Progress':'amber','Completed':'green'};
+  const SEED=[];
+
+  function load(){ try{ const r=localStorage.getItem(KEY); if(r){ const a=JSON.parse(r); if(Array.isArray(a)) return a; } }catch(e){} return SEED.slice(); }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(data)); }catch(e){} }
+  let data=load();
+
+  const rows=document.getElementById('rows'), empty=document.getElementById('empty');
+
+  function statusCell(val,i){
+    const opts=STATUSES.map(s=>'<option'+(s===val?' selected':'')+'>'+s+'</option>').join('');
+    return '<select class="status-sel" data-f="status" data-i="'+i+'" '+
+      'style="color:var(--'+STYLE[val]+');background:var(--'+STYLE[val]+'-soft)">'+opts+'</select>';
+  }
+  function render(){
+    rows.innerHTML='';
+    empty.style.display=data.length?'none':'block';
+    data.forEach((c,i)=>{
+      const tr=document.createElement('tr');
+      const link = c.link ? '<a href="'+esc(c.link)+'" target="_blank" rel="noopener">Open &#8599;</a>' : '<span style="color:#cfcabf">—</span>';
+      tr.innerHTML=
+        '<td><input data-f="name" data-i="'+i+'" value="'+esc(c.name)+'" placeholder="Course name"></td>'+
+        '<td><input data-f="platform" data-i="'+i+'" value="'+esc(c.platform)+'" placeholder="e.g. Coursera"></td>'+
+        '<td>'+statusCell(c.status,i)+'</td>'+
+        '<td><input data-f="progress" data-i="'+i+'" value="'+esc(c.progress)+'" placeholder="—" style="text-align:center"></td>'+
+        '<td class="link"><input data-f="link" data-i="'+i+'" value="'+esc(c.link)+'" placeholder="https://" style="display:none">'+link+'</td>'+
+        '<td class="notes-col"><input data-f="notes" data-i="'+i+'" value="'+esc(c.notes)+'" placeholder="—"></td>'+
+        '<td><button class="del" data-i="'+i+'" title="Remove">&times;</button></td>';
+      rows.appendChild(tr);
+    });
+    // make the link cell editable on click
+    rows.querySelectorAll('td.link').forEach(td=>{
+      td.addEventListener('click',()=>{ const inp=td.querySelector('input'); const a=td.querySelector('a,span');
+        inp.style.display=''; if(a) a.style.display='none'; inp.focus(); });
+    });
+    rows.querySelectorAll('input,select').forEach(el=>{
+      el.addEventListener('input',e=>{
+        const i=+e.target.dataset.i, f=e.target.dataset.f;
+        data[i][f]=e.target.value;
+        if(f==='status'){ e.target.style.color='var(--'+STYLE[e.target.value]+')'; e.target.style.background='var(--'+STYLE[e.target.value]+'-soft)'; updateStats(); }
+        save();
+      });
+    });
+    rows.querySelectorAll('.del').forEach(b=>b.addEventListener('click',e=>{
+      data.splice(+e.currentTarget.dataset.i,1); save(); render();
+    }));
+    updateStats();
+  }
+  function updateStats(){
+    let p=0,d=0,pl=0;
+    data.forEach(c=>{ if(c.status==='In Progress')p++; else if(c.status==='Completed')d++; else pl++; });
+    document.getElementById('cProg').textContent=p;
+    document.getElementById('cDone').textContent=d;
+    document.getElementById('cPlan').textContent=pl;
+  }
+  function esc(t){ return (t==null?'':String(t)).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+  document.getElementById('addBtn').addEventListener('click',()=>{
+    data.push({ name:'', platform:'', status:'Planned', progress:'', link:'', notes:'' });
+    save(); render();
+    const inps=rows.querySelectorAll('input[data-f="name"]'); inps[inps.length-1]?.focus();
+  });
+
+  save(); render();
+</script>
+</body>
+</html>

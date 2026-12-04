@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Diet Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#faf8f3; --ink:#23222e; --muted:#76757f; --line:#e7e3da; --card:#fff;
+    --accent:#5E7048; --accent-soft:#eef1e6; --accent-ink:#465536;
+    --pro:#c9962e; --pro-soft:#fbf1d9; --pro-ink:#9a7012;
+    --red:#c0444a; --red-soft:#fbeaea;
+    --purple:#7c3aed; --purple-soft:#ede9fe;
+    --shadow:0 1px 2px rgba(35,34,46,.05),0 10px 26px rgba(35,34,46,.07);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:"Inter",system-ui,sans-serif;line-height:1.45}
+  .wrap{max-width:820px;margin:0 auto;padding:24px 18px 64px}
+
+  .head{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 24px;
+    box-shadow:var(--shadow);position:relative;overflow:hidden;margin-bottom:18px}
+  .head .kicker{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+  .head h1{font-family:"Fraunces",serif;font-weight:700;font-size:clamp(24px,5vw,34px);margin:4px 0 10px}
+  .head .journey{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-weight:700;font-size:15px}
+  .head .journey .w{display:inline-flex;align-items:baseline;gap:4px}
+  .head .journey .w b{font-size:22px}
+  .head .journey .w span{font-size:12px;color:var(--muted);font-weight:600}
+  .head .journey .arrow{color:var(--pro-ink);font-size:18px}
+  .head .journey .note{font-size:12px;color:var(--muted);font-weight:600;margin-left:2px}
+  .head .strip{position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--accent),#6fc3b3)}
+
+  .targets{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+  .target{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow)}
+  .target .k{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .target .v{font-size:18px;font-weight:800;margin-top:4px;outline:none;border-radius:6px}
+  .target .v:focus{background:var(--paper)}
+  .target.protein{background:var(--pro-soft);border-color:#f0e0ba}
+  .target.protein .v{color:var(--pro-ink)}
+
+  .section-label{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);
+    margin:22px 2px 10px}
+  .section-label:first-of-type{margin-top:0}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);
+    padding:18px 18px 8px;margin-bottom:14px}
+  .meal-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+  .tag{width:32px;height:32px;border-radius:9px;flex:0 0 auto;background:var(--accent-soft);color:var(--accent-ink);
+    display:grid;place-items:center;font-weight:800;font-size:15px;font-family:"Fraunces",serif}
+  .meal-name{font-family:"Fraunces",serif;font-weight:600;font-size:17px;margin:0;flex:1}
+  .meal-time{font-size:11.5px;color:var(--muted);font-weight:600}
+  .done{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;font-weight:700;color:var(--muted);user-select:none}
+  .done input{accent-color:var(--accent);width:16px;height:16px;cursor:pointer}
+  .items{list-style:none;margin:0;padding:0}
+  .items li{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line);align-items:baseline}
+  .items li:first-child{border-top:none}
+  .dot{color:var(--accent);flex:0 0 auto;font-size:13px;line-height:1.5}
+  .item{flex:1;outline:none;border-radius:6px;padding:1px 4px;margin:-1px -4px;transition:background .12s;font-size:13.5px}
+  .item:hover{background:var(--accent-soft)}
+  .item:focus{background:#fff;box-shadow:0 0 0 2px var(--accent)}
+  .pro{flex:0 0 auto;font-size:11px;font-weight:800;color:var(--pro-ink);background:var(--pro-soft);
+    border:1px solid #f0e0ba;border-radius:999px;padding:1px 8px;white-space:nowrap;align-self:center}
+
+  .no-lunch{display:flex;align-items:center;gap:10px;padding:10px 16px;margin-bottom:14px;
+    background:#f2f0ea;border:1px dashed var(--line);border-radius:12px;color:var(--muted);
+    font-size:12.5px;font-weight:600;justify-content:center}
+
+  .fuel-card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);
+    padding:18px;margin-bottom:14px}
+  .fuel-cols{display:flex;gap:22px;flex-wrap:wrap}
+  .fuel-col{flex:1;min-width:200px}
+  .fuel-col .col-title{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+  .fuel-col.eliminate .col-title{color:var(--red)}
+  .fuel-col.standard .col-title{color:var(--accent-ink)}
+  .fuel-col ul{list-style:none;margin:0;padding:0;font-size:13px;line-height:1.9}
+  .fuel-col.eliminate li:before{content:"\2715  ";color:var(--red);font-weight:800}
+  .fuel-col.standard li:before{content:"\2713  ";color:var(--accent);font-weight:800}
+
+  .monday-note{display:flex;align-items:center;gap:12px;background:var(--purple-soft);border-radius:14px;
+    padding:14px 16px;margin-bottom:14px}
+  .monday-note .m-tag{font-family:"Fraunces",serif;font-weight:700;font-size:13px;color:var(--purple);
+    background:#fff;border-radius:8px;padding:4px 10px;flex:0 0 auto}
+  .monday-note p{margin:0;font-size:13px;color:#4c3a86}
+
+  .notes{background:var(--accent-soft);border-radius:16px;padding:16px 18px;margin-top:4px}
+  .notes h3{margin:0 0 8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-ink)}
+  .notes ul{margin:0;padding-left:18px}
+  .notes li{margin:5px 0;font-size:13.5px}
+  .notes .item:hover{background:#e3e8d6}
+
+  .foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+    margin-top:18px;font-size:12px;color:var(--muted)}
+  .saved{display:inline-flex;align-items:center;gap:6px;font-weight:700}
+  .saved .dot2{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .reset-btn{background:none;border:1px solid var(--line);border-radius:9px;padding:7px 13px;font:inherit;
+    font-weight:600;font-size:13.5px;color:var(--ink);cursor:pointer;transition:.15s}
+  .reset-btn:hover{background:#f6f4ee}
+  .hint{font-size:11.5px;color:var(--muted);margin:14px 0 0;text-align:center}
+
+  .meal-sub{font-size:12px;font-weight:700;color:var(--accent-ink);margin:0 0 6px 42px;outline:none}
+  .baseline{font-size:12px;color:var(--muted);margin:-6px 4px 16px;text-align:right}
+  .daytotal{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:6px 0 6px;text-align:center}
+  .daytotal b{display:block;font-size:20px;font-family:"Fraunces",serif;color:var(--ink)}
+  .daytotal span{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .tcard{padding:16px 18px}
+  .tnote{margin:0 0 10px;font-size:13px;color:var(--muted)} .tnote b{color:var(--ink)}
+  table.ramp{width:100%;border-collapse:collapse;font-size:13px}
+  table.ramp th{text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:6px 8px;border-bottom:1px solid var(--line)}
+  table.ramp td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  table.ramp tr:last-child td{border-bottom:none}
+  table.ramp td[contenteditable]{outline:none;border-radius:6px} table.ramp td[contenteditable]:focus{background:#fff;box-shadow:0 0 0 2px var(--accent)}
+  table.ramp tr.start td{background:var(--accent-soft)}
+  .startbadge{font-size:10px;font-weight:700;background:#fff;border:1px solid var(--line);border-radius:999px;padding:1px 7px;margin-left:4px;white-space:nowrap}
+  table.split td:first-child{font-weight:700;width:56px}
+  .tcard{overflow-x:auto}
+  @media (max-width:520px){.daytotal{grid-template-columns:1fr}}
+
+  @media (max-width:520px){.targets{grid-template-columns:1fr}.head h1{font-size:22px}.fuel-cols{flex-direction:column;gap:14px}}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f6b5e">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script src="nav.js"></script>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="head">
+    <div class="kicker">Week 1–2 ramp · 2 sips, 2 meals</div>
+    <h1>Lean &amp; Defined — Diet &amp; Fitness Tracker</h1>
+    <div class="journey">
+      <span class="w"><b>90</b><span>kg now</span></span>
+      <span class="arrow">→</span>
+      <span class="w"><b>74–75</b><span>kg target</span></span>
+      <span class="note">174 cm · ~0.6–0.7 kg/week</span>
+    </div>
+    <div class="strip"></div>
+  </div>
+
+  <div class="targets">
+    <div class="target"><div class="k">Calories</div><div class="v" contenteditable="true">~2,150–2,250/day</div></div>
+    <div class="target protein"><div class="k">Protein</div><div class="v" contenteditable="true">~145 g/day</div></div>
+    <div class="target"><div class="k">Loss rate</div><div class="v" contenteditable="true">~0.6–0.7 kg/wk</div></div>
+  </div>
+  <p class="baseline">Week 1–2 baseline — rises as training ramps up (see table below)</p>
+
+  <div class="card" data-meal="sip1">
+    <div class="meal-head">
+      <div class="tag">S1</div>
+      <div class="meal-name">All-Day Sip</div>
+      <span class="meal-time">Office hours</span>
+      <label class="done"><input type="checkbox" data-done="sip1"> Had it today</label>
+    </div>
+    <div class="meal-sub" contenteditable="true">≈48g protein · ≈495 kcal</div>
+    <ul class="items">
+      <li><span class="dot">●</span><span class="item" contenteditable="true">Curd — full 400g pack</span><span class="pro">~14 g</span></li>
+      <li><span class="dot">●</span><span class="item" contenteditable="true">Sattu — 1 scoop (~34g)</span><span class="pro">~8 g</span></li>
+      <li><span class="dot">●</span><span class="item" contenteditable="true">Whey protein, unflavoured — 1 scoop (~34g)</span><span class="pro">~26 g</span></li>
+      <li><span class="dot">●</span><span class="item" contenteditable="true">Water to dilute + lemon &amp; black salt to taste</span></li>
+    </ul>
+  </div>
+
+  <div class="card" data-meal="meal1">
+    <div class="meal-head">
+      <div class="tag">M1</div>
+      <div class="meal-name">Breakfast + Lunch</div>
+      <span class="meal-time">10:00 AM</span>
+      <label class="done"><input type="checkbox" data-done="meal1"> Eaten today</label>
+    </div>
+    <div class="meal-sub" contenteditable="true">≈9g protein · ≈300 kcal</div>
+    <ul class="items">
+      <li><span class="dot">●</span><span class="item" contenteditable="true">Roti — 2</span></li>
+      <li><span class="dot">●</span><span class="item" contenteditable="true">Sabji (light oil is fine here — zero-oil rule is dinner only)</span></li>
+      <li><span class="dot">●</span><span class="item" contenteditable="true">Salad</span></li>
+    </ul>
+  </div>
+
+  <div class="card" data-meal="sip2">
+    <div class="meal-head">
+      <div class="tag">S2</div>
+      <div class="meal-name">Evening Sip</div>
+      <span class="meal-time">5:30 PM – bedtime</span>
+      <label class="done"><input type="checkbox" data-done="sip2"> Had it today</label>
+    </div>
+    <div class="meal-sub" contenteditable="true">≈19g protein · ≈370 kcal</div>
+    <ul class="items">
+      <li><span class="dot">●</span><span class="item" contenteditable="true">Curd — separate 200g cup (not from the morning pack)</span><span class="pro">~7 g</span></li>
+      <li><span class="dot">●</span><span class="item" contenteditable="true">Boiled potato — 1 medium</span></li>
+      <li><span class="dot">●</span><span class="item" contenteditable="true">Tomato + small onion, chopped</span></li>
+      <li><span class="dot">●</span><span class="item" contenteditable="true">Sattu — 1 scoop (~34g)</span><span class="pro">~8 g</span></li>
+      <li><span class="dot">●</span><span class="item" contenteditable="true">Water + jeera powder / black salt to taste</span></li>
+    </ul>
+  </div>
+
+  <div class="card" data-meal="dinner">
+    <div class="meal-head">
+      <div class="tag">D</div>
+      <div class="meal-name">Dinner</div>
+      <span class="meal-time">7:30–8:00 PM</span>
+      <label class="done"><input type="checkbox" data-done="dinner"> Eaten today</label>
+    </div>
+    <div class="meal-sub" contenteditable="true">≈71g protein · ≈850 kcal</div>
+    <ul class="items">
+      <li><span class="dot">●</span><span class="item" contenteditable="true">Dal — 40g dry, cooked without ghee</span><span class="pro">~10 g</span></li>
+      <li><span class="dot">●</span><span class="item" contenteditable="true">Soya chunks — 100g dry, boiled</span><span class="pro">~52 g</span></li>
+      <li><span class="dot">●</span><span class="item" contenteditable="true">Roti — 2</span></li>
+      <li><span class="dot">●</span><span class="item" contenteditable="true">Rice — 1 bowl (~50g dry / ~150g cooked)</span></li>
+      <li><span class="dot">●</span><span class="item" contenteditable="true">Salad</span></li>
+    </ul>
+  </div>
+
+  <div class="daytotal">
+    <div><b>~147 g</b><span>Protein today</span></div>
+    <div><b>~2,015</b><span>Kcal today</span></div>
+    <div><b>~135–235</b><span>Kcal short of target</span></div>
+  </div>
+  <p class="baseline">Gap closes naturally as portions grow with training — no new meals needed. If energy dips before then: dal 40g→50g dry, or a bigger rice bowl.</p>
+  <div class="no-lunch">4 touchpoints a day — 2 sip-through drinks + 2 cooked meals. Nothing extra to prep.</div>
+
+  <div class="monday-note">
+    <span class="m-tag">Every Monday</span>
+    <p>Weigh-in day — fasting, lemon water only. Track as a weekly average, not day to day.</p>
+  </div>
+
+  <div class="section-label">Training &amp; Calorie Ramp</div>
+  <div class="card tcard">
+    <p class="tnote"><b>You haven't started training yet — begin at Week 1–2.</b> Calories rise as the two rows below it kick in. Don't jump straight to full mileage.</p>
+    <table class="ramp">
+      <thead><tr><th>Weeks</th><th>Running</th><th>Dumbbells</th><th>Daily calories</th></tr></thead>
+      <tbody>
+        <tr class="start"><td>1–2 <span class="startbadge">start here</span></td><td contenteditable="true">3–4 km jog/walk mix, 6 days/wk</td><td contenteditable="true">Full-body, light weights, 3x/wk</td><td contenteditable="true">~2,150–2,250 kcal</td></tr>
+        <tr><td>3–4</td><td contenteditable="true">5–6 km continuous run, 6 days/wk</td><td contenteditable="true">Start the 6-day split below</td><td contenteditable="true">~2,350–2,450 kcal</td></tr>
+        <tr><td>5–6</td><td contenteditable="true">7–8 km run + 2–3 km evening walk</td><td contenteditable="true">Full split, real intensity</td><td contenteditable="true">~2,500–2,600 kcal</td></tr>
+        <tr><td>7+</td><td contenteditable="true">Full 8–10 km run + evening walk</td><td contenteditable="true">Full split, add weight monthly</td><td contenteditable="true">~2,550–2,750 kcal</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section-label">Weekly Dumbbell Split</div>
+  <div class="card tcard">
+    <p class="tnote">Legs stay light — the daily running already loads them.</p>
+    <table class="ramp split">
+      <thead><tr><th>Day</th><th>Focus</th></tr></thead>
+      <tbody>
+        <tr><td>Mon</td><td contenteditable="true">Chest + Triceps</td></tr>
+        <tr><td>Tue</td><td contenteditable="true">Back + Biceps</td></tr>
+        <tr><td>Wed</td><td contenteditable="true">Shoulders + Abs</td></tr>
+        <tr><td>Thu</td><td contenteditable="true">Light legs/glutes — goblet squats, RDLs, walking lunges, calf raises</td></tr>
+        <tr><td>Fri</td><td contenteditable="true">Chest + Triceps (repeat, add weight)</td></tr>
+        <tr><td>Sat</td><td contenteditable="true">Back + Biceps (repeat, add weight)</td></tr>
+        <tr><td>Sun</td><td contenteditable="true">Shoulders + Abs + mobility/stretch</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section-label">Fuel Rules</div>
+  <div class="fuel-card">
+    <div class="fuel-cols">
+      <div class="fuel-col eliminate">
+        <div class="col-title">✕ Eliminate</div>
+        <ul>
+          <li>Sugar — any form</li>
+          <li>Fried food</li>
+          <li>Maida / refined flour</li>
+          <li>Packaged &amp; processed</li>
+          <li>Eating out · cheat meals</li>
+        </ul>
+      </div>
+      <div class="fuel-col standard">
+        <div class="col-title">✓ The Standard</div>
+        <ul>
+          <li>Protein first, every meal</li>
+          <li>Black coffee — no sugar</li>
+          <li>Dinner stays oil-free (dal/soya, no ghee)</li>
+          <li>Kitchen closes 8:00 PM</li>
+          <li>Only water or black coffee after 8:00 PM</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="notes">
+    <h3>Keep in mind</h3>
+    <ul>
+      <li><span class="item" contenteditable="true">Get proper running shoes before starting. Sharp shin/knee pain = cut that week's distance, don't push through it.</span></li>
+      <li><span class="item" contenteditable="true">Keep both sip-drinks refrigerated or in an insulated flask — curd + protein sitting out for hours in Delhi heat can spoil. Pour small portions rather than leaving the full jug out all day.</span></li>
+      <li><span class="item" contenteditable="true">Lemon with sattu improves iron absorption from plant protein.</span></li>
+      <li><span class="item" contenteditable="true">No cheat meals until the target weight goal (74–75 kg) is reached.</span></li>
+      <li><span class="item" contenteditable="true">Track weight as a weekly average, not daily — fastest Monday, same time, same conditions.</span></li>
+      <li><span class="item" contenteditable="true">Stall 2–3 weeks → trim slightly. Strength/sleep dips → add food back, don't cut.</span></li>
+    </ul>
+  </div>
+
+  <div class="foot">
+    <span class="saved"><span class="dot2"></span><span id="dpStatus">Saved</span></span>
+    <button class="reset-btn" type="button" id="dpReset">Reset to default</button>
+  </div>
+  <p class="hint">Click any value to edit. Changes save automatically in this browser.</p>
+</div>
+
+<script>
+(function(){
+  var KEY = 'dietPlan.v3';
+  var DAYKEY = 'dietPlan.done';
+  var status = document.getElementById('dpStatus');
+  var saveTimer;
+
+  function snapshot(){
+    var data = {};
+    document.querySelectorAll('[contenteditable="true"]').forEach(function(el,i){ data['f'+i] = el.innerHTML; });
+    return data;
+  }
+  function restore(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      if(!raw) return;
+      var data = JSON.parse(raw);
+      document.querySelectorAll('[contenteditable="true"]').forEach(function(el,i){
+        if(data['f'+i] !== undefined) el.innerHTML = data['f'+i];
+      });
+    }catch(e){}
+  }
+  function save(){
+    try{ localStorage.setItem(KEY, JSON.stringify(snapshot())); }catch(e){}
+    flash('Saved');
+  }
+  function flash(msg){
+    status.textContent = 'Saving…';
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function(){ status.textContent = msg; }, 350);
+  }
+
+  document.addEventListener('input', function(e){
+    if(e.target.getAttribute && e.target.getAttribute('contenteditable') === 'true') save();
+  });
+
+  function today(){ var d=new Date(),z=function(n){return String(n).padStart(2,'0');}; return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate()); }
+  function loadDone(){
+    try{
+      var raw = JSON.parse(localStorage.getItem(DAYKEY) || '{}');
+      if(raw.date !== today()) return {};
+      return raw.state || {};
+    }catch(e){ return {}; }
+  }
+  function saveDone(){
+    var state = {};
+    document.querySelectorAll('[data-done]').forEach(function(cb){ state[cb.getAttribute('data-done')] = cb.checked; });
+    try{ localStorage.setItem(DAYKEY, JSON.stringify({date:today(), state:state})); }catch(e){}
+  }
+  var done = loadDone();
+  document.querySelectorAll('[data-done]').forEach(function(cb){
+    cb.checked = !!done[cb.getAttribute('data-done')];
+    cb.addEventListener('change', saveDone);
+  });
+
+  document.getElementById('dpReset').addEventListener('click', function(){
+    if(confirm('Reset the plan text back to the default? Your edits will be cleared.')){
+      try{ localStorage.removeItem(KEY); }catch(e){}
+      location.reload();
+    }
+  });
+
+  restore();
+})();
+</script>
+</body>
+</html>

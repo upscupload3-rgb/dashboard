@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>My Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{ --paper:#f3f1ec; --ink:#23222e; --muted:#76757f; --line:#e4e0d7; --card:#fff; --accent:#1f6b5e; --shadow:0 1px 2px rgba(35,34,46,.05),0 10px 26px rgba(35,34,46,.07); }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:"Inter",system-ui,sans-serif;line-height:1.45}
+  .wrap{max-width:1040px;margin:0 auto;padding:30px 18px 70px}
+
+  .hero{margin:8px 4px 26px}
+  .hero .greet{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 6px}
+  .hero h1{font-family:"Fraunces",serif;font-weight:700;font-size:clamp(28px,6vw,44px);margin:0 0 10px}
+  .hero .clock{display:flex;align-items:center;gap:11px;flex-wrap:wrap;margin:0 0 14px}
+  .hero .clock .time{font-variant-numeric:tabular-nums;font-weight:700;font-size:16px;color:var(--ink)}
+  .hero .clock .date{font-weight:600;font-size:14px;color:var(--muted)}
+  .hero .clock .sep{width:5px;height:5px;border-radius:50%;background:var(--line)}
+  .hero p{margin:0;color:var(--muted);font-size:15px;max-width:620px}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:16px}
+  a.tile{display:block;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);
+    border-radius:16px;padding:18px 18px 16px;box-shadow:var(--shadow);transition:.18s;position:relative;overflow:hidden}
+  a.tile:hover{transform:translateY(-3px);box-shadow:0 6px 14px rgba(35,34,46,.08),0 20px 40px rgba(35,34,46,.10)}
+  a.tile .ic{font-size:24px;display:block;margin-bottom:10px}
+  a.tile h3{font-family:"Fraunces",serif;font-weight:600;font-size:18px;margin:0 0 4px}
+  a.tile p{margin:0;color:var(--muted);font-size:13px}
+  a.tile .bar{position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c,#6fc3b3)}
+  a.tile .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:21px;
+    background:color-mix(in srgb,var(--c,#6fc3b3) 14%,#fff)}
+  a.tile:focus-visible{outline:2px solid var(--c,#6fc3b3);outline-offset:2px}
+  .hero .greet:before{content:"";display:inline-block;width:22px;height:3px;border-radius:2px;
+    background:linear-gradient(90deg,#6fc3b3,#e8a13a);vertical-align:middle;margin-right:10px}
+  @media(prefers-reduced-motion:reduce){a.tile{transition:none}a.tile:hover{transform:none}}
+
+  .note{margin-top:26px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 18px;font-size:13.5px;color:var(--muted)}
+  .note b{color:var(--ink)}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f6b5e">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script src="nav.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <p class="greet" id="greet">Hello</p>
+    <h1 id="heroName">Hello Vikram</h1>
+    <div class="clock">
+      <span class="time" id="clockTime">--:--:--</span>
+      <span class="sep"></span>
+      <span class="date" id="clockDate">&nbsp;</span>
+    </div>
+    <p>Everything in one place. Pick a section below, or use the tabs up top to move around. Your data saves on this device — use <b>Backup</b> in the top bar to carry it to another one.</p>
+  </div>
+
+  <div class="grid">
+    <a class="tile" href="calendar.html" style="--c:#c97e3a"><span class="bar"></span><span class="ic">&#128197;</span><h3>Calendar</h3><p>Your days, deadlines and events at a glance.</p></a>
+    <a class="tile" href="weight-loss-tracker.html" style="--c:#7a64b8"><span class="bar"></span><span class="ic">&#9878;</span><h3>Weight Loss</h3><p>Weight &amp; run log, BMI, milestones, two graphs.</p></a>
+    <a class="tile" href="diet-plan.html" style="--c:#5E7048"><span class="bar"></span><span class="ic">&#127869;</span><h3>Diet Plan</h3><p>Your daily meals, protein targets and notes.</p></a>
+    <a class="tile" href="Tracker_Habit.html" style="--c:#3E6E94"><span class="bar"></span><span class="ic">&#9989;</span><h3>Habit Tracker</h3><p>Daily habits, streaks and monthly trends.</p></a>
+    <a class="tile" href="skincare.html" style="--c:#a4506f"><span class="bar"></span><span class="ic">&#129532;</span><h3>Skincare</h3><p>Dry-skin routine, tan &amp; dark-lips plan, products.</p></a>
+    <a class="tile" href="exam-tracker.html" style="--c:#9a6a2e"><span class="bar"></span><span class="ic">&#128220;</span><h3>Exam Ledger</h3><p>Exam applications, dates and stages.</p></a>
+    <a class="tile" href="courses.html" style="--c:#3E6E94"><span class="bar"></span><span class="ic">&#127891;</span><h3>Online Courses</h3><p>Courses in progress and completed.</p></a>
+    <a class="tile" href="medication.html" style="--c:#2f8f7f"><span class="bar"></span><span class="ic">&#128138;</span><h3>Medication</h3><p>A simple log of what you take and when.</p></a>
+    <a class="tile" href="profile.html" style="--c:#1f6b5e"><span class="bar"></span><span class="ic">&#128100;</span><h3>Profile</h3><p>Your goals, about-me, and how syncing works.</p></a>
+  </div>
+
+  <div class="note">
+    <b>Moving data between devices:</b> tap <b>Backup</b> in the top bar to save one file with everything in it, keep that file in OneDrive, and tap <b>Restore</b> on your other device to load it.
+  </div>
+</div>
+
+<script>
+  // Greeting + live clock/date for the home page.
+  (function () {
+    var greetEl = document.getElementById('greet');
+    var timeEl  = document.getElementById('clockTime');
+    var dateEl  = document.getElementById('clockDate');
+
+    // Use the name saved on the Profile page when there is one; otherwise keep "Vikram".
+    try {
+      var p = JSON.parse(localStorage.getItem('profile.v1') || '{}');
+      var nm = (p && p.name ? String(p.name) : '').trim();
+      if (nm) document.getElementById('heroName').textContent = 'Hello ' + nm.split(/\s+/)[0];
+    } catch (e) {}
+
+    function greetingFor(h) {
+      if (h < 12) return 'Good morning';
+      if (h < 17) return 'Good afternoon';
+      return 'Good evening';
+    }
+
+    function tick() {
+      var now = new Date();
+
+      greetEl.textContent = greetingFor(now.getHours());
+
+      // 12-hour time with AM/PM (common in India), tabular figures keep it from jittering.
+      timeEl.textContent = now.toLocaleTimeString('en-IN', {
+        hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true
+      });
+
+      // e.g. "Monday, 22 June 2026"
+      dateEl.textContent = now.toLocaleDateString('en-IN', {
+        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+      });
+    }
+
+    tick();
+    setInterval(tick, 1000);
+  })();
+</script>
+</body>
+</html>
