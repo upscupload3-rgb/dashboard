@@ -501,7 +501,9 @@
   // Offline support + "Install app" on phones (only works on a real web address, not file://).
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js').catch(function () {});
+      // updateViaCache:'none' so a new sw.js is picked up at once, not after GitHub's 10-minute cache.
+      navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
+        .then(function (reg) { reg.update(); }).catch(function () {});
     });
   }
 })();

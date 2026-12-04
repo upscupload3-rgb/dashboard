@@ -4,7 +4,7 @@
    - Google Fonts: saved copy first (they never change).
    - Everything else (Supabase sync, YouTube) is left alone: never cached.
    Bump VERSION when the list of files changes. */
-var VERSION = 'dash-v1';
+var VERSION = 'dash-v2';
 var CORE = [
   './', 'index.html', 'calendar.html', 'tasks.html', 'weight-loss-tracker.html', 'diet-plan.html',
   'Daily_Exercise.html', 'Tracker_Habit.html', 'skincare.html', 'exam-tracker.html', 'courses.html',
@@ -32,7 +32,9 @@ self.addEventListener('fetch', function (e) {
 
   if (url.origin === self.location.origin) {
     e.respondWith(
-      fetch(req).then(function (res) {
+      // cache:'no-cache' = always ask the server if the file changed (GitHub Pages
+      // otherwise lets the browser reuse its copy for 10 minutes after an update).
+      fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }).then(function (res) {
         if (res && res.ok) { var copy = res.clone(); caches.open(VERSION).then(function (c) { c.put(req, copy); }); }
         return res;
       }).catch(function () {
