@@ -67,6 +67,8 @@
   .ph h3{font-family:"Fraunces",serif;font-size:16px;margin:2px 0 6px}
   .ph ul{margin:0;padding-left:17px;font-size:13px}
   .ph li{margin:4px 0}
+  table.wk tr.now td{background:var(--accent-soft)}
+  table.wk td:first-child{white-space:nowrap}
 
   ul.plain{margin:0;padding-left:18px;font-size:13.5px} ul.plain li{margin:5px 0}
   .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
@@ -111,14 +113,13 @@
     <h1>Skincare Routine</h1>
     <p>Daily timings, the exact products, and what each step does. Built around indoor workouts, an AC office day from 10 to 5, and a dry skin that over-reacts to too many actives at once.</p>
     <div class="phase-row">
-      <label for="startDate">Plan start date</label>
-      <input type="date" id="startDate">
-      <span class="pill" id="phasePill">Set a start date to track your phase</span>
+      <span class="pill" id="tonightPill">Tonight: …</span>
+      <span style="color:var(--muted)">One fixed week, the same every week. <a href="#week" style="color:var(--accent-ink)">See the week</a></span>
     </div>
     <div class="strip"></div>
   </div>
 
-  <div class="callout warn"><b>If your skin is currently burnt, peeling or stinging (Phase 0):</b> pause retinol, Vitamin C and the glycolic exfoliant until it has healed. Use only the gentle cleanser, moisturiser and sunscreen. Actives on a damaged barrier cause more darkening, not less.</div>
+  <div class="callout warn"><b>If your skin is burnt, peeling or stinging:</b> make retinol and glycolic nights moisturiser-only, and pause Vitamin C, until it has calmed. Then go back to the same week. Actives on a damaged barrier cause more darkening, not less.</div>
 
   <h2 class="sec">Choose your products</h2>
   <div class="card">
@@ -145,7 +146,7 @@
       <div class="block-h"><span class="t">Morning, after the run</span><span class="when">8:00 – 9:00 AM</span>
         <label class="done"><input type="checkbox" data-done="am"> Done</label></div>
       <ol class="steps">
-        <li><span><b>Cleanse</b> · <span class="pk" data-s="cleanser"></span><small>Removes sweat and sunscreen. Use a gentle cleanser daily; a glycolic wash only 1–2 times a week, in the evening.</small></span></li>
+        <li><span><b>Cleanse</b> · <span class="pk" data-s="cleanser"></span><small>Removes sweat and sunscreen. Gentle cleanser every morning.</small></span></li>
         <li><span><b>Besan + haldi + curd mask, 5 min</b><small>Lifts dullness and tan. Keep it short in the morning and leave out coffee.</small></span></li>
         <li><span><b>Ice-water dip, 15–20 sec</b><small>De-puffs and calms redness. Pat dry, don't rub.</small></span></li>
         <li><span><b>Vitamin C</b> · <span class="pk" data-s="vitc"></span><small>On slightly damp skin. Brightens and blocks tan pigment.</small></span></li>
@@ -170,10 +171,10 @@
       <div class="block-h"><span class="t">Evening, after the workout</span><span class="when">7:00 – 7:30 PM</span>
         <label class="done"><input type="checkbox" data-done="pm"> Done</label></div>
       <ol class="steps">
-        <li><span><b>Cleanse</b> · <span class="pk" data-s="cleanser"></span><small>Double lather. Skip the glycolic wash on retinol nights.</small></span></li>
-        <li><span><b>Besan + haldi + curd mask, 10 min</b><small>Skip on retinol and glycolic nights.</small></span></li>
+        <li><span id="pmCleanse"></span></li>
+        <li id="pmMask"></li>
         <li><span><b>Ice-water dip, 15–20 sec</b><small>Drop this one first if skin feels tight.</small></span></li>
-        <li><span><b>Serum of the night</b><small><b>Retinol nights (1–2 a week):</b> <span class="pk" data-s="retinol"></span> — skin fully dry, pea-sized, moisturiser before and after. Nothing else active that night.<br><b>Other nights:</b> <span class="fade-part"><span class="pk" data-s="fading"></span> from week 5, and </span><span class="pk" data-s="niac"></span>.</small></span></li>
+        <li><span id="pmSerum"></span></li>
         <li data-opt="hydra"><span><b>Hydrating serum</b> · <span class="pk" data-s="hydra"></span><small>On damp skin before the moisturiser.</small></span></li>
         <li><span><b>Eye care</b> · <span class="pk" data-s="eye"></span><small>Second application of the day.</small></span></li>
         <li><span><b>Night moisturiser</b> · <span class="pk" data-s="moist"></span><small>Richer layer; barrier repair happens mostly during sleep.</small></span></li>
@@ -192,14 +193,21 @@
     </div>
   </div>
 
-  <h2 class="sec">Tan &amp; dark-spot plan</h2>
-  <div class="phases" id="phases">
-    <div class="ph" data-ph="0"><div class="n">Phase 0 · until healed</div><h3>Calm the skin</h3><ul><li>Cleanser, moisturiser, sunscreen only</li><li>No retinol, Vitamin C or glycolic</li><li>Skip the mask if skin stings</li></ul></div>
-    <div class="ph" data-ph="1"><div class="n">Phase 1 · weeks 1–4</div><h3>Protect &amp; repair</h3><ul><li>Sunscreen every morning, reapply at 5:15 PM</li><li>Vitamin C 10% each morning</li><li>Ceramide moisturiser twice a day</li></ul></div>
-    <div class="ph" data-ph="2"><div class="n">Phase 2 · weeks 5–12</div><h3>Add one fading active</h3><ul><li>Alpha Arbutin 2% on non-retinol nights</li><li>Niacinamide on the other nights</li><li>Retinol 1–2 nights a week</li></ul></div>
-    <div class="ph" data-ph="3"><div class="n">Phase 3 · month 3 onward</div><h3>Review</h3><ul><li>If fading has stalled: tranexamic or azelaic acid</li><li>Hydroquinone and tretinoin only through a dermatologist</li><li>See one if there's no change after 8–12 weeks</li></ul></div>
+  <h2 class="sec" id="week">Your fixed week</h2>
+  <div class="card scroll">
+    <table class="wk">
+      <thead><tr><th>Day</th><th>Evening serum</th><th>Mask</th></tr></thead>
+      <tbody id="weekBody"></tbody>
+    </table>
+    <p style="font-size:12px;color:var(--muted);margin:8px 0 0">Mornings are the same every day. Retinol and the glycolic wash never fall on the same night or on nights next to each other.</p>
   </div>
-  <p style="font-size:12.5px;color:var(--muted)">Expect subtle change at 6–8 weeks and real results at 3–6 months. Add one new active at a time.</p>
+
+  <h2 class="sec">Three rules, instead of phases</h2>
+  <div class="card">
+    <div class="rule"><b>Skin stings or peels</b><span>Make retinol and glycolic nights moisturiser-only until it calms, then go back to the same week.</span></div>
+    <div class="rule"><b>New to retinol</b><span>For the first 2 weeks, use it on Monday only and make Thursday a brightening-serum night. Patch-test any new product on the jaw for 2–3 days first.</span></div>
+    <div class="rule"><b>Review at 3 months</b><span>Expect subtle change at 6–8 weeks and real results at 3–6 months. If the tan or spots haven't changed by 3 months, see a dermatologist; don't add more products on your own.</span></div>
+  </div>
 
   <h2 class="sec">Dark lips plan</h2>
   <div class="card two">
@@ -242,12 +250,11 @@
         <tr><td>Vitamin C</td><td>Minimalist Vitamin C 10%, 10 ml</td><td>Brightens, blocks tan pigment</td><td class="pr">₹299</td></tr>
         <tr><td>Moisturiser</td><td>Re'equil Ceramide &amp; Hyaluronic Acid (backup: CeraVe Moisturising Cream)</td><td>Barrier repair, day and night</td><td class="pr">check</td></tr>
         <tr><td>Eye cream</td><td>mCaffeine Coffee Under Eye Cream</td><td>Mild de-puffing</td><td class="pr">check</td></tr>
-        <tr><td>Retinol</td><td>Minimalist Retinol 0.3% + Q10, 30 ml</td><td>Speeds cell turnover; 1–2 nights a week</td><td class="pr">₹599</td></tr>
-        <tr><td>Fading serum</td><td>Minimalist Alpha Arbutin 2% + HA 1%, 30 ml</td><td>Gentle tan and dark-spot fading, from week 5</td><td class="pr">₹549</td></tr>
-        <tr><td>Other nights</td><td>Minimalist Niacinamide 5% + HA 1%, 30 ml</td><td>Evens tone, supports the barrier</td><td class="pr">₹599</td></tr>
+        <tr><td>Retinol</td><td>Minimalist Retinol 0.3% + Q10, 30 ml</td><td>Speeds cell turnover; Monday and Thursday nights</td><td class="pr">₹599</td></tr>
+        <tr><td>Brightening serum</td><td>Regaliz Brilante Max Serum, 30 ml</td><td>Niacinamide, alpha arbutin, butylresorcinol and PAD in one; fades tan and spots. Tue, Wed, Fri, Sun nights</td><td class="pr">₹679</td></tr>
         <tr><td>Lip balm, day</td><td>Minimalist Lip Balm SPF 30</td><td>UV protection with ceramide, HA and shea</td><td class="pr">₹299</td></tr>
         <tr><td>Lip balm, night</td><td>Aquaphor Lip Repair or petroleum jelly</td><td>Seals lips overnight</td><td class="pr">check</td></tr>
-        <tr><td>Weekly exfoliant</td><td>Minimalist Alpha Lipoic + Glycolic 7% cleanser</td><td>Once a week at most, on a non-retinol night</td><td class="pr">₹399</td></tr>
+        <tr><td>Weekly exfoliant</td><td>Minimalist Alpha Lipoic + Glycolic 7% cleanser</td><td>Saturday night only</td><td class="pr">₹399</td></tr>
       </tbody>
     </table>
     <p style="font-size:12px;color:var(--muted);margin:8px 0 0">Prices are as listed online and can change. "check" means the price wasn't verified.</p>
@@ -262,12 +269,12 @@
         <tr><td>Dot &amp; Key Glow Revealing Vitamin C</td><td>Kakadu plum and acerola, 30 ml</td><td>Alternative morning Vitamin C; use one Vitamin C at a time</td></tr>
         <tr><td>Dot &amp; Key 20% Vitamin C (powder activator)</td><td>Freshly mixed, strong</td><td>Patch-test first; start 2–3 mornings a week; it loses strength once mixed, so discard it if it turns dark brown</td></tr>
         <tr><td>Dot &amp; Key Water Drench Hyaluronic Serum</td><td>HA with 5 ceramides, 30 ml</td><td>Hydrating layer, morning or night, before the moisturiser</td></tr>
-        <tr><td>Plum 10% Niacinamide + rice water</td><td>10% niacinamide, 30 ml</td><td>Evenings on non-retinol nights; 10% can sting dry skin, so start on alternate nights</td></tr>
+        <tr><td>Plum 10% Niacinamide + rice water</td><td>10% niacinamide, 30 ml</td><td>Not needed alongside Brilante Max, which already has niacinamide. Keep it as a backup brightening serum</td></tr>
         <tr><td>WOW Caffeine Face Serum</td><td>Oil-free caffeine serum, 30 ml</td><td>Mild de-puffing; it is a face serum, not an eye cream</td></tr>
-        <tr><td>Re'equil retinol night cream (30 g)</td><td>Retinol; pea-sized, 2–3 nights a week per the label</td><td>Evenings only; no AHA, BHA or Vitamin C the same night; start once a week</td></tr>
+        <tr><td>Re'equil retinol night cream (30 g)</td><td>Retinol; pea-sized, 2–3 nights a week per the label</td><td>Monday and Thursday nights; no AHA, BHA or Vitamin C the same night; start on Mondays only</td></tr>
         <tr><td>Simple moisturiser (125 ml)</td><td>Niacinamide, panthenol, barrier ingredients</td><td>Day and night moisturiser; check the date on the pack</td></tr>
         <tr><td>Be Nectar tinted sunscreen, SPF 50 PA+++</td><td>Iron-oxide tint, niacinamide, centella</td><td>Last step every morning; apply 15 minutes before sun</td></tr>
-        <tr><td>Be Nectar glycolic + niacinamide face wash</td><td>Contains glycolic acid (an AHA)</td><td>1–2 evenings a week, short contact, never on retinol nights</td></tr>
+        <tr><td>Be Nectar glycolic + niacinamide face wash</td><td>Contains glycolic acid (an AHA)</td><td>Saturday night only, short contact</td></tr>
         <tr><td>BoroPlus Aloe Vera Gel (150 ml)</td><td>Soothing gel</td><td>After sun exposure, sunburn or tight skin</td></tr>
         <tr><td>Plum Aloe face gel; Soulflower Aloe + Vitamin C + HA gel</td><td>Both past their use-before date (07/2025)</td><td>Better to discard, especially for the face</td></tr>
         <tr><td>Blue-bottle body wash (salicylic + glycolic acid)</td><td>Body wash</td><td>Body only, not the face</td></tr>
@@ -281,15 +288,15 @@
     <div class="rule"><b>Hydrafacial</b><span><span class="verdict v-ok">Every 4–6 weeks</span>Good for hydration and a short-term glow; won't treat tan on its own. Only on skin that isn't sunburnt. Ask the clinic when to stop retinol and glycolic beforehand.</span></div>
     <div class="rule"><b>Detan</b><span><span class="verdict v-ok">Every 3–4 weeks</span>Maintenance only: it fades existing tan but doesn't prevent new tan. Sunscreen does that.</span></div>
     <div class="rule"><b>Korean glass-skin sheet mask</b><span><span class="verdict v-wait">Optional, later</span>Glass skin is a layering routine, not one mask. A hydrating sheet mask once a week on a no-retinol night is fine after the basics have run for a few weeks.</span></div>
-    <div class="rule"><b>Carbon laser peel</b><span><span class="verdict v-skip">Skip for now</span>A clinic procedure for dullness and pores, not a first choice for tan. On tanned or burnt skin it needs a dermatologist's assessment. Revisit after Phase 1–2.</span></div>
+    <div class="rule"><b>Carbon laser peel</b><span><span class="verdict v-skip">Skip for now</span>A clinic procedure for dullness and pores, not a first choice for tan. On tanned or burnt skin it needs a dermatologist's assessment. Revisit after 3 months on this routine.</span></div>
   </div>
 
-  <p class="foot">General guidance, not medical advice. Sources: <a href="https://www.drsu.in/blogs/derm-school/hyperpigmentation-of-the-lips-causes-safe-treatments-and-prevention" target="_blank" rel="noopener">Dr. Su on lip hyperpigmentation</a> · <a href="https://www.janeyoomd.com/?p=6013" target="_blank" rel="noopener">Dr. Jane Yoo, hyperpigmentation guide</a>. Your ticks, start date and product choices save automatically and sync when you’re signed in.</p>
+  <p class="foot">General guidance, not medical advice. Sources: <a href="https://www.drsu.in/blogs/derm-school/hyperpigmentation-of-the-lips-causes-safe-treatments-and-prevention" target="_blank" rel="noopener">Dr. Su on lip hyperpigmentation</a> · <a href="https://www.janeyoomd.com/?p=6013" target="_blank" rel="noopener">Dr. Jane Yoo, hyperpigmentation guide</a>. Your ticks and product choices save automatically and sync when you’re signed in.</p>
 </div>
 
 <script>
 (function(){
-  var DONEKEY='skincare.done', STARTKEY='skincare.start';
+  var DONEKEY='skincare.done';
   function today(){ var d=new Date(),z=function(n){return String(n).padStart(2,'0');}; return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate()); }
   function get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
   function set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
@@ -318,26 +325,11 @@
     });
   });
   showDay();
-  function refreshIfNewDay(){ if(shownDay!==today()){ showDay(); renderPhase(); } }
+  // When the day changes (page left open overnight), show the new day's ticks and tonight's serum.
+  function refreshIfNewDay(){ if(shownDay!==today()){ showDay(); if(window.renderTonight) window.renderTonight(); } }
   document.addEventListener('visibilitychange',function(){ if(!document.hidden) refreshIfNewDay(); });
   window.addEventListener('focus',refreshIfNewDay);
   setInterval(refreshIfNewDay,60000);
-
-  var start=document.getElementById('startDate'), pill=document.getElementById('phasePill');
-  function phaseFor(week){ return week<=4?1:(week<=12?2:3); }
-  function renderPhase(){
-    document.querySelectorAll('.ph').forEach(function(p){ p.classList.remove('now'); });
-    var v=start.value;
-    if(!v){ pill.textContent='Set a start date to track your phase'; return; }
-    var days=Math.floor((new Date(today()+'T00:00:00')-new Date(v+'T00:00:00'))/86400000);
-    if(days<0){ pill.textContent='Starts in '+(-days)+' day'+(days===-1?'':'s'); return; }
-    var week=Math.floor(days/7)+1, ph=phaseFor(week);
-    pill.textContent='Week '+week+' · Phase '+ph;
-    var el=document.querySelector('.ph[data-ph="'+ph+'"]'); if(el) el.classList.add('now');
-  }
-  start.value=get(STARTKEY)||'';
-  start.addEventListener('change',function(){ set(STARTKEY,start.value); renderPhase(); });
-  renderPhase();
 })();
 </script>
 <script>
@@ -347,8 +339,10 @@
   var SLOTS=[
     {id:'cleanser',label:'Cleanser',def:'aqua',opts:[
       O('aqua','Minimalist Aquaporin Booster 5%','sug','Gentle daily cleanser for dry skin.'),
-      O('glyc','Be Nectar glycolic + niacinamide face wash','own','Contains glycolic acid (AHA). Use 1–2 evenings a week only, short contact, never on retinol nights.'),
       O('water','Water only (morning)','sug','Fine in the morning after an indoor workout; use a cleanser at night.')]},
+    {id:'exfol',label:'Saturday exfoliating wash',def:'minglyc',opts:[
+      O('minglyc','Minimalist Alpha Lipoic + Glycolic 7% cleanser','sug','Saturday night only, in place of the gentle cleanser.'),
+      O('glyc','Be Nectar glycolic + niacinamide face wash','own','Contains glycolic acid (AHA). Saturday night only, short contact.')]},
     {id:'vitc',label:'Vitamin C (morning)',def:'min',opts:[
       O('min','Minimalist Vitamin C 10%','sug','Daily morning Vitamin C.'),
       O('dk10','Dot & Key 10% Vitamin C+E Super Bright (5% niacinamide)','own','Best daily choice of your three; gentle for dry skin.'),
@@ -357,15 +351,13 @@
     {id:'hydra',label:'Hydrating serum (optional)',def:'none',opts:[
       O('none','Not using','sug','This step is hidden from the routine.'),
       O('dkhydra','Dot & Key Water Drench Hyaluronic Serum (5 ceramides)','own','Apply on slightly damp skin before the moisturiser.')]},
-    {id:'niac',label:'Niacinamide (evening)',def:'min5',opts:[
-      O('min5','Minimalist Niacinamide 5% + HA 1%','sug','Evens tone and supports the barrier.'),
-      O('plum10','Plum 10% Niacinamide + rice water','own','10% can sting dry skin: patch-test and start on alternate nights.')]},
-    {id:'retinol',label:'Retinol (1–2 nights a week)',def:'minret',opts:[
+    {id:'bright',label:'Brightening serum (Tue, Wed, Fri, Sun)',def:'brilante',opts:[
+      O('brilante','Regaliz Brilante Max Serum','sug','Niacinamide, alpha arbutin, butylresorcinol and PAD in one. Made for oily skin: always moisturise after it, and patch-test on the jaw for 2–3 days first.'),
+      O('min5','Minimalist Niacinamide 5% + HA 1%','sug','Gentler option: evens tone and supports the barrier, but fades spots more slowly.'),
+      O('plum10','Plum 10% Niacinamide + rice water','own','10% can sting dry skin: patch-test first.')]},
+    {id:'retinol',label:'Retinol (Mon & Thu)',def:'minret',opts:[
       O('minret','Minimalist Retinol 0.3% + Q10','sug','Moisturiser, retinol, moisturiser (sandwich).'),
       O('reret',"Re'equil retinol night cream (30 g)",'own','Label: pea-sized, 2–3 nights a week, no AHA, BHA or Vitamin C the same night. Start once a week.')]},
-    {id:'fading',label:'Fading serum (from week 5)',def:'arb',opts:[
-      O('arb','Minimalist Alpha Arbutin 2% + HA 1%','sug','Gentle tan and dark-spot fading, on non-retinol nights.'),
-      O('none','Skip for now','sug','')]},
     {id:'moist',label:'Moisturiser',def:'rcer',opts:[
       O('rcer',"Re'equil Ceramide & Hyaluronic Acid",'sug','Day and night.'),
       O('simple','Simple moisturiser (125 ml)','own','Niacinamide, panthenol and barrier ingredients. Check the date on the pack.'),
@@ -387,7 +379,8 @@
       O('aqph','Aquaphor Lip Repair','sug','Seals the lips overnight.'),
       O('pj','Plain petroleum jelly','sug','A cheap alternative.')]}
   ];
-  var OWN_PRESET={cleanser:'aqua',vitc:'dk10',hydra:'dkhydra',niac:'plum10',retinol:'reret',moist:'simple',spf:'nectar',eye:'wow',aloe:'boro'};
+  // Brightening serum is left out on purpose: Brilante Max stays the choice even though you own the Plum 10%.
+  var OWN_PRESET={cleanser:'aqua',exfol:'glyc',vitc:'dk10',hydra:'dkhydra',retinol:'reret',moist:'simple',spf:'nectar',eye:'wow',aloe:'boro'};
   var picks={};
   function defaults(){ var p={}; SLOTS.forEach(function(s){ p[s.id]=s.def; }); return p; }
   function load(){ picks=defaults(); try{ var r=JSON.parse(localStorage.getItem(KEY)||'{}'); SLOTS.forEach(function(s){ if(r[s.id] && s.opts.some(function(o){return o.id===r[s.id];})) picks[s.id]=r[s.id]; }); }catch(e){} }
@@ -413,16 +406,44 @@
       var o=opt(s,picks[s.id]); el.innerHTML=o.id==='none'?'':esc(o.name)+chip(o.kind);
     });
     document.querySelectorAll('[data-opt]').forEach(function(li){ li.style.display = picks[li.getAttribute('data-opt')]==='none' ? 'none' : ''; });
-    // "Other nights: <fading serum> from week 5, and <niacinamide>" — drop the first half when the fading serum is skipped.
-    document.querySelectorAll('.fade-part').forEach(function(el){ el.style.display = picks.fading==='none' ? 'none' : ''; });
+    renderTonight();
   }
+
+  // The fixed week. Index = Date.getDay() (0 = Sunday).
+  var DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  var WEEK=['bright','retinol','bright','bright','retinol','bright','exfol'];
+  var ORDER=[1,2,3,4,5,6,0]; // show Monday first
+  function prod(slot){ var s=SLOTS.filter(function(x){return x.id===slot;})[0]; var o=opt(s,picks[slot]); return '<span class="pk">'+esc(o.name)+chip(o.kind)+'</span>'; }
+  function serumText(kind){ return kind==='retinol'?'Retinol':kind==='exfol'?'No serum (exfoliating wash night)':'Brightening serum'; }
+  function renderTonight(){
+    var d=new Date().getDay(), k=WEEK[d], day=DAYS[d];
+    var cl=document.getElementById('pmCleanse'), mk=document.getElementById('pmMask'), se=document.getElementById('pmSerum');
+    cl.innerHTML = k==='exfol'
+      ? '<b>Cleanse with the exfoliating wash</b> · '+prod('exfol')+'<small>Saturday only, in place of the gentle cleanser. Short contact, then rinse well.</small>'
+      : '<b>Cleanse</b> · '+prod('cleanser')+'<small>Double lather.</small>';
+    mk.innerHTML = k==='bright'
+      ? '<span><b>Besan + haldi + curd mask, 10 min</b><small>Yes tonight.</small></span>'
+      : '<span><b>Mask: skip tonight</b><small>No mask on '+(k==='retinol'?'retinol':'exfoliating')+' nights.</small></span>';
+    se.innerHTML = k==='retinol'
+      ? '<b>Tonight ('+day+'): retinol</b> · '+prod('retinol')+'<small>Skin fully dry, pea-sized, moisturiser before and after. Nothing else active tonight.</small>'
+      : k==='exfol'
+      ? '<b>Tonight ('+day+'): no serum</b><small>The exfoliating wash is tonight\'s active. Go straight to hydration and moisturiser.</small>'
+      : '<b>Tonight ('+day+'): brightening serum</b> · '+prod('bright')+'<small>Two pumps on dry skin, then moisturiser.</small>';
+    var pill=document.getElementById('tonightPill');
+    pill.textContent='Tonight ('+day+'): '+serumText(k);
+    document.getElementById('weekBody').innerHTML=ORDER.map(function(i){
+      var kk=WEEK[i], name = kk==='exfol' ? 'Exfoliating wash instead of the cleanser, then no serum' : serumText(kk)+' · '+prod(kk);
+      return '<tr'+(i===d?' class="now"':'')+'><td><b>'+DAYS[i]+'</b>'+(i===d?' <span class="chip sug">today</span>':'')+'</td><td>'+name+'</td><td>'+(kk==='bright'?'Yes':'No')+'</td></tr>';
+    }).join('');
+  }
+  window.renderTonight=renderTonight;
   function renderWarns(){
     var w=[];
     SLOTS.forEach(function(s){ var o=opt(s,picks[s.id]); if(o.kind==='exp') w.push(['bad',o.name+' is past its use-before date. Better to discard it.']); });
-    if(picks.cleanser==='glyc') w.push(['caution','The glycolic wash is an acid. Use it 1–2 evenings a week, never on a retinol night, and use a gentle cleanser on all other days.']);
     if(picks.vitc==='dk20') w.push(['caution','20% Vitamin C is strong for dry skin. Patch-test, start 2–3 mornings a week, and watch for stinging or tightness.']);
-    if(picks.niac==='plum10') w.push(['caution','10% niacinamide can sting dry skin. Patch-test and start on alternate nights.']);
-    w.push(['caution','Rule: retinol, Vitamin C and glycolic acid never go on the same night. Vitamin C is for mornings, retinol and acids for evenings.']);
+    if(picks.bright==='plum10') w.push(['caution','10% niacinamide can sting dry skin. Patch-test first.']);
+    if(picks.bright==='brilante') w.push(['caution','Brilante Max is made for oily skin. On your dry skin, always put moisturiser on after it, and patch-test it on the jaw for 2–3 days before the first full night.']);
+    w.push(['caution','Rule: Vitamin C is for mornings only. Retinol, the brightening serum and the exfoliating wash each have their own nights, shown in the week below.']);
     document.getElementById('warns').innerHTML=w.map(function(x){return '<div class="w '+x[0]+'">'+esc(x[1])+'</div>';}).join('');
   }
   function renderAll(){ renderPickers(); renderRoutine(); renderWarns(); }
