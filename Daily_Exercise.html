@@ -118,7 +118,7 @@
   <div class="grid" id="grid"></div>
   <div class="empty" id="empty" style="display:none">No videos yet. Add a YouTube link or a local video above to start your list.</div>
 
-  <div class="foot">Videos open in a new tab to play, either on YouTube or straight from your videos folder. Your list is saved in this browser.</div>
+  <div class="foot">YouTube videos open on YouTube in a new tab; your own videos play right here. Your list syncs to your other devices when you're signed in; your own video files stay on the computer you picked them on.</div>
 </div>
 
 <script>
@@ -129,7 +129,9 @@
     try{ const raw=localStorage.getItem(KEY); if(raw){ const a=JSON.parse(raw); if(Array.isArray(a)) return a; } }catch(e){}
     return SEED.slice();
   }
-  function save(list){ try{ localStorage.setItem(KEY, JSON.stringify(list)); }catch(e){} }
+  function save(list){ try{ const raw=JSON.stringify(list); localStorage.setItem(KEY, raw); lastRaw=raw; }catch(e){} }
+  // Before any change, start from the newest copy (it may have arrived by sync).
+  function fresh(){ const raw=localStorage.getItem(KEY); if(raw!==lastRaw){ lastRaw=raw; videos=load(); } }
 
   function parseId(url){
     if(!url) return null;
@@ -140,6 +142,7 @@
     if((m=url.match(/youtu\.be\/([\w-]{11})/))) return m[1];
     if((m=url.match(/\/embed\/([\w-]{11})/))) return m[1];
     if((m=url.match(/\/shorts\/([\w-]{11})/))) return m[1];
+    if((m=url.match(/youtube\.com\/live\/([\w-]{11})/))) return m[1];
     return null;
   }
   function esc(t){ return (t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
@@ -178,8 +181,12 @@
       grid.appendChild(card);
     });
     grid.querySelectorAll('.del').forEach(b=>b.addEventListener('click',e=>{
-      const i=+e.currentTarget.dataset.i;
+      const v=videos[+e.currentTarget.dataset.i]; if(!v) return;
+      if(!confirm('Remove "'+(v.title||v.file||'Workout')+'" from your list?'+(v.file?'\n\nThe video file itself is not deleted.':''))) return;
+      fresh();
+      const i=videos.findIndex(x=>x.id===v.id&&x.file===v.file&&x.title===v.title); if(i<0){ render(); return; }
       videos.splice(i,1); save(videos); render();
+      if(v.file&&v.id&&!videos.some(x=>x.id===v.id)) hDel(v.id);   // forget where that file was
     }));
   }
 
@@ -201,7 +208,9 @@
     const title=document.getElementById('vTitle').value.trim();
     const err=document.getElementById('vErr');
     const id=parseId(url);
-    if(!id){ err.style.display='block'; return; }
+    if(!id){ err.textContent='That did not look like a YouTube link - please paste the full video URL.'; err.style.display='block'; return; }
+    fresh();
+    if(videos.some(v=>!v.file&&v.id===id)){ err.textContent='That video is already in your list.'; err.style.display='block'; return; }
     err.style.display='none';
     videos.unshift({ id, title: title || 'Workout' });
     save(videos);
@@ -216,6 +225,7 @@
   const dbp=new Promise(res=>{ try{ const r=indexedDB.open('exerciseVideoHandles',1);
     r.onupgradeneeded=()=>r.result.createObjectStore('h'); r.onsuccess=()=>res(r.result); r.onerror=()=>res(null); }catch(e){res(null);} });
   async function hPut(k,v){ const db=await dbp; if(!db) return false; return new Promise(r=>{ try{ const t=db.transaction('h','readwrite'); t.objectStore('h').put(v,k); t.oncomplete=()=>r(true); t.onerror=()=>r(false);}catch(e){r(false);} }); }
+  async function hDel(k){ const db=await dbp; if(!db) return; try{ db.transaction('h','readwrite').objectStore('h').delete(k); }catch(e){} }
   async function hGet(k){ const db=await dbp; if(!db) return null; return new Promise(r=>{ try{ const q=db.transaction('h').objectStore('h').get(k); q.onsuccess=()=>r(q.result||null); q.onerror=()=>r(null);}catch(e){r(null);} }); }
   const uid=()=>'v'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
@@ -254,6 +264,7 @@
       if(it.handle){ e.id=uid(); await hPut(e.id,it.handle); }
       entries.push(e);
     }
+    fresh();
     videos=entries.concat(videos);
     save(videos);
     setPending([]); lTitle.value='';
@@ -306,8 +317,19 @@
   });
   lFile.addEventListener('keydown', e=>{ if(e.key==='Enter') document.getElementById('lAdd').click(); });
 
-  save(videos);
+  // Nothing is saved just by opening the page: an unsynced device would otherwise
+  // upload its starter list over your real one.
   render();
+
+  // Pick up changes from another tab, or from sync (another device), when you come back.
+  function reloadList(){
+    const raw=localStorage.getItem(KEY);
+    if(raw!==lastRaw){ lastRaw=raw; videos=load(); render(); }
+  }
+  let lastRaw=localStorage.getItem(KEY);
+  window.addEventListener('storage',e=>{ if(e.key===KEY||e.key===null) reloadList(); });
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden) reloadList(); });
+  setInterval(()=>{ if(!document.hidden) reloadList(); },5000);
 </script>
 </body>
 </html>

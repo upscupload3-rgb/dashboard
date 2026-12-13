@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<!-- PREVIEW of the redesigned Weight Loss page. -->
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Weight Loss Tracker</title>
@@ -35,8 +36,6 @@
   .head.mint{background:var(--mint)} .head.peach{background:var(--peach)} .head.butter{background:var(--butter)}
   .head.blush{background:var(--blush)} .head.lav{background:var(--lavender)} .head.green{background:var(--green)}
   .card .body{padding:16px 18px}
-  .sg{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px}
-  @media(max-width:880px){.sg{grid-template-columns:1fr}}
   .kv{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:14px}
   .kv:last-child{border-bottom:0}
   .kv label{color:var(--muted);font-weight:500}
@@ -97,6 +96,55 @@
   .bstat{font-size:12px;font-weight:600;border-radius:999px;padding:4px 11px;white-space:nowrap}
   .bstat.need{background:#fbe9cf;color:#9a6512}
   .bstat.ok{background:#e6f3ec;color:#3f7d57}
+
+  /* ---------- redesigned layout ---------- */
+  .banner{padding:16px 20px;margin-bottom:16px}
+  .banner h1{font-size:clamp(22px,4.5vw,34px)}
+  .topcard .head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .stats{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+  .st{background:rgba(255,255,255,.75);border-radius:10px;padding:5px 11px;font-family:"Inter",sans-serif;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;line-height:1.2}
+  .st b{display:block;font-family:"JetBrains Mono",monospace;font-size:15px;color:var(--ink);text-transform:none;letter-spacing:0}
+  .st b.good{color:var(--good)}
+  #chart{padding:10px 10px 4px}
+  .legend2{display:flex;gap:16px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);padding:0 18px 10px}
+  .legend2 i{display:inline-block;width:18px;height:0;border-top:2.5px solid #7a64b8;vertical-align:middle;margin-right:5px}
+  .legend2 i.g{border-top:2px dashed #cbb94e} .legend2 i.p{border-top:2px dotted #9aa3ad}
+  .plan{display:flex;align-items:center;gap:10px 22px;flex-wrap:wrap;border-top:1px solid var(--line);padding:11px 18px;font-size:13px;background:#fcfbf8}
+  .pl{display:flex;flex-direction:column;line-height:1.25}
+  .pl .l{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .pl b{font-weight:600}
+  .pl small{color:var(--muted);font-size:11.5px}
+  .plan .arrow{color:var(--muted);font-size:16px}
+  .plan .btn{margin-left:auto;padding:6px 12px;font-size:12.5px}
+  .plan-warn{flex-basis:100%;font-size:12.5px;color:#9a6512;background:#fbe9cf;border-radius:8px;padding:6px 10px}
+  .plan-edit{border-top:1px solid var(--line);padding:12px 18px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) auto;gap:10px;align-items:end;background:#fcfbf8}
+  .plan-edit label{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+  .plan-edit input{width:100%;border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink);background:#fff;text-transform:none;letter-spacing:0}
+  .plan-edit input:focus{outline:2px solid var(--mint-deep);outline-offset:1px;border-color:transparent}
+  @media(max-width:760px){.plan-edit{grid-template-columns:1fr 1fr}.plan-edit .btn{grid-column:1/-1}}
+  .plan-edit[hidden]{display:none}
+  .main{margin-top:18px;align-items:start}
+  .side{display:grid;gap:18px;align-content:start}
+  .donut-card .body{padding:12px}
+  .donut{width:150px;height:150px}
+  .donut .big{font-size:24px}
+  .donut .big.small{font-size:18px}
+  @media(max-width:560px){
+    .stats{margin-left:0;width:100%}
+    .st{flex:1;min-width:0;padding:5px 7px}
+    .st b{font-size:12.5px;white-space:nowrap}
+    .plan .btn{margin-left:0}
+    th.num,td.num{display:none}
+    tbody td,thead th{padding:7px 5px}
+    .dcell{width:104px;padding:4px 0;font-size:12px}
+    .wcell input{width:44px;padding:4px 2px}
+    thead th{font-size:10px;letter-spacing:.02em}
+    .donut-row{grid-template-columns:1fr 1fr;gap:12px}
+    .donut{width:118px;height:118px}
+    .donut .big{font-size:20px}.donut .big.small{font-size:15px}
+    .cw{gap:10px;font-size:12px}
+    .u{display:none}
+  }
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1f6b5e">
@@ -108,59 +156,48 @@
 <div class="wrap">
   <div class="banner">
     <h1>Weight Loss Tracker</h1>
-    <p>Log your weight each day — everything below updates as you go.</p>
+    <p>Log your weight each day. Everything below updates as you go.</p>
     <div class="dash"></div>
   </div>
 
-  <div class="sg">
-    <div class="card">
-      <div class="head mint">Start</div>
-      <div class="body">
-        <div class="kv"><label>Start date</label><div class="val"><input class="date" type="date" id="startDate"></div></div>
-        <div class="kv"><label>Start weight</label><div class="val"><input id="startWeight" type="number" min="0" step="0.1"><span class="unit">kg</span></div></div>
-        <div class="kv"><label>Height</label><div class="val"><input id="hCm" type="number" min="0" step="1"><span class="unit">cm</span></div></div>
-        <div class="kv"><label>Start BMI</label><div class="val"><span class="auto" id="startBmi">—</span></div></div>
+  <div class="card topcard">
+    <div class="head lav">Weight over time
+      <div class="stats">
+        <div class="st">Now<b id="sNow">—</b></div>
+        <div class="st">Lost<b id="sLost">—</b></div>
+        <div class="st">To go<b id="sToGo">—</b></div>
+        <div class="st">BMI<b id="sBmi">—</b></div>
       </div>
     </div>
-    <div class="card">
-      <div class="head green">Goal</div>
-      <div class="body">
-        <div class="kv"><label>Goal date</label><div class="val"><input class="date" type="date" id="goalDate"></div></div>
-        <div class="kv"><label>Goal weight</label><div class="val"><input id="goalWeight" type="number" min="0" step="0.1"><span class="unit">kg</span></div></div>
-        <div class="kv"><label>Challenge</label><div class="val"><span class="auto" id="challenge">—</span></div></div>
-        <div class="kv"><label>Goal BMI</label><div class="val"><span class="auto" id="goalBmi">—</span></div></div>
-      </div>
+    <div id="chart"></div>
+    <div class="legend2"><span><i></i>Your weight</span><span><i class="g"></i>Goal</span><span><i class="p"></i>Planned pace (start → goal date)</span></div>
+    <div class="plan" id="plan"></div>
+    <div class="plan-edit" id="planEdit" hidden>
+      <label>Start date<input type="date" id="startDate"></label>
+      <label>Start weight (kg)<input type="number" id="startWeight" min="0" step="0.1"></label>
+      <label>Height (cm)<input type="number" id="hCm" min="0" step="1"></label>
+      <label>Goal date<input type="date" id="goalDate"></label>
+      <label>Goal weight (kg)<input type="number" id="goalWeight" min="0" step="0.1"></label>
+      <button class="btn primary" id="planDone" type="button">Done</button>
     </div>
   </div>
 
-  <div class="grid cols">
+  <div class="grid cols main">
     <div class="card">
       <div class="head peach">Weight Log</div>
       <div class="logwrap">
         <table>
-          <thead><tr><th>#</th><th>Date</th><th>Weight</th><th>Run</th><th>BMI</th><th>+ / −</th><th>Total</th></tr></thead>
+          <thead><tr><th class="num">#</th><th>Date</th><th>Weight</th><th>Run</th><th>BMI</th><th>+ / −</th><th>Total</th></tr></thead>
           <tbody id="logBody"></tbody>
         </table>
       </div>
       <div class="toolbar">
         <button class="btn primary" id="addRow">+ Add day</button>
         <button class="btn ghost" id="removeRow">Remove last</button>
-        <span class="spacer"></span>
-        <button class="btn ghost" id="importBtn">Restore</button>
-        <input id="importFile" type="file" accept="application/json,.json" hidden>
-        <button class="btn ghost" id="resetAll">Reset to sample</button>
       </div>
     </div>
 
-    <div class="grid">
-      <div class="card chart-card">
-        <div class="head lav">Weight Over Time</div>
-        <div class="body" id="chart"></div>
-      </div>
-      <div class="card chart-card">
-        <div class="head mint">Weight vs Distance Run</div>
-        <div class="body" id="chart2"></div>
-      </div>
+    <div class="side">
       <div class="donut-row">
         <div class="card donut-card">
           <div class="head butter">Progress</div>
@@ -180,6 +217,10 @@
           </div>
         </div>
       </div>
+      <div class="card chart-card">
+        <div class="head mint">Weight vs Distance Run</div>
+        <div class="body" id="chart2"></div>
+      </div>
     </div>
   </div>
 
@@ -195,6 +236,7 @@
 </div>
 
 <script>
+(function(){
 const BMI_CATS = [
   {key:'under', max:18.5, label:'Underweight', range:'< 18.5', color:'#6fc3b3'},
   {key:'normal',max:25,   label:'Normal',      range:'18.5–24.9', color:'#9bd14e'},
@@ -202,256 +244,205 @@ const BMI_CATS = [
   {key:'obese', max:40,   label:'Obesity',     range:'30–39.9', color:'#e8a13a'},
   {key:'xobese',max:Infinity,label:'Extreme Obesity',range:'40 >', color:'#d96f6f'}
 ];
-
-function REAL_CONFIG(){ return { startDate:'2026-09-02', startWeight:91, hCm:174, goalDate:'2026-12-01', goalWeight:74 }; }
-function startEntries(){ return [{date:'2026-09-02', weight:91, km:null}]; }
-
-/* ---------- storage layer (localStorage → memory fallback) ---------- */
 const STORE_KEY='wlt:v1';
-const _mem={};
-const Store={
-  get(k){ try{return localStorage.getItem(k);}catch(e){return (k in _mem)?_mem[k]:null;} },
-  set(k,v){ try{localStorage.setItem(k,v);}catch(e){_mem[k]=v;} }
-};
-function defaultState(){
-  return {
-    config:REAL_CONFIG(),
-    entries: startEntries()
-  };
-}
-let state = defaultState();
-(function restore(){
-  const raw=Store.get(STORE_KEY);
-  if(raw){ try{ const s=JSON.parse(raw); if(s&&s.config&&Array.isArray(s.entries)) state=s; }catch(e){} }
-})();
-let saveTimer=null;
-function save(){
-  clearTimeout(saveTimer);
-  saveTimer=setTimeout(()=>{ Store.set(STORE_KEY, JSON.stringify(state)); flashSaved(); },150);
-}
-function flashSaved(){}
+function REAL_CONFIG(){ return { startDate:'2026-09-02', startWeight:91, hCm:174, goalDate:'2026-12-01', goalWeight:74 }; }
+function defaultState(){ return { config:REAL_CONFIG(), entries:[{date:'2026-09-02', weight:91, km:null}] }; }
+
+// Saves only after you change something: opening the page never writes, so a device
+// that hasn't synced yet can't upload its starter values over your real log.
+let state=defaultState();
+try{ const raw=localStorage.getItem(STORE_KEY); if(raw){ const s=JSON.parse(raw); if(s&&s.config&&Array.isArray(s.entries)) state=s; } }catch(e){}
+let ready=false, saveTimer=null, lastRaw=localStorage.getItem(STORE_KEY);
+function save(){ if(!ready) return; clearTimeout(saveTimer); saveTimer=setTimeout(()=>{ try{ const raw=JSON.stringify(state); if(raw!==localStorage.getItem(STORE_KEY)){ localStorage.setItem(STORE_KEY, raw); } lastRaw=raw; }catch(e){} },150); }
 
 const $=s=>document.querySelector(s);
-function fmtISO(d){const z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate());}
-function fmtNice(iso){
-  if(!iso) return '';
-  const [y,m,dd]=iso.split('-').map(Number);
-  const mon=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m-1];
-  return dd+'-'+mon+'-'+y;
-}
-function bmiOf(kg){const cm=Number(state.config.hCm)||0; if(!cm||!kg) return null; const m=cm/100; return kg/(m*m);}
-function catOf(bmi){return BMI_CATS.find(c=>bmi<c.max)||BMI_CATS[BMI_CATS.length-1];}
-function daysBetween(a,b){return Math.round((new Date(b)-new Date(a))/86400000);}
+const z=n=>String(n).padStart(2,'0');
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function fmtISO(d){ return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate()); }
+function todayISO(){ return fmtISO(new Date()); }
+function nice(iso,yr){ if(!iso) return '—'; const [y,m,d]=iso.split('-').map(Number); return d+' '+MON[m-1]+(yr===false?'':' '+y); }
+function ms(iso){ return new Date(iso+'T00:00:00').getTime(); }
+function daysBetween(a,b){ return Math.round((ms(b)-ms(a))/86400000); }
+function num(v){ return (v===''||v==null||isNaN(Number(v)))?null:Number(v); }
+function bmiOf(kg){ const cm=num(state.config.hCm); if(!cm||!kg) return null; const m=cm/100; return kg/(m*m); }
+function catOf(b){ return BMI_CATS.find(c=>b<c.max)||BMI_CATS[BMI_CATS.length-1]; }
+function f1(v){ return v==null?'—':(Math.round(v*10)/10).toFixed(1); }
+function weighIns(){ return state.entries.filter(e=>num(e.weight)!=null && e.date); }
+function current(){ const w=weighIns(); return w.length?num(w[w.length-1].weight):num(state.config.startWeight); }
 
-function donut(pct,{color='#e8a13a',track='#f1ede4',big='',sub='',thick=16}={}){
-  const r=70, c=2*Math.PI*r, p=Math.max(0,Math.min(100,pct));
-  const dash=c*p/100;
-  return `<svg viewBox="0 0 170 170">
-    <circle cx="85" cy="85" r="${r}" fill="none" stroke="${track}" stroke-width="${thick}"/>
-    <circle cx="85" cy="85" r="${r}" fill="none" stroke="${color}" stroke-width="${thick}"
-      stroke-linecap="round" stroke-dasharray="${dash} ${c}" transform="rotate(-90 85 85)"/>
-  </svg>
-  <div class="center"><div class="big">${big}</div><div class="sub">${sub}</div></div>`;
+function donut(pct,{color='#e8a13a',track='#f1ede4',big='',sub='',small=false}={}){
+  const r=70, c=2*Math.PI*r, p=Math.max(0,Math.min(100,pct||0));
+  return `<svg viewBox="0 0 170 170"><circle cx="85" cy="85" r="${r}" fill="none" stroke="${track}" stroke-width="16"/>
+    <circle cx="85" cy="85" r="${r}" fill="none" stroke="${color}" stroke-width="16" stroke-linecap="round" stroke-dasharray="${c*p/100} ${c}" transform="rotate(-90 85 85)"/></svg>
+    <div class="center"><div class="big${small?' small':''}">${big}</div><div class="sub">${sub}</div></div>`;
 }
-
 function personSVG(color){
-  return `<svg viewBox="0 0 40 90" aria-hidden="true"><g fill="${color}">
-    <circle cx="20" cy="10" r="8"/>
-    <path d="M20 20c-7 0-12 4-13 12l-3 20c-.4 2.6 3.4 3.4 4 1l3-15 1 0-2 38c-.3 3 4.3 3 4.6 0l2.4-26h1l2.4 26c.3 3 4.9 3 4.6 0l-2-38 1 0 3 15c.6 2.4 4.4 1.6 4-1l-3-20c-1-8-6-12-13-12z"/>
-  </g></svg>`;
+  return `<svg viewBox="0 0 40 90" aria-hidden="true"><g fill="${color}"><circle cx="20" cy="10" r="8"/>
+    <path d="M20 20c-7 0-12 4-13 12l-3 20c-.4 2.6 3.4 3.4 4 1l3-15 1 0-2 38c-.3 3 4.3 3 4.6 0l2.4-26h1l2.4 26c.3 3 4.9 3 4.6 0l-2-38 1 0 3 15c.6 2.4 4.4 1.6 4-1l-3-20c-1-8-6-12-13-12z"/></g></svg>`;
 }
 
-function lineChart(entries,goal){
-  const pts=entries.filter(e=>e.weight);
-  const W=520,H=240,padL=36,padR=14,padT=16,padB=28;
-  if(pts.length<2){return `<svg viewBox="0 0 ${W} ${H}"><text x="${W/2}" y="${H/2}" text-anchor="middle" fill="#bbb" font-size="13">Add a couple of days to see the trend</text></svg>`;}
-  const weights=pts.map(p=>p.weight);
-  let lo=Math.min(goal,...weights), hi=Math.max(...weights);
-  lo=Math.floor((lo-2)/2)*2; hi=Math.ceil((hi+2)/2)*2;
-  const x=i=>padL+(W-padL-padR)*(i/(pts.length-1));
-  const y=v=>padT+(H-padT-padB)*(1-(v-lo)/(hi-lo));
-  const line=pts.map((p,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(p.weight).toFixed(1)).join(' ');
-  const area=line+` L ${x(pts.length-1).toFixed(1)} ${y(lo)} L ${x(0).toFixed(1)} ${y(lo)} Z`;
-  let grid='';
-  const stepN=Math.max(2,Math.round((hi-lo)/4/2)*2);
-  for(let g=lo;g<=hi;g+=stepN){
-    grid+=`<line x1="${padL}" x2="${W-padR}" y1="${y(g)}" y2="${y(g)}" stroke="#eee"/>
-           <text x="${padL-6}" y="${y(g)+3}" text-anchor="end" font-size="10" fill="#aaa">${g}</text>`;
-  }
-  const gy=y(goal);
-  const goalLine=(goal>=lo&&goal<=hi)?`<line x1="${padL}" x2="${W-padR}" y1="${gy}" y2="${gy}" stroke="#cbb94e" stroke-width="2" stroke-dasharray="6 5"/>
-     <text x="${W-padR}" y="${gy-5}" text-anchor="end" font-size="10" fill="#a99b2e">goal ${goal}</text>`:'';
-  const dots=pts.map((p,i)=>`<circle cx="${x(i).toFixed(1)}" cy="${y(p.weight).toFixed(1)}" r="2.6" fill="#7a64b8"/>`).join('');
-  const first=fmtNice(pts[0].date), last=fmtNice(pts[pts.length-1].date);
-  return `<svg viewBox="0 0 ${W} ${H}">${grid}${goalLine}
-    <path d="${area}" fill="rgba(122,100,184,.10)"/>
-    <path d="${line}" fill="none" stroke="#7a64b8" stroke-width="2.5" stroke-linejoin="round"/>${dots}
-    <text x="${padL}" y="${H-8}" font-size="10" fill="#aaa">${first}</text>
-    <text x="${W-padR}" y="${H-8}" text-anchor="end" font-size="10" fill="#aaa">${last}</text></svg>`;
+/* Weight over time: points placed by their real dates */
+function lineChart(){
+  const box=$('#chart'), W=Math.max(300,Math.round(box.clientWidth-20)), H=W<520?230:300;
+  const c=state.config, pts=weighIns().map(e=>({t:ms(e.date),w:num(e.weight),d:e.date})).sort((a,b)=>a.t-b.t);
+  const goal=num(c.goalWeight), sw=num(c.startWeight);
+  if(pts.length<2) return `<svg viewBox="0 0 ${W} ${H}"><text x="${W/2}" y="${H/2}" text-anchor="middle" fill="#bbb" font-size="13">Add a couple of weigh-ins to see the trend</text></svg>`;
+  const padL=34,padR=12,padT=14,padB=26;
+  const planOk=c.startDate&&c.goalDate&&sw!=null&&goal!=null&&ms(c.goalDate)>ms(c.startDate);
+  let t0=pts[0].t, t1=pts[pts.length-1].t;
+  if(planOk){ t0=Math.min(t0,ms(c.startDate)); t1=Math.max(t1,ms(c.goalDate)); }
+  if(t1===t0) t1=t0+86400000;
+  const ws=pts.map(p=>p.w).concat(goal!=null?[goal]:[]).concat(planOk?[sw]:[]);
+  let lo=Math.floor((Math.min(...ws)-1)/2)*2, hi=Math.ceil((Math.max(...ws)+1)/2)*2; if(hi===lo) hi=lo+2;
+  const x=t=>padL+(W-padL-padR)*((t-t0)/(t1-t0)), y=v=>padT+(H-padT-padB)*(1-(v-lo)/(hi-lo));
+  let g='';
+  const step=Math.max(2,Math.round((hi-lo)/5/2)*2);
+  for(let v=lo; v<=hi; v+=step) g+=`<line x1="${padL}" x2="${W-padR}" y1="${y(v)}" y2="${y(v)}" stroke="#eee"/><text x="${padL-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#aaa">${v}</text>`;
+  // month ticks
+  const d=new Date(t0); d.setDate(1); d.setMonth(d.getMonth()+1);
+  for(; d.getTime()<=t1; d.setMonth(d.getMonth()+1)){ const xx=x(d.getTime()); g+=`<line x1="${xx}" x2="${xx}" y1="${padT}" y2="${H-padB}" stroke="#f3f1ec"/><text x="${xx}" y="${H-8}" text-anchor="middle" font-size="11" fill="#aaa">${MON[d.getMonth()]}</text>`; }
+  let extra='';
+  if(goal!=null&&goal>=lo&&goal<=hi) extra+=`<line x1="${padL}" x2="${W-padR}" y1="${y(goal)}" y2="${y(goal)}" stroke="#cbb94e" stroke-width="2" stroke-dasharray="6 5"/><text x="${W-padR}" y="${y(goal)-6}" text-anchor="end" font-size="11" fill="#a99b2e">goal ${goal} kg</text>`;
+  if(planOk) extra+=`<line x1="${x(ms(c.startDate))}" y1="${y(sw)}" x2="${x(ms(c.goalDate))}" y2="${y(goal)}" stroke="#9aa3ad" stroke-width="1.5" stroke-dasharray="2 4"/>`;
+  const line=pts.map((p,i)=>(i?'L':'M')+x(p.t).toFixed(1)+' '+y(p.w).toFixed(1)).join(' ');
+  const area=line+` L ${x(pts[pts.length-1].t).toFixed(1)} ${y(lo)} L ${x(pts[0].t).toFixed(1)} ${y(lo)} Z`;
+  const dots=pts.map(p=>`<circle cx="${x(p.t).toFixed(1)}" cy="${y(p.w).toFixed(1)}" r="3.6" fill="#7a64b8" stroke="#fff" stroke-width="1.2"><title>${nice(p.d)}: ${p.w} kg</title></circle>`).join('');
+  const last=pts[pts.length-1];
+  const lab=`<text x="${Math.min(x(last.t)+8,W-padR-40)}" y="${y(last.w)-8}" font-size="12" font-weight="700" fill="#7a64b8">${last.w} kg</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${g}${extra}<path d="${area}" fill="rgba(122,100,184,.10)"/><path d="${line}" fill="none" stroke="#7a64b8" stroke-width="2.5" stroke-linejoin="round"/>${dots}${lab}</svg>`;
 }
 
-function scatterChart(entries){
-  const pts=entries.filter(e=>e.weight!=null && e.km!=null && e.km!=='' && !isNaN(e.km));
-  const W=520,H=240,padL=40,padR=14,padT=16,padB=36;
-  if(pts.length<1){return `<svg viewBox="0 0 ${W} ${H}"><text x="${W/2}" y="${H/2}" text-anchor="middle" fill="#bbb" font-size="13">Add weight + run distance to see this</text></svg>`;}
-  const kms=pts.map(p=>Number(p.km)), ws=pts.map(p=>p.weight);
-  let xhi=Math.max(1,...kms); xhi=Math.ceil(xhi); if(xhi<1)xhi=1;
-  let lo=Math.min(...ws), hi=Math.max(...ws);
-  lo=Math.floor((lo-1)/2)*2; hi=Math.ceil((hi+1)/2)*2; if(hi===lo)hi=lo+2;
-  const x=v=>padL+(W-padL-padR)*(v/xhi);
-  const y=v=>padT+(H-padT-padB)*(1-(v-lo)/(hi-lo));
-  let grid='';
-  const stepN=Math.max(2,Math.round((hi-lo)/4/2)*2);
-  for(let g=lo;g<=hi;g+=stepN){
-    grid+=`<line x1="${padL}" x2="${W-padR}" y1="${y(g)}" y2="${y(g)}" stroke="#eee"/>
-           <text x="${padL-6}" y="${y(g)+3}" text-anchor="end" font-size="10" fill="#aaa">${g}</text>`;
-  }
-  let xticks='';
-  const xstep=xhi<=6?1:(xhi<=12?2:5);
-  for(let k=0;k<=xhi;k+=xstep){
-    xticks+=`<line x1="${x(k)}" x2="${x(k)}" y1="${padT}" y2="${H-padB}" stroke="#f3f3f3"/>
-             <text x="${x(k)}" y="${H-padB+15}" text-anchor="middle" font-size="10" fill="#aaa">${k}</text>`;
-  }
-  // sort by km and draw a faint trend line through points
-  const sorted=pts.map(p=>({km:Number(p.km),w:p.weight})).sort((a,b)=>a.km-b.km);
-  const trend=sorted.map((p,i)=>(i?'L':'M')+x(p.km).toFixed(1)+' '+y(p.w).toFixed(1)).join(' ');
-  const dots=pts.map(p=>`<circle cx="${x(Number(p.km)).toFixed(1)}" cy="${y(p.weight).toFixed(1)}" r="3.3" fill="#1f8f7a" stroke="#fff" stroke-width="1"/>`).join('');
-  return `<svg viewBox="0 0 ${W} ${H}">${grid}${xticks}
-    <path d="${trend}" fill="none" stroke="rgba(31,143,122,.35)" stroke-width="2" stroke-linejoin="round"/>${dots}
-    <text x="${padL}" y="14" font-size="10" fill="#999">weight (kg)</text>
-    <text x="${W-padR}" y="${H-4}" text-anchor="end" font-size="10" fill="#999">distance run (km) →</text></svg>`;
+function scatterChart(){
+  const box=$('#chart2'), W=Math.max(260,Math.round(box.clientWidth-16)), H=220;
+  const pts=state.entries.filter(e=>num(e.weight)!=null && num(e.km)!=null);
+  if(!pts.length) return `<svg viewBox="0 0 ${W} ${H}"><text x="${W/2}" y="${H/2}" text-anchor="middle" fill="#bbb" font-size="13">Add weight + run distance to see this</text></svg>`;
+  const padL=36,padR=12,padT=16,padB=34;
+  const kms=pts.map(p=>num(p.km)), ws=pts.map(p=>num(p.weight));
+  const xhi=Math.max(1,Math.ceil(Math.max(...kms)));
+  let lo=Math.floor((Math.min(...ws)-1)/2)*2, hi=Math.ceil((Math.max(...ws)+1)/2)*2; if(hi===lo) hi=lo+2;
+  const x=v=>padL+(W-padL-padR)*(v/xhi), y=v=>padT+(H-padT-padB)*(1-(v-lo)/(hi-lo));
+  let g='';
+  const step=Math.max(2,Math.round((hi-lo)/4/2)*2);
+  for(let v=lo;v<=hi;v+=step) g+=`<line x1="${padL}" x2="${W-padR}" y1="${y(v)}" y2="${y(v)}" stroke="#eee"/><text x="${padL-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#aaa">${v}</text>`;
+  const xs=xhi<=6?1:(xhi<=12?2:5);
+  for(let k=0;k<=xhi;k+=xs) g+=`<text x="${x(k)}" y="${H-padB+16}" text-anchor="middle" font-size="11" fill="#aaa">${k}</text>`;
+  const dots=pts.map(p=>`<circle cx="${x(num(p.km)).toFixed(1)}" cy="${y(num(p.weight)).toFixed(1)}" r="4" fill="#1f8f7a" stroke="#fff" stroke-width="1"><title>${nice(p.date)}: ${p.weight} kg, ${p.km} km</title></circle>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${g}${dots}<text x="${W-padR}" y="${H-4}" text-anchor="end" font-size="11" fill="#999">distance run (km) →</text></svg>`;
 }
 
+function renderPlan(){
+  const c=state.config, sB=bmiOf(num(c.startWeight)), gB=bmiOf(num(c.goalWeight));
+  const chal=(c.startDate&&c.goalDate)?daysBetween(c.startDate,c.goalDate):null;
+  const left=c.goalDate?daysBetween(todayISO(),c.goalDate):null;
+  let h=`<div class="pl"><span class="l">Start</span><b>${nice(c.startDate)} · ${num(c.startWeight)??'—'} kg</b><small>BMI ${f1(sB)}</small></div>
+    <span class="arrow">→</span>
+    <div class="pl"><span class="l">Goal</span><b>${nice(c.goalDate)} · ${num(c.goalWeight)??'—'} kg</b><small>BMI ${f1(gB)}</small></div>
+    <div class="pl"><span class="l">Challenge</span><b>${chal!=null&&chal>0?chal+' days':'—'}</b><small>Height ${num(c.hCm)??'—'} cm</small></div>
+    <button class="btn" id="planBtn" type="button">${$('#planEdit').hidden?'Edit plan':'Close'}</button>`;
+  if(left!=null&&left<0) h+=`<div class="plan-warn">Your goal date passed ${-left} day${left===-1?'':'s'} ago. Tap <b>Edit plan</b> to set a new goal date.</div>`;
+  $('#plan').innerHTML=h;
+  $('#planBtn').onclick=togglePlan;
+}
+function togglePlan(){ const e=$('#planEdit'); e.hidden=!e.hidden; fillPlanInputs(); renderPlan(); if(!e.hidden) $('#startDate').focus(); }
+function fillPlanInputs(){ const c=state.config; ['startDate','goalDate'].forEach(k=>$('#'+k).value=c[k]||''); ['startWeight','hCm','goalWeight'].forEach(k=>$('#'+k).value=num(c[k])??''); }
+
+function rowCells(i){
+  const e=state.entries[i], w=num(e.weight), b=bmiOf(w);
+  let prev=null; for(let j=i-1;j>=0;j--){ const pw=num(state.entries[j].weight); if(pw!=null){prev=pw;break;} }
+  const sw=num(state.config.startWeight);
+  const diff=(w!=null&&prev!=null)?w-prev:null, total=(w!=null&&sw!=null)?w-sw:null;
+  const sp=v=>v==null?'<span class="dim">—</span>':`<span class="${v>0?'pos':v<0?'neg':'dim'}">${v>0?'+':''}${v.toFixed(1)}</span>`;
+  return [b?b.toFixed(1):'<span class="dim">—</span>', sp(diff), sp(total)];
+}
 function render(){
-  const c=state.config;
-  $('#startDate').value=c.startDate; $('#startWeight').value=c.startWeight;
-  $('#hCm').value=c.hCm;
-  $('#goalDate').value=c.goalDate; $('#goalWeight').value=c.goalWeight;
-  const sBmi=bmiOf(c.startWeight), gBmi=bmiOf(c.goalWeight);
-  $('#startBmi').textContent=sBmi?sBmi.toFixed(1):'—';
-  $('#goalBmi').textContent=gBmi?gBmi.toFixed(1):'—';
-  const chal=daysBetween(c.startDate,c.goalDate);
-  $('#challenge').textContent=(chal>0?chal:0)+' days';
-
   const tb=$('#logBody'); tb.innerHTML='';
-  let prev=null, current=Number(c.startWeight);
   state.entries.forEach((e,i)=>{
-    const bmi=bmiOf(e.weight);
-    const diff = (e.weight!=null && prev!=null)? e.weight-prev : null;
-    const total= (e.weight!=null)? e.weight-Number(c.startWeight): null;
     const tr=document.createElement('tr');
-    tr.innerHTML=`
-      <td class="num">${i+1}</td>
+    tr.innerHTML=`<td class="num">${i+1}</td>
       <td class="date"><input type="date" class="dcell" data-di="${i}" value="${e.date||''}"></td>
-      <td class="wcell"><input type="number" step="0.1" data-i="${i}" value="${e.weight??''}" placeholder="—"><span class="u">kg</span></td>
-      <td class="wcell"><input type="number" step="0.1" min="0" data-km="${i}" value="${e.km??''}" placeholder="—"><span class="u">km</span></td>
-      <td>${bmi?bmi.toFixed(1):'<span class="dim">—</span>'}</td>
-      <td>${diff==null?'<span class="dim">—</span>':`<span class="${diff>0?'pos':diff<0?'neg':'dim'}">${diff>0?'+':''}${diff.toFixed(1)}</span>`}</td>
-      <td>${total==null?'<span class="dim">—</span>':`<span class="${total>0?'pos':total<0?'neg':'dim'}">${total>0?'+':''}${total.toFixed(1)}</span>`}</td>`;
+      <td class="wcell"><input type="number" step="0.1" min="0" inputmode="decimal" data-i="${i}" value="${num(e.weight)??''}" placeholder="—" aria-label="Weight in kg"><span class="u">kg</span></td>
+      <td class="wcell"><input type="number" step="0.1" min="0" inputmode="decimal" data-km="${i}" value="${num(e.km)??''}" placeholder="—" aria-label="Distance run in km"><span class="u">km</span></td>
+      <td class="c1"></td><td class="c2"></td><td class="c3"></td>`;
     tb.appendChild(tr);
-    if(e.weight!=null){prev=e.weight; current=e.weight;}
-  });
-  tb.querySelectorAll('input[data-i]').forEach(inp=>{
-    inp.addEventListener('input',ev=>{
-      const i=+ev.target.dataset.i; const v=ev.target.value;
-      state.entries[i].weight = v===''?null:Number(v);
-      renderDerived();
-    });
-  });
-  tb.querySelectorAll('input[data-km]').forEach(inp=>{
-    inp.addEventListener('input',ev=>{
-      const i=+ev.target.dataset.km; const v=ev.target.value;
-      state.entries[i].km = v===''?null:Number(v);
-      renderDerived();
-    });
-  });
-  tb.querySelectorAll('input[data-di]').forEach(inp=>{
-    inp.addEventListener('change',ev=>{
-      const i=+ev.target.dataset.di;
-      if(ev.target.value) state.entries[i].date = ev.target.value;
-      renderDerived();
-    });
   });
   renderDerived();
 }
-
-function lastWeight(){
-  for(let i=state.entries.length-1;i>=0;i--){ if(state.entries[i].weight!=null) return state.entries[i].weight; }
-  return Number(state.config.startWeight);
-}
-function lastDate(){
-  for(let i=state.entries.length-1;i>=0;i--){ if(state.entries[i].weight!=null) return state.entries[i].date; }
-  return state.config.startDate;
-}
-
 function renderDerived(){
-  const c=state.config;
-  const current=lastWeight();
-  const start=Number(c.startWeight), goal=Number(c.goalWeight);
-  const lost=Math.max(0,start-current);
-  const prog=Math.min(100,(start-current)/(start-goal)*100);
-
-  $('#chart').innerHTML=lineChart(state.entries,goal);
-  $('#chart2').innerHTML=scatterChart(state.entries);
-
-  $('#curW').textContent=current; $('#goalW2').textContent=goal;
-  $('#progDonut').innerHTML=donut(prog,{color:'#e8a13a',big:prog.toFixed(0)+'%',sub:'to goal'});
-
-  const chal=Math.max(1,daysBetween(c.startDate,c.goalDate));
-  const elapsed=Math.max(0,Math.min(chal,daysBetween(c.startDate,lastDate())));
-  const left=Math.max(0,daysBetween(lastDate(),c.goalDate));
-  const elPct=elapsed/chal*100;
-  $('#elapsed').textContent=elPct.toFixed(0)+'%';
-  $('#daysDonut').innerHTML=donut(elPct,{color:'#6fc3b3',track:'#e3efe9',big:left,sub:left===1?'day left':'days left'});
-
-  const bmi=bmiOf(current);
-  const cat=bmi?catOf(bmi):null;
-  $('#bmiNow').textContent=bmi?bmi.toFixed(1):'—';
-  $('#bmiCat').textContent=cat?'· '+cat.label:'';
-  const strip=$('#bmiStrip'); strip.innerHTML='';
-  BMI_CATS.forEach(cc=>{
-    const div=document.createElement('div');
-    div.className='figure'+(cat&&cat.key===cc.key?' active':'');
-    div.innerHTML=`${personSVG(cc.color)}<div class="range">${cc.range}</div><div class="label">${cc.label}</div>`;
-    strip.appendChild(div);
-  });
+  const c=state.config, cur=current(), sw=num(c.startWeight), goal=num(c.goalWeight);
+  // live row figures
+  [...$('#logBody').rows].forEach((tr,i)=>{ const v=rowCells(i); tr.cells[4].innerHTML=v[0]; tr.cells[5].innerHTML=v[1]; tr.cells[6].innerHTML=v[2]; });
+  // headline stats
+  const lost=(sw!=null&&cur!=null)?sw-cur:null, togo=(goal!=null&&cur!=null)?Math.max(0,cur-goal):null, b=bmiOf(cur);
+  $('#sNow').textContent=cur!=null?f1(cur)+' kg':'—';
+  $('#sLost').textContent=lost!=null?(lost>=0?f1(lost):'+'+f1(-lost))+' kg':'—';
+  $('#sLost').className=lost>0?'good':'';
+  $('#sToGo').textContent=togo!=null?(togo===0?'Reached!':f1(togo)+' kg'):'—';
+  $('#sBmi').textContent=b?b.toFixed(1):'—';
+  renderPlan();
+  $('#chart').innerHTML=lineChart();
+  $('#chart2').innerHTML=scatterChart();
+  // progress donut
+  $('#curW').textContent=cur??'—'; $('#goalW2').textContent=goal??'—';
+  if(sw!=null&&goal!=null&&cur!=null&&sw!==goal){
+    const p=Math.max(0,Math.min(100,(sw-cur)/(sw-goal)*100));
+    $('#progDonut').innerHTML=donut(p,{big:p.toFixed(0)+'%',sub:'to goal'});
+  } else $('#progDonut').innerHTML=donut(0,{big:'—',sub:'set start & goal'});
+  // days donut: counted from today
+  if(c.startDate&&c.goalDate&&daysBetween(c.startDate,c.goalDate)>0){
+    const chal=daysBetween(c.startDate,c.goalDate), t=todayISO();
+    const el=Math.max(0,Math.min(chal,daysBetween(c.startDate,t))), left=daysBetween(t,c.goalDate);
+    $('#elapsed').textContent=Math.round(el/chal*100)+'%';
+    $('#daysDonut').innerHTML= left>=0 ? donut(el/chal*100,{color:'#6fc3b3',track:'#e3efe9',big:left,sub:left===1?'day left':'days left'})
+      : donut(100,{color:'#e8a13a',track:'#f6ead4',big:'Passed',sub:-left+' day'+(left===-1?'':'s')+' ago',small:true});
+  } else { $('#elapsed').textContent='—'; $('#daysDonut').innerHTML=donut(0,{big:'—',sub:'set goal date'}); }
+  // BMI
+  const cat=b?catOf(b):null;
+  $('#bmiNow').textContent=b?b.toFixed(1):'—'; $('#bmiCat').textContent=cat?'· '+cat.label:'';
+  $('#bmiStrip').innerHTML=BMI_CATS.map(cc=>`<div class="figure${cat&&cat.key===cc.key?' active':''}">${personSVG(cc.color)}<div class="range">${cc.range}</div><div class="label">${cc.label}</div></div>`).join('');
   save();
 }
 
-['startWeight','hCm','goalWeight'].forEach(id=>{
-  $('#'+id).addEventListener('input',e=>{state.config[id]=Number(e.target.value); render();});
+/* events */
+$('#logBody').addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.i!==undefined){ state.entries[+t.dataset.i].weight=num(t.value); renderDerived(); }
+  else if(t.dataset.km!==undefined){ state.entries[+t.dataset.km].km=num(t.value); renderDerived(); }
 });
-['startDate','goalDate'].forEach(id=>{
-  $('#'+id).addEventListener('change',e=>{state.config[id]=e.target.value; render();});
+$('#logBody').addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.di!==undefined){ if(t.value){ state.entries[+t.dataset.di].date=t.value; renderDerived(); } else t.value=state.entries[+t.dataset.di].date||''; }
 });
+['startWeight','hCm','goalWeight'].forEach(id=>$('#'+id).addEventListener('input',e=>{ state.config[id]=num(e.target.value); renderDerived(); }));
+['startDate','goalDate'].forEach(id=>$('#'+id).addEventListener('change',e=>{ if(e.target.value){ state.config[id]=e.target.value; renderDerived(); } else e.target.value=state.config[id]||''; }));
+$('#planDone').addEventListener('click',togglePlan);
 $('#addRow').addEventListener('click',()=>{
-  const last=state.entries[state.entries.length-1];
-  let base;
-  if(last){ base=new Date(last.date+'T00:00:00'); base.setDate(base.getDate()+1); }
-  else { base=new Date(state.config.startDate+'T00:00:00'); }
-  state.entries.push({date:fmtISO(base),weight:null});
+  const last=state.entries[state.entries.length-1], t=todayISO();
+  let d=t;
+  if(last&&last.date&&last.date>=t){ const b=new Date(last.date+'T00:00:00'); b.setDate(b.getDate()+1); d=fmtISO(b); }
+  state.entries.push({date:d,weight:null,km:null});
   render();
-  const inputs=$('#logBody').querySelectorAll('.wcell input');
-  inputs[inputs.length-1]?.focus();
+  const inp=$('#logBody tr:last-child input[data-i]'); if(inp){ inp.focus(); inp.scrollIntoView({block:'nearest'}); }
 });
-$('#removeRow').addEventListener('click',()=>{ if(state.entries.length>0){state.entries.pop(); render();} });
-$('#resetAll').addEventListener('click',()=>{
-  state.config=REAL_CONFIG();
-  state.entries=startEntries();
-  render();
+$('#removeRow').addEventListener('click',()=>{
+  const last=state.entries[state.entries.length-1]; if(!last) return;
+  const w=num(last.weight);
+  if(w!=null||num(last.km)!=null){ if(!confirm('Remove the last row ('+nice(last.date)+(w!=null?', '+w+' kg':'')+')? This can\'t be undone.')) return; }
+  state.entries.pop(); render();
 });
-
-$('#importBtn').addEventListener('click',()=> $('#importFile').click());
-$('#importFile').addEventListener('change',e=>{
-  const f=e.target.files[0]; if(!f) return; const r=new FileReader();
-  r.onload=()=>{ try{ const s=JSON.parse(r.result);
-    if(s&&s.config&&Array.isArray(s.entries)){ state=s; render(); }
-    else alert('That file does not look like a weight backup.');
-  }catch(err){ alert('Could not read that file.'); } };
-  r.readAsText(f); e.target.value='';
-});
+let rz=null; window.addEventListener('resize',()=>{ clearTimeout(rz); rz=setTimeout(()=>{ $('#chart').innerHTML=lineChart(); $('#chart2').innerHTML=scatterChart(); },150); });
+// A newer copy arrived (another tab, or sync from another device): show it, unless you are typing.
+function reloadFromStore(){
+  const raw=localStorage.getItem(STORE_KEY); if(raw===lastRaw||raw===null) return;
+  const a=document.activeElement; if(a&&a.tagName==='INPUT') return;
+  try{ const s=JSON.parse(raw); if(s&&s.config&&Array.isArray(s.entries)){ lastRaw=raw; state=s; ready=false; render(); ready=true; } }catch(x){}
+}
+window.addEventListener('storage',e=>{ if(e.key===STORE_KEY||e.key===null) reloadFromStore(); });
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) reloadFromStore(); });
+setInterval(()=>{ if(!document.hidden) reloadFromStore(); },5000);
 
 render();
+ready=true;
+})();
 </script>
 </body>
 </html>
