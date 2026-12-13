@@ -115,7 +115,12 @@
   .startbadge{font-size:10px;font-weight:700;background:#fff;border:1px solid var(--line);border-radius:999px;padding:1px 7px;margin-left:4px;white-space:nowrap}
   table.split td:first-child{font-weight:700;width:56px}
   .tcard{overflow-x:auto}
-  @media (max-width:520px){.daytotal{grid-template-columns:1fr}}
+  @media (max-width:520px){.daytotal{grid-template-columns:1fr}
+    .tcard{padding:14px 10px}
+    table.ramp{font-size:12px}
+    table.ramp th{letter-spacing:.03em;font-size:10px;padding:6px 4px}
+    table.ramp td{padding:8px 4px}
+    .startbadge{display:inline-block;margin:3px 0 0}}
 
   @media (max-width:520px){.targets{grid-template-columns:1fr}.head h1{font-size:22px}.fuel-cols{flex-direction:column;gap:14px}}
 </style>
@@ -132,7 +137,7 @@
     <div class="kicker">Week 1–2 ramp · 2 sips, 2 meals</div>
     <h1>Lean &amp; Defined — Diet &amp; Fitness Tracker</h1>
     <div class="journey">
-      <span class="w"><b>90</b><span>kg now</span></span>
+      <span class="w" title="Your latest weigh-in from the Weight Loss page"><b id="dpNow">—</b><span id="dpNowLbl">kg now</span></span>
       <span class="arrow">→</span>
       <span class="w"><b>74–75</b><span>kg target</span></span>
       <span class="note">174 cm · ~0.6–0.7 kg/week</span>
@@ -213,16 +218,16 @@
   </div>
 
   <div class="daytotal">
-    <div><b>~147 g</b><span>Protein today</span></div>
-    <div><b>~2,015</b><span>Kcal today</span></div>
-    <div><b>~135–235</b><span>Kcal short of target</span></div>
+    <div><b id="totPro">~147 g</b><span id="totProLbl">Protein today</span></div>
+    <div><b id="totKcal">~2,015</b><span id="totKcalLbl">Kcal today</span></div>
+    <div><b id="totGap">~135–235</b><span id="totGapLbl">Kcal short of target</span></div>
   </div>
   <p class="baseline">Gap closes naturally as portions grow with training — no new meals needed. If energy dips before then: dal 40g→50g dry, or a bigger rice bowl.</p>
   <div class="no-lunch">4 touchpoints a day — 2 sip-through drinks + 2 cooked meals. Nothing extra to prep.</div>
 
   <div class="monday-note">
-    <span class="m-tag">Every Monday</span>
-    <p>Weigh-in day — fasting, lemon water only. Track as a weekly average, not day to day.</p>
+    <span class="m-tag">Every morning</span>
+    <p>Weigh in fasting, before food or drink, same time and same conditions. Log it when the bot asks at 7:30 AM.</p>
   </div>
 
   <div class="section-label">Training &amp; Calorie Ramp</div>
@@ -289,7 +294,7 @@
       <li><span class="item" contenteditable="true">Keep both sip-drinks refrigerated or in an insulated flask — curd + protein sitting out for hours in Delhi heat can spoil. Pour small portions rather than leaving the full jug out all day.</span></li>
       <li><span class="item" contenteditable="true">Lemon with sattu improves iron absorption from plant protein.</span></li>
       <li><span class="item" contenteditable="true">No cheat meals until the target weight goal (74–75 kg) is reached.</span></li>
-      <li><span class="item" contenteditable="true">Track weight as a weekly average, not daily — fastest Monday, same time, same conditions.</span></li>
+      <li><span class="item" contenteditable="true">Weigh every morning — fasting, same time, same conditions — and log it when the bot asks at 7:30 AM.</span></li>
       <li><span class="item" contenteditable="true">Stall 2–3 weeks → trim slightly. Strength/sleep dips → add food back, don't cut.</span></li>
     </ul>
   </div>
@@ -298,7 +303,7 @@
     <span class="saved"><span class="dot2"></span><span id="dpStatus">Saved</span></span>
     <button class="reset-btn" type="button" id="dpReset">Reset to default</button>
   </div>
-  <p class="hint">Click any value to edit. Changes save automatically and sync when you’re signed in.</p>
+  <p class="hint">Click any meal item, target, training row or note to edit; the day totals add up from each meal's protein · kcal line. Changes save automatically and sync when you’re signed in.</p>
 </div>
 
 <script>
@@ -334,10 +339,64 @@
   }
 
   document.addEventListener('input', function(e){
-    if(e.target.getAttribute && e.target.getAttribute('contenteditable') === 'true') save();
+    if(e.target.getAttribute && e.target.getAttribute('contenteditable') === 'true'){ save(); updateTotals(); }
   });
 
+  /* ---- Header: latest weigh-in from the Weight Loss page ---- */
+  function showLatestWeight(){
+    var el = document.getElementById('dpNow'), lbl = document.getElementById('dpNowLbl');
+    var last = null;
+    try{
+      var w = JSON.parse(localStorage.getItem('wlt:v1') || '{}');
+      (w.entries || []).forEach(function(e){
+        var v = parseFloat(e && e.weight);
+        if(e && e.date && isFinite(v) && v > 0 && (!last || e.date >= last.date)) last = {date:e.date, w:v};
+      });
+      if(!last && isFinite(parseFloat(w.config && w.config.startWeight))) last = {date:'', w:parseFloat(w.config.startWeight)};
+    }catch(e){}
+    if(!last){ el.textContent = '—'; lbl.textContent = 'kg now'; return; }
+    el.textContent = String(Math.round(last.w*10)/10);
+    if(last.date){
+      var p = last.date.split('-'), d = new Date(+p[0], +p[1]-1, +p[2]);
+      lbl.textContent = last.date === today() ? 'kg today' :
+        'kg on ' + d.toLocaleDateString('en-GB', {day:'numeric', month:'short'});
+    } else lbl.textContent = 'kg at start';
+  }
+
+  /* ---- Day totals: add up each meal's "≈Xg protein · ≈Y kcal" line ---- */
+  function num(s){ return parseFloat(String(s).replace(/,/g,'')); }
+  function fmt(n){ return Math.round(n).toLocaleString('en-IN'); }
+  function updateTotals(){
+    var pro = 0, kcal = 0, okP = 0, okK = 0;
+    document.querySelectorAll('.card[data-meal] .meal-sub').forEach(function(el){
+      var t = el.textContent;
+      var mp = t.match(/(\d+(?:\.\d+)?)\s*g\s*protein/i);
+      var mk = t.match(/(\d[\d,]*(?:\.\d+)?)\s*kcal/i);
+      if(mp){ pro += num(mp[1]); okP++; }
+      if(mk){ kcal += num(mk[1]); okK++; }
+    });
+    var meals = document.querySelectorAll('.card[data-meal] .meal-sub').length;
+    function part(ok){ return ok && ok < meals ? ' (' + ok + ' of ' + meals + ' meals)' : ''; }
+    document.getElementById('totPro').textContent = okP ? '~' + fmt(pro) + ' g' : '—';
+    document.getElementById('totKcal').textContent = okK ? '~' + fmt(kcal) : '—';
+    document.getElementById('totProLbl').textContent = 'Protein today' + part(okP);
+    document.getElementById('totKcalLbl').textContent = 'Kcal today' + part(okK);
+    var gap = document.getElementById('totGap'), lbl = document.getElementById('totGapLbl');
+    var tgt = (document.querySelector('.target .v') || {}).textContent || '';
+    var nums = (tgt.match(/\d[\d,]*/g) || []).map(num).filter(function(n){ return n >= 500; });
+    if(!okK || okK < meals || !nums.length){ gap.textContent = '—'; lbl.textContent = 'Kcal vs target'; return; }
+    var lo = Math.min.apply(null, nums), hi = Math.max.apply(null, nums);
+    if(kcal < lo){
+      gap.textContent = '~' + (lo === hi ? fmt(lo - kcal) : fmt(lo - kcal) + '–' + fmt(hi - kcal));
+      lbl.textContent = 'Kcal short of target';
+    } else if(kcal > hi){
+      gap.textContent = '~' + fmt(kcal - hi); lbl.textContent = 'Kcal over target';
+    } else { gap.textContent = 'On target'; lbl.textContent = 'Kcal vs target'; }
+  }
+
+  /* ---- "Eaten today" ticks: belong to one date only ---- */
   function today(){ var d=new Date(),z=function(n){return String(n).padStart(2,'0');}; return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate()); }
+  var shownDay = today();
   function loadDone(){
     try{
       var raw = JSON.parse(localStorage.getItem(DAYKEY) || '{}');
@@ -345,16 +404,29 @@
       return raw.state || {};
     }catch(e){ return {}; }
   }
-  function saveDone(){
+  function showDone(){
+    var done = loadDone();
+    shownDay = today();
+    document.querySelectorAll('[data-done]').forEach(function(cb){ cb.checked = !!done[cb.getAttribute('data-done')]; });
+  }
+  function saveDone(e){
+    if(shownDay !== today()){
+      // The page was left open past midnight: yesterday's ticks don't count today.
+      var keep = e && e.target;
+      document.querySelectorAll('[data-done]').forEach(function(cb){ if(cb !== keep) cb.checked = false; });
+      shownDay = today();
+    }
     var state = {};
     document.querySelectorAll('[data-done]').forEach(function(cb){ state[cb.getAttribute('data-done')] = cb.checked; });
     try{ localStorage.setItem(DAYKEY, JSON.stringify({date:today(), state:state})); }catch(e){}
   }
-  var done = loadDone();
-  document.querySelectorAll('[data-done]').forEach(function(cb){
-    cb.checked = !!done[cb.getAttribute('data-done')];
-    cb.addEventListener('change', saveDone);
-  });
+  document.querySelectorAll('[data-done]').forEach(function(cb){ cb.addEventListener('change', saveDone); });
+  showDone();
+  function refreshIfNewDay(){ if(shownDay !== today()) showDone(); showLatestWeight(); }
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden) refreshIfNewDay(); });
+  window.addEventListener('focus', refreshIfNewDay);
+  setInterval(refreshIfNewDay, 60000);
+  window.addEventListener('storage', function(e){ if(e.key === 'wlt:v1') showLatestWeight(); if(e.key === DAYKEY) showDone(); });
 
   document.getElementById('dpReset').addEventListener('click', function(){
     if(confirm('Reset the plan text back to the default? Your edits will be cleared.')){
@@ -364,6 +436,8 @@
   });
 
   restore();
+  updateTotals();
+  showLatestWeight();
 })();
 </script>
 </body>

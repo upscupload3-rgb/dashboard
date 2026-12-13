@@ -90,7 +90,7 @@
   <div class="head">
     <div class="kicker">Things to get done</div>
     <h1>Work To Do</h1>
-    <p>Add a task, note its progress as it moves, and delete it when it's finished. Pin or colour the ones that really matter.</p>
+    <p>Add a task, note its progress as it moves, and tick it off when it's finished: it moves to Completed. Pin or colour the ones that really matter.</p>
     <div class="counts" id="counts"></div>
     <div class="strip"></div>
   </div>
@@ -252,6 +252,7 @@
     tasks.push({id:uid(),title:ti,details:document.getElementById('nDetails').value.trim(),due:document.getElementById('nDue').value||'',
       color:newColor,pinned:document.getElementById('nPin').checked,status:'Not started',remarks:[],created:Date.now(),doneAt:null});
     document.getElementById('nTitle').value='';document.getElementById('nDetails').value='';document.getElementById('nDue').value='';document.getElementById('nPin').checked=false;
+    newColor='none'; document.querySelectorAll('#nSw .sw').forEach(function(s){ s.classList.toggle('on', s.getAttribute('data-c')==='none'); });
     save(); render();
   }
   document.getElementById('addBtn').addEventListener('click',addTask);

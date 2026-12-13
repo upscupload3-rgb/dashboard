@@ -189,20 +189,43 @@
   function hm(s) { var m = String(s || '').match(/(\d{1,2}):(\d{2})/); return m ? +m[1] * 60 + +m[2] : null; }
   function fmt12(min) { var h = Math.floor(min / 60), m = min % 60; return ((h % 12) || 12) + (m ? ':' + z(m) : '') + (h < 12 ? ' am' : ' pm'); }
 
+  // Medicine doses today: one per "Remind at" time (or one for the day if there are none).
+  // Same rules as the Medication page and the reminder bot; an old whole-day tick (just the id) counts for every dose.
+  function medTimes(v) {
+    var out = [];
+    String(v || '').split(/[,;/]|\s+and\s+/i).forEach(function (p) {
+      var m = p.trim().match(/^(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)?$/i); if (!m) return;
+      var h = +m[1], mi = +(m[2] || 0), ap = (m[3] || '').toLowerCase();
+      if (mi > 59 || h > 23 || (ap && (h < 1 || h > 12))) return;
+      if (ap.charAt(0) === 'p' && h < 12) h += 12; if (ap.charAt(0) === 'a' && h === 12) h = 0;
+      if (out.indexOf(h * 60 + mi) < 0) out.push(h * 60 + mi);
+    });
+    return out.sort(function (a, b) { return a - b; });
+  }
+  function medDoses() {
+    var tk = read('medications.taken', {}), taken = tk && tk.date === ymdOf(new Date()) ? (tk.state || {}) : {};
+    var out = [];
+    arr(read('medications.v1', [])).forEach(function (m, i) {
+      if (!m || !String(m.name || '').trim()) return;
+      var id = m.id ? String(m.id) : 'n' + i, times = medTimes(m.remind);
+      if (!times.length) out.push({ m: m, t: null, done: !!taken[id] });
+      else times.forEach(function (t) { out.push({ m: m, t: t, done: !!(taken[id + '@' + z(Math.floor(t / 60)) + ':' + z(t % 60)] || taken[id] === true) }); });
+    });
+    return out;
+  }
+
   function medCard() {
-    var meds = arr(read('medications.v1', [])).filter(function (m) { return String(m.name || '').trim(); });
-    var tk = read('medications.taken', {}), today = ymdOf(new Date());
-    var taken = tk && tk.date === today ? (tk.state || {}) : {};
+    var doses = medDoses();
     var el = $('sMed');
-    if (!meds.length) { el.innerHTML = '<div class="top">💊 Medicines</div><div class="big">—</div><div class="sub">Nothing added yet</div>'; return; }
-    var done = meds.filter(function (m) { return taken[m.id]; }).length;
+    if (!doses.length) { el.innerHTML = '<div class="top">💊 Medicines</div><div class="big">—</div><div class="sub">Nothing added yet</div>'; return; }
+    var done = doses.filter(function (d) { return d.done; }).length;
     var now = new Date().getHours() * 60 + new Date().getMinutes();
-    var next = meds.filter(function (m) { return !taken[m.id]; }).map(function (m) { return { m: m, t: hm(m.remind) }; })
+    var next = doses.filter(function (d) { return !d.done; })
       .sort(function (a, b) { return (a.t == null ? 9e9 : a.t) - (b.t == null ? 9e9 : b.t); })[0];
-    var sub = done === meds.length ? '<span class="good">✓ All taken today</span>'
+    var sub = done === doses.length ? '<span class="good">✓ All taken today</span>'
       : next ? (next.t != null && next.t < now ? '<span class="bad">Missed: </span>' : 'Next: ') + '<b>' + esc(next.m.name) + '</b>' + (next.t != null ? ' · ' + fmt12(next.t) : '') : '';
-    el.innerHTML = '<div class="top">💊 Medicines</div><div class="big">' + done + '<small>of ' + meds.length + ' taken</small></div>' +
-      '<div class="meter"><i style="width:' + Math.round(done / meds.length * 100) + '%"></i></div><div class="sub">' + sub + '</div>';
+    el.innerHTML = '<div class="top">💊 Medicines</div><div class="big">' + done + '<small>of ' + doses.length + (doses.length === 1 ? ' dose' : ' doses') + ' taken</small></div>' +
+      '<div class="meter"><i style="width:' + Math.round(done / doses.length * 100) + '%"></i></div><div class="sub">' + sub + '</div>';
   }
 
   // Habits: done today, and the longest running streak (today counts if ticked, otherwise up to yesterday).
@@ -232,17 +255,18 @@
   var spend = null;   // {today, month} once loaded
   function moneyCard() {
     var el = $('sMoney');
-    var B = read('money.budgets.v1', {}) || {}, budget = 0;
-    Object.keys(B).forEach(function (k) { budget += Number(B[k]) || 0; });
+    var B = read('money.budgets.v1', {}) || {}, budget = 0, inBudget = 0;
+    // Like the Money page: compare only spending in categories that have a budget.
+    Object.keys(B).forEach(function (k) { var b = Number(B[k]) || 0; if (b > 0) { budget += b; if (spend) inBudget += spend.byCat[k] || 0; } });
     if (!spend) {
       var signed = window.DashboardSync && DashboardSync.isSignedIn();
       el.innerHTML = '<div class="top">💸 Spent today</div><div class="big">—</div><div class="sub">' + (signed ? 'Loading…' : 'Sign in to see spending') + '</div>';
       return;
     }
-    var pct = budget ? spend.month / budget : 0;
+    var pct = budget ? inBudget / budget : 0;
     var day = new Date().getDate(), dim = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).getDate();
     var sub = budget
-      ? '<b>' + inr(spend.month) + '</b> of ' + inr(budget) + ' this month' + (pct > 1 ? ' · <span class="bad">over</span>' : pct > day / dim + 0.1 ? ' · <span class="bad">ahead of pace</span>' : '')
+      ? '<b>' + inr(spend.month) + '</b> this month · ' + inr(inBudget) + ' of ' + inr(budget) + ' budget' + (pct > 1 ? ' · <span class="bad">over</span>' : pct > day / dim + 0.1 ? ' · <span class="bad">ahead of pace</span>' : '')
       : '<b>' + inr(spend.month) + '</b> this month';
     el.innerHTML = '<div class="top">💸 Spent today</div><div class="big">' + inr(spend.today) + '</div>' +
       (budget ? '<div class="meter' + (pct > 1 ? ' over' : pct > 0.85 ? ' warn' : '') + '"><i style="width:' + Math.min(100, Math.round(pct * 100)) + '%"></i></div>' : '') +
@@ -252,10 +276,13 @@
     var now = new Date(), today = ymdOf(now), first = today.slice(0, 8) + '01';
     var next = ymdOf(new Date(now.getFullYear(), now.getMonth() + 1, 1));
     if (!(window.DashboardSync && DashboardSync.isSignedIn())) return;
-    DashboardSync.api('GET', '/rest/v1/expenses?select=amount,spent_on&spent_on=gte.' + first + '&spent_on=lt.' + next)
+    DashboardSync.api('GET', '/rest/v1/expenses?select=amount,spent_on,category&spent_on=gte.' + first + '&spent_on=lt.' + next)
       .then(function (rows) {
-        var s = { today: 0, month: 0 };
-        arr(rows).forEach(function (r) { var a = Number(r.amount) || 0; s.month += a; if (r.spent_on === today) s.today += a; });
+        var s = { today: 0, month: 0, byCat: {} };
+        arr(rows).forEach(function (r) {
+          var a = Number(r.amount) || 0; s.month += a; if (r.spent_on === today) s.today += a;
+          var c = r.category || 'Other'; s.byCat[c] = (s.byCat[c] || 0) + a;
+        });
         spend = s; renderAll();
       }).catch(function () {});
   }
@@ -344,9 +371,8 @@
     if (wk) b['calendar.html'] = { t: wk + ' this week' };
     if (hab.best.n >= 2) b['Tracker_Habit.html'] = { t: '🔥 ' + hab.best.n };
     else if (hab.total) b['Tracker_Habit.html'] = { t: hab.done + '/' + hab.total };
-    var meds = arr(read('medications.v1', [])).filter(function (m) { return String(m.name || '').trim(); });
-    var tk = read('medications.taken', {}); var tkn = tk && tk.date === today ? tk.state || {} : {};
-    if (meds.length) b['medication.html'] = { t: meds.filter(function (m) { return tkn[m.id]; }).length + '/' + meds.length };
+    var doses = medDoses();
+    if (doses.length) b['medication.html'] = { t: doses.filter(function (d) { return d.done; }).length + '/' + doses.length };
     if (spend) b['money.html'] = { t: inr(spend.today) + ' today' };
     if (w) b['weight-loss-tracker.html'] = { t: w.kg.toFixed(1) + ' kg' };
     var ex = items.filter(function (i) { return i.href === 'exam-tracker.html'; })[0];

@@ -105,7 +105,12 @@
   .box:active{transform:scale(.88)}
   td.cell.on .box{background:var(--gct);border-color:var(--gc)}
   td.cell.on .box::after{content:"✓";color:var(--gc);font-size:11px;font-weight:800;line-height:1}
-  td.cell.future .box{opacity:.4}
+  td.cell.future .box{opacity:.4;cursor:default}
+  td.cell.future .box:hover{border-color:var(--line)}
+  td.cell.future .box:active{transform:none}
+  .orphan-note{margin:-6px 2px 14px;font-size:12px;color:var(--muted)}
+  .orphan-note[hidden]{display:none}
+  .addbar .hint .ph{display:none}
   td.cell.today{box-shadow:inset 2px 0 0 var(--accent-soft),inset -2px 0 0 var(--accent-soft)}
 
   td.prog{position:sticky;right:0;z-index:2;background:var(--card);width:118px;min-width:118px;padding:5px 14px;border-bottom:1px solid var(--line);border-left:1.5px solid var(--line)}
@@ -151,6 +156,8 @@
     .name-in.editing .edit-remind-lbl{width:100%}
     .name-in.editing .edit-remind{flex:1;width:auto}
     .name-in.editing .edit-name{min-width:0;width:100%}
+    .addbar .hint .pc{display:none}
+    .addbar .hint .ph{display:inline}
   }
   /* ---- Plan & Rules panel ---- */
   details.plan{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);margin-top:18px;overflow:hidden}
@@ -203,6 +210,7 @@
     <button class="today-btn" id="todayBtn">Today</button>
     <div class="spacer"></div>
   </div>
+  <p class="orphan-note" id="orphanNote" hidden></p>
 
   <div class="kpis">
     <div class="kpi"><div class="lbl">Today</div><div class="num" id="kToday">0<span>/0</span></div><div class="meta" id="kTodayMeta">habits done</div></div>
@@ -228,7 +236,7 @@
       <input id="addName" type="text" placeholder="Add a new habit…" maxlength="48">
       <button class="add" id="addBtn">Add habit</button>
       <button class="add ghost" id="remindFillBtn" title="Give every habit that has a clock time a Telegram reminder at its start time">🔔 Reminders from times</button>
-      <span class="hint">🔔 = Telegram reminder (sent only if the habit isn't ticked yet) · Hover a row for ✎ edit (name, time, reminder, group) or ✕ delete · drag a row (⠿) to reorder · saved automatically and synced when you’re signed in</span>
+      <span class="hint"><span class="pc">🔔 = Telegram reminder (sent only if the habit isn't ticked yet) · Hover a row for ✎ edit (name, time, reminder, group) or ✕ delete · drag a row (⠿) to reorder · saved automatically and synced when you’re signed in</span><span class="ph">🔔 = Telegram reminder (sent only if the habit isn't ticked yet) · Tap ✎ to edit (name, time, reminder, group) or ✕ to delete · reorder rows on a computer · saved automatically and synced when you’re signed in</span></span>
     </div>
   </div>
 
@@ -402,7 +410,7 @@ function renderPlan(){
 }
 
 /* ---------- state ---------- */
-const NOW = new Date(); // today's real date
+let NOW = new Date(); // today's real date (refreshed by watchForNewDay if the page stays open past midnight)
 let viewYear = NOW.getFullYear();
 let viewMonth = NOW.getMonth();
 let habits = [];
@@ -507,7 +515,19 @@ function renderGrid(){
   tbl.innerHTML = html;
   scrollToTodayOnce();
   renderPlan();
+  renderOrphanNote();
 }
+// Ticks saved for habits that are no longer on the list (e.g. after the habit list was
+// replaced) can't be shown in any row; say so instead of letting the month look empty.
+function renderOrphanNote(){
+  const el = document.getElementById('orphanNote'); if (!el) return;
+  const ids = new Set(habits.map(h=>h.id));
+  let n = 0;
+  for (const id of Object.keys(checks)) if (!ids.has(id)) n += Object.values(checks[id]||{}).filter(Boolean).length;
+  el.hidden = !n;
+  el.textContent = n ? `${n} tick${n===1?'':'s'} this month belong${n===1?'s':''} to habits that are no longer on your list, so ${n===1?'it isn’t':'they aren’t'} shown or counted.` : '';
+}
+const isFutureDay = d => isCurrentMonth() && d > NOW.getDate();
 // Time label plus a bell when a Telegram reminder is set (the bell alone if the
 // reminder is at the label's start time, otherwise the reminder time too).
 function badgeHtml(h){
@@ -608,6 +628,7 @@ function bind(){
     const cell = e.target.closest('td.cell');
     if (cell){
       const id=cell.dataset.h, d=+cell.dataset.d;
+      if (isFutureDay(d)) return; // can't tick a day that hasn't happened yet
       if(!checks[id]) checks[id]={};
       if(checks[id][d]){ delete checks[id][d]; cell.classList.remove('on'); }
       else { checks[id][d]=true; cell.classList.add('on'); }
@@ -621,7 +642,11 @@ function bind(){
     if (del){ await deleteHabit(del.dataset.h); return; }
 
     const editBtn = e.target.closest('.edit');
-    if (editBtn){ editingId = editBtn.dataset.h; renderGrid(); return; }
+    if (editBtn){
+      // Opening another habit for editing keeps (saves) the changes made to the one already open.
+      if (editingId && editingId !== editBtn.dataset.h) await commitEdit(editingId, true);
+      editingId = editBtn.dataset.h; renderGrid(); return;
+    }
 
     const doneBtn = e.target.closest('.edit-done');
     if (doneBtn){ await commitEdit(doneBtn.dataset.h); return; }
@@ -632,7 +657,7 @@ function bind(){
     }
   });
 
-  async function commitEdit(id){
+  async function commitEdit(id, noRender){
     const h = habits.find(x=>x.id===id); if(!h) return;
     const row = grid.querySelector(`tr.habit[data-h="${id}"]`); if(!row) return;
     const name = row.querySelector('.edit-name').value.trim();
@@ -645,7 +670,7 @@ function bind(){
     if (remind) h.remind = remind; else delete h.remind;
     editingId = null;
     await saveHabits();
-    renderGrid(); renderDerived();
+    if (!noRender){ renderGrid(); renderDerived(); }
   }
 
   // ---- drag-to-reorder ----
@@ -719,6 +744,10 @@ async function fillRemindersFromTimes(){
   renderGrid();
 }
 async function deleteHabit(id){
+  const h = habits.find(x=>x.id===id); if (!h) return;
+  const n = doneForHabit(h);
+  if (!confirm(`Delete the habit "${h.name}"?` + (n ? `\n\nIts ${n} tick${n===1?'':'s'} in ${MONTHS[viewMonth]} ${viewYear} will be removed too.` : '') + '\n\nThis can’t be undone.')) return;
+  if (editingId === id) editingId = null;
   habits = habits.filter(h=>h.id!==id);
   delete checks[id];
   await saveHabits(); await saveChecks();
@@ -739,7 +768,25 @@ async function changeMonth(){
   bind();
   renderGrid();
   renderDerived();
+  watchForNewDay();
 })();
+
+/* ---------- page left open past midnight: move "today" forward ---------- */
+function watchForNewDay(){
+  const check = async ()=>{
+    const now = new Date();
+    if (now.toDateString() === NOW.toDateString()){ NOW = now; return; }
+    const wasCurrent = isCurrentMonth();
+    NOW = now;
+    if (editingId) return; // don't throw away an edit in progress; picked up on the next check
+    if (wasCurrent){ viewYear = NOW.getFullYear(); viewMonth = NOW.getMonth(); }
+    autoScrolledFor = '';
+    await changeMonth();
+  };
+  document.addEventListener('visibilitychange', ()=>{ if (!document.hidden) check(); });
+  window.addEventListener('focus', check);
+  setInterval(check, 60000);
+}
 </script>
 </body>
 </html>

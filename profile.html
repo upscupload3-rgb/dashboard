@@ -46,7 +46,12 @@
 
   .card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);
     padding:16px 18px;margin-bottom:14px}
-  .about{outline:none;border-radius:8px;padding:2px 4px;margin:-2px -4px;font-size:14px;min-height:1.4em}
+  .about{outline:none;border-radius:8px;padding:2px 4px;margin:-2px -4px;font-size:14px;min-height:1.4em;white-space:pre-wrap;overflow-wrap:anywhere}
+  .name,.role,.g-text{overflow-wrap:anywhere}
+  .photo-del{font:inherit;font-size:12px;font-weight:600;color:var(--muted);background:none;border:0;padding:2px 0;margin-top:6px;cursor:pointer;text-decoration:underline}
+  .photo-del:hover{color:#c0444a}
+  #pToast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:13px;font-weight:600;
+    padding:9px 16px;border-radius:12px;display:none;z-index:50;max-width:calc(100vw - 32px);text-align:center}
   .about:focus{background:var(--paper)}
   .about:empty:before{content:'Click to write a short line about yourself.';color:var(--muted)}
 
@@ -125,6 +130,7 @@
     <div class="id-fields">
       <div class="name" id="name" contenteditable="true"></div>
       <div class="role" id="role" contenteditable="true"></div>
+      <button class="photo-del" id="photoDel" type="button" hidden>Remove photo</button>
     </div>
     <div class="strip"></div>
   </div>
@@ -153,7 +159,7 @@
         <input type="file" id="pRestoreFile" accept="application/json,.json" hidden>
       </div>
     </div>
-    <div class="sync-note"><b>When to use it:</b> about once a month, and before any big clean-up. Sync copies every change to all your devices, including mistakes such as a deleted habit. A Backup file is the only way back to an earlier copy. Keep the files in your OneDrive folder.<br><b>Restore</b> replaces what is here with the file's contents and then syncs it to your other devices.</div>
+    <div class="sync-note"><b>When to use it:</b> about once a month, and before any big clean-up. Sync copies every change to all your devices, including mistakes such as a deleted habit. A Backup file is the only way back to an earlier copy. Keep the files in your OneDrive folder.<br><b>Restore</b> puts back everything saved in the file, over what is here now, and then syncs it to your other devices. Anything added since that backup is kept.</div>
     <div class="note-small">Your expenses are kept separately in your database and are not in the Backup file. The Money page always shows them.</div>
   </div>
 
@@ -186,29 +192,44 @@
 
   <div class="foot"><span class="dot2"></span><span id="pStatus">Saved</span></div>
 </div>
+<div id="pToast"></div>
 
 <script>
 (function(){
   var KEY = 'profile.v1';
   var status = document.getElementById('pStatus');
-  var saveTimer;
+  var saveTimer, toastTimer;
   var nameEl = document.getElementById('name'), roleEl = document.getElementById('role'), aboutEl = document.getElementById('about');
   var photoEl = document.getElementById('photo'), goalsEl = document.getElementById('goals');
+  var FIELDS = [['name', nameEl], ['role', roleEl], ['about', aboutEl]];
 
   function defaultState(){ return { name:'', role:'', about:'', photo:'', goals:[] }; }
-  function load(){
-    try{ var raw = localStorage.getItem(KEY); if(raw){ var d = JSON.parse(raw); if(d && typeof d==='object') return Object.assign(defaultState(), d); } }catch(e){}
-    return defaultState();
+  function readRaw(){ try { return localStorage.getItem(KEY); } catch(e){ return null; } }
+  function parse(raw){
+    var s = defaultState();
+    try{ var d = raw ? JSON.parse(raw) : null; if(d && typeof d==='object' && !Array.isArray(d)) Object.assign(s, d); }catch(e){}
+    ['name','role','about','photo'].forEach(function(k){ s[k] = typeof s[k] === 'string' ? s[k] : ''; });
+    s.goals = (Array.isArray(s.goals) ? s.goals : []).map(function(g){ return String(g == null ? '' : g); })
+      .filter(function(g){ return g.trim(); });   // blank goals are not kept
+    return s;
   }
-  var state = load();
+  var lastRaw = readRaw();          // the copy this page last read or wrote
+  var state = parse(lastRaw);
 
   function flash(msg){
     status.textContent = 'Saving…';
     clearTimeout(saveTimer);
     saveTimer = setTimeout(function(){ status.textContent = msg; }, 350);
   }
+  function toast(msg){
+    var t = document.getElementById('pToast'); t.textContent = msg; t.style.display = 'block';
+    clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.style.display = 'none'; }, 3500);
+  }
   function save(){
-    try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+    // Never save over a newer copy that arrived from another device or tab.
+    if (readRaw() !== lastRaw) refresh();
+    var raw = JSON.stringify(Object.assign({}, state, { goals: state.goals.filter(function(g){ return g.trim(); }) }));
+    try{ localStorage.setItem(KEY, raw); lastRaw = raw; }catch(e){}
     flash('Saved');
   }
 
@@ -218,53 +239,160 @@
     return (parts[0][0] + (parts.length>1 ? parts[parts.length-1][0] : '')).toUpperCase();
   }
   function renderPhoto(){
-    if (state.photo) photoEl.innerHTML = '<img src="'+state.photo+'" alt="">';
+    var safe = /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(state.photo) ? state.photo : '';
+    if (safe) photoEl.innerHTML = '<img src="'+safe+'" alt="">';
     else photoEl.textContent = initials(state.name);
+    document.getElementById('photoDel').hidden = !safe;
   }
 
-  function renderGoals(){
-    goalsEl.innerHTML = '';
-    state.goals.forEach(function(g, i){
-      var li = document.createElement('li');
-      li.innerHTML = '<span class="g-dot">&#9679;</span>' +
-        '<span class="g-text" contenteditable="true" data-i="'+i+'">'+esc(g)+'</span>' +
-        '<button class="g-del" data-i="'+i+'" title="Remove">&times;</button>';
-      goalsEl.appendChild(li);
-    });
-    goalsEl.querySelectorAll('.g-text').forEach(function(el){
-      el.addEventListener('input', function(){ state.goals[+el.dataset.i] = el.textContent; save(); });
-    });
-    goalsEl.querySelectorAll('.g-del').forEach(function(btn){
-      btn.addEventListener('click', function(){ state.goals.splice(+btn.dataset.i,1); save(); renderGoals(); });
-    });
-  }
   function esc(t){ return (t||'').replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  var redrawing = false;   // the old goal boxes being replaced must not save anything
+  function renderGoals(){
+    redrawing = true;
+    try { goalsEl.innerHTML = ''; } finally { redrawing = false; }
+    goalsEl.innerHTML = state.goals.map(function(g, i){
+      return '<li><span class="g-dot">&#9679;</span>' +
+        '<span class="g-text" contenteditable="true" data-i="'+i+'">'+esc(g)+'</span>' +
+        '<button class="g-del" data-i="'+i+'" title="Remove" type="button">&times;</button></li>';
+    }).join('');
+    goalsEl.querySelectorAll('.g-text').forEach(plainText);
+  }
+  function renderFields(skip){
+    FIELDS.forEach(function(f){ if (f[1] !== skip) f[1].textContent = state[f[0]]; });
+  }
+
+  // Another device (through sync) or another tab changed the profile: show that copy,
+  // keeping whatever you are typing right now.
+  function refresh(){
+    var raw = readRaw(); if (raw === lastRaw) return;
+    var fresh = parse(raw), active = document.activeElement, keepGoal = null;
+    FIELDS.forEach(function(f){ if (f[1] === active) fresh[f[0]] = readText(f[1], f[0] === 'about'); });
+    if (active && active.classList && active.classList.contains('g-text')) {
+      var typed = readText(active, false), orig = active.dataset.orig;
+      var at = orig != null ? fresh.goals.indexOf(orig) : -1;
+      if (typed.trim()) { if (at >= 0) fresh.goals[at] = typed; else { fresh.goals.push(typed); at = fresh.goals.length - 1; } keepGoal = at; }
+    }
+    state = fresh; lastRaw = raw;
+    renderFields(FIELDS.some(function(f){ return f[1] === active; }) ? active : null);
+    renderPhoto(); renderGoals();
+    if (keepGoal != null) {
+      var el = goalsEl.querySelectorAll('.g-text')[keepGoal];
+      if (el) { el.dataset.orig = state.goals[keepGoal]; el.focus(); caretToEnd(el); }
+    }
+  }
+  function caretToEnd(el){
+    var r = document.createRange(); r.selectNodeContents(el); r.collapse(false);
+    var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+  }
+
+  // Text only: pasted or dropped formatting is dropped; Enter ends one-line fields.
+  function readText(el, multi){
+    var t = (el.innerText || '').replace(/ /g, ' ');
+    if (!multi) return t.replace(/\s*\n\s*/g, ' ');
+    return t.replace(/\n{3,}/g, '\n\n').replace(/^\n+|\n+$/g, '');
+  }
+  function plainText(el){
+    try { el.contentEditable = 'plaintext-only'; } catch(e){}
+    if (el.contentEditable !== 'plaintext-only') el.contentEditable = 'true';
+  }
+  function insertPlain(e, text, multi){
+    e.preventDefault();
+    if (!multi) text = text.replace(/\s*[\r\n]+\s*/g, ' ');
+    document.execCommand('insertText', false, text);
+  }
+  function wireText(el, multi){
+    plainText(el);
+    el.addEventListener('paste', function(e){ insertPlain(e, (e.clipboardData && e.clipboardData.getData('text/plain')) || '', multi); });
+    el.addEventListener('drop', function(e){ var t = e.dataTransfer && e.dataTransfer.getData('text/plain'); if (t) insertPlain(e, t, multi); });
+    if (!multi) el.addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); el.blur(); } });
+  }
 
   // ---- restore into DOM ----
-  nameEl.textContent = state.name;
-  roleEl.textContent = state.role;
-  aboutEl.textContent = state.about;
+  renderFields(null);
   renderPhoto();
   renderGoals();
 
   // ---- wire edits ----
-  nameEl.addEventListener('input', function(){ state.name = nameEl.textContent; if(!state.photo) renderPhoto(); save(); });
-  roleEl.addEventListener('input', function(){ state.role = roleEl.textContent; save(); });
-  aboutEl.addEventListener('input', function(){ state.about = aboutEl.textContent; save(); });
+  FIELDS.forEach(function(f){
+    var multi = f[0] === 'about';
+    wireText(f[1], multi);
+    f[1].addEventListener('input', function(){
+      state[f[0]] = readText(f[1], multi);
+      if (f[0] === 'name' && !state.photo) renderPhoto();
+      save();
+    });
+    // Tidy what is shown (e.g. trailing spaces) once you leave the field.
+    f[1].addEventListener('blur', function(){
+      var v = readText(f[1], multi).trim();
+      if (v !== state[f[0]]) { state[f[0]] = v; save(); }
+      if (f[1].innerText !== v) f[1].textContent = v;
+    });
+  });
+
+  goalsEl.addEventListener('focusin', function(e){
+    var el = e.target.closest('.g-text'); if (el && el.dataset.orig == null) el.dataset.orig = state.goals[+el.dataset.i];
+  });
+  goalsEl.addEventListener('input', function(e){
+    var el = e.target.closest('.g-text'); if (!el) return;
+    // A newer copy arrived: refresh() merges in what you typed, so just save that.
+    if (readRaw() !== lastRaw) { refresh(); save(); return; }
+    var i = +el.dataset.i; if (i >= state.goals.length) return;
+    state.goals[i] = readText(el, false); el.dataset.orig = state.goals[i]; save();
+  });
+  goalsEl.addEventListener('keydown', function(e){
+    if (e.key === 'Enter' && e.target.closest('.g-text')) { e.preventDefault(); e.target.blur(); }
+  });
+  goalsEl.addEventListener('paste', function(e){
+    if (e.target.closest('.g-text')) insertPlain(e, (e.clipboardData && e.clipboardData.getData('text/plain')) || '', false);
+  });
+  goalsEl.addEventListener('focusout', function(e){
+    var el = e.target.closest('.g-text'); if (!el || !el.isConnected || redrawing) return;
+    if (readRaw() !== lastRaw) refresh();
+    var i = +el.dataset.i, v = readText(el, false).trim();
+    if (i >= state.goals.length) return;
+    if (!v) { state.goals.splice(i, 1); save(); renderGoals(); return; }   // an empty goal is removed
+    if (v !== state.goals[i]) { state.goals[i] = v; save(); }
+    if (el.innerText !== v) el.textContent = v;
+    delete el.dataset.orig;
+  });
+  goalsEl.addEventListener('click', function(e){
+    var btn = e.target.closest('.g-del'); if (!btn) return;
+    var i = +btn.dataset.i, g = state.goals[i];
+    if (g == null) return;
+    if (g.trim() && !confirm('Remove the goal "' + g + '"?')) return;
+    if (readRaw() !== lastRaw) { refresh(); i = state.goals.indexOf(g); if (i < 0) return; }
+    state.goals.splice(i, 1); save(); renderGoals();
+  });
 
   document.getElementById('addGoal').addEventListener('click', function(){
-    state.goals.push(''); save(); renderGoals();
-    var last = goalsEl.querySelectorAll('.g-text'); last[last.length-1]?.focus();
+    var els = goalsEl.querySelectorAll('.g-text');
+    for (var k = 0; k < els.length; k++) if (!readText(els[k], false).trim()) { els[k].focus(); return; }  // reuse an empty one
+    // Shown straight away, but only saved once you type something.
+    var li = document.createElement('li'), i = state.goals.length;
+    li.innerHTML = '<span class="g-dot">&#9679;</span><span class="g-text" data-i="'+i+'"></span>' +
+      '<button class="g-del" data-i="'+i+'" title="Remove" type="button">&times;</button>';
+    goalsEl.appendChild(li);
+    var el = li.querySelector('.g-text'); plainText(el);
+    state.goals.push(''); el.dataset.orig = '';
+    el.focus();
   });
 
   // ---- photo upload, compressed to keep it small (localStorage-friendly) ----
   document.getElementById('photoBtn').addEventListener('click', function(){ document.getElementById('photoFile').click(); });
+  document.getElementById('photoDel').addEventListener('click', function(){
+    if (!confirm('Remove your photo? Your initials will show instead.')) return;
+    state.photo = ''; save(); renderPhoto();
+  });
   document.getElementById('photoFile').addEventListener('change', function(e){
-    var f = e.target.files[0]; if(!f) return;
+    var f = e.target.files[0]; e.target.value = ''; if(!f) return;
+    var bad = function(){ toast('Couldn’t open that picture. Please choose a JPG or PNG photo.'); };
     var img = new Image();
     var reader = new FileReader();
+    reader.onerror = bad;
     reader.onload = function(ev){
+      img.onerror = bad;
       img.onload = function(){
+        if (!img.width || !img.height) return bad();
         var size = 220; // square, small enough to be light in storage
         var canvas = document.createElement('canvas');
         canvas.width = size; canvas.height = size;
@@ -272,14 +400,19 @@
         var scale = Math.max(size/img.width, size/img.height);
         var w = img.width*scale, h = img.height*scale;
         ctx.drawImage(img, (size-w)/2, (size-h)/2, w, h);
+        if (readRaw() !== lastRaw) refresh();
         state.photo = canvas.toDataURL('image/jpeg', 0.85);
         renderPhoto(); save();
       };
       img.src = ev.target.result;
     };
     reader.readAsDataURL(f);
-    e.target.value = '';
   });
+
+  // Pick up changes from another tab at once, and from sync (other devices) within a few seconds.
+  window.addEventListener('storage', function(e){ if (e.key === KEY || e.key === null) refresh(); });
+  setInterval(function(){ if (!document.hidden) refresh(); }, 3000);
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) refresh(); });
 })();
 </script>
 <script>
@@ -289,14 +422,17 @@
   function showLast(){
     var t = window.DashboardSync && DashboardSync.lastBackup ? DashboardSync.lastBackup() : 0;
     if (!t) { last.textContent = 'No backup made yet.'; last.className = 'last old'; return; }
-    var days = Math.floor((Date.now() - t) / 86400000);
+    // Count calendar days (a backup at 11 pm is "yesterday" just after midnight).
+    var then = new Date(t), now = new Date();
+    var days = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) -
+                           new Date(then.getFullYear(), then.getMonth(), then.getDate())) / 86400000);
     last.textContent = 'Last backup: ' + (days < 1 ? 'today' : days === 1 ? 'yesterday' : days + ' days ago') +
-      ' (' + new Date(t).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) + ')' + (days > 30 ? ' · time for a new one' : '');
+      ' (' + then.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) + ')' + (days > 30 ? ' · time for a new one' : '');
     last.className = 'last' + (days > 30 ? ' old' : '');
   }
   document.getElementById('pBackup').addEventListener('click', function(){ DashboardSync.backup(); setTimeout(showLast, 100); });
   document.getElementById('pRestore').addEventListener('click', function(){
-    if (confirm('Restore replaces the data on this device with the contents of a Backup file, then syncs it to your other devices. Continue?'))
+    if (confirm('Restore puts back everything saved in a Backup file, over what is on this device now, then syncs it to your other devices. Items added since that backup are kept. Continue?'))
       document.getElementById('pRestoreFile').click();
   });
   document.getElementById('pRestoreFile').addEventListener('change', function(e){
@@ -305,6 +441,8 @@
   });
   showLast();
   window.addEventListener('storage', showLast);
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) showLast(); });
+  setInterval(showLast, 60000);
 })();
 </script>
 </body>

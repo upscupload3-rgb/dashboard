@@ -206,7 +206,8 @@
     padding:14px 18px;
     cursor:pointer;
   }
-  .entry-head-left{display:flex;align-items:center;gap:14px;min-width:0;}
+  .entry-head-left{display:flex;align-items:center;gap:14px;min-width:0;flex:1 1 auto;}
+  .entry-head-left > div{min-width:0;}
   .stamp{
     font-size:10px;
     letter-spacing:1px;
@@ -248,6 +249,9 @@
     line-height:1.4;
   }
   .next-date b{ color:var(--ink); display:block; font-size:13px;}
+  .next-date.passed b{ color:var(--ink-soft); }
+  .passed-tag{ font-size:10px; letter-spacing:.5px; text-transform:uppercase; color:var(--maroon); margin-left:4px; font-weight:600; }
+  .next-date .soon{ color:var(--maroon); font-weight:600; }
   .chevron{
     font-size:16px;
     color:var(--ink-soft);
@@ -464,6 +468,8 @@
     .form-grid, .form-grid.cols-3{ grid-template-columns:1fr; }
     .entry-head{ flex-wrap:wrap; }
     .next-date{ text-align:left; }
+    .entry-title{ white-space:normal; overflow-wrap:break-word; }
+    .entry-sub{ overflow-wrap:break-word; }
   }
 
   @media (prefers-reduced-motion: reduce){
@@ -512,17 +518,11 @@
       <button data-filter="Result Declared">Result Declared</button>
     </div>
     <div class="actions">
-      <button class="btn" id="linkFileBtn">⛓ Link to File</button>
       <button class="btn" id="importBtn">Import JSON</button>
       <button class="btn" id="exportBtn">Export JSON</button>
       <button class="btn primary" id="addBtn">+ Add Exam</button>
       <input type="file" id="importFile" accept="application/json" style="display:none;">
     </div>
-  </div>
-
-  <div id="linkStatus" style="display:none; font-size:11.5px; color:var(--green); margin:-10px 0 18px; padding:8px 12px; background:var(--green-soft); border:1px solid var(--green);"></div>
-  <div id="linkUnsupported" style="display:none; font-size:11.5px; color:var(--amber); margin:-10px 0 18px; padding:8px 12px; background:var(--amber-soft); border:1px solid var(--amber);">
-    Direct file-linking isn't supported in this browser (works in Chrome / Edge). Please use Export / Import JSON instead.
   </div>
 
   <div id="entries"></div>
@@ -695,94 +695,12 @@
   let editingId = null;
   let deletingId = null;
   let currentFilter = 'All';
-  let linkedFileHandle = null;
-  let linkedFileName = null;
-  let autoSaving = false;
 
-  // Mirror entries into local storage so the shell can back up / sync this page
-  // alongside the others. The "Link to File" feature continues to work too.
+  // Saved in local storage; nav.js syncs it to your other devices when you're signed in.
   const EXAM_LS_KEY = 'examLedger.v1';
   function persistLocal(){ try{ localStorage.setItem(EXAM_LS_KEY, JSON.stringify(entries)); }catch(e){} }
 
   const $ = (id) => document.getElementById(id);
-  const fsApiSupported = typeof window.showOpenFilePicker === 'function';
-
-  function setLinkStatus(msg){
-    const el = $('linkStatus');
-    if(msg){ el.textContent = msg; el.style.display = 'block'; }
-    else{ el.style.display = 'none'; }
-  }
-
-  async function linkToFile(){
-    if(!fsApiSupported){
-      showToast('File-linking not supported in this browser — use Export/Import instead');
-      return;
-    }
-    try{
-      const [handle] = await window.showOpenFilePicker({
-        types: [{ description: 'Exam Ledger JSON', accept: { 'application/json': ['.json'] } }],
-        excludeAcceptAllOption: false,
-        multiple: false
-      });
-      const perm = await handle.requestPermission({ mode: 'readwrite' });
-      if(perm !== 'granted'){
-        showToast('Write permission was not granted');
-        return;
-      }
-      // Try reading existing content first
-      const file = await handle.getFile();
-      const text = await file.text();
-      linkedFileHandle = handle;
-      linkedFileName = handle.name;
-
-      if(text && text.trim().length){
-        try{
-          const parsed = JSON.parse(text);
-          const incoming = Array.isArray(parsed) ? parsed : parsed.entries;
-          if(Array.isArray(incoming)){
-            entries = incoming.map(normalizeEntry);
-            showToast('Linked and loaded ' + entries.length + ' entries from ' + linkedFileName);
-          } else {
-            showToast('Linked to ' + linkedFileName + ' (file had no entries — will write fresh data on next change)');
-          }
-        } catch(e){
-          showToast('Linked to ' + linkedFileName + ' (existing content unreadable — will overwrite on next change)');
-        }
-      } else {
-        showToast('Linked to ' + linkedFileName + ' (empty file — will populate on next change)');
-      }
-
-      setLinkStatus('Linked to "' + linkedFileName + '" — changes now auto-save directly to this file.');
-      $('linkUnsupported').style.display = 'none';
-      $('linkFileBtn').textContent = '⛓ Re-link File';
-      render();
-    } catch(err){
-      if(err.name !== 'AbortError'){
-        showToast('Could not link file: ' + err.message);
-      }
-    }
-  }
-
-  async function autoSaveToLinkedFile(){
-    persistLocal();
-    if(!linkedFileHandle) return;
-    autoSaving = true;
-    try{
-      const writable = await linkedFileHandle.createWritable();
-      const payload = {
-        exportedAt: new Date().toISOString(),
-        source: 'Exam Ledger',
-        entries
-      };
-      await writable.write(JSON.stringify(payload, null, 2));
-      await writable.close();
-      setLinkStatus('Linked to "' + linkedFileName + '" — saved ' + new Date().toLocaleTimeString() + '.');
-    } catch(err){
-      setLinkStatus('Linked to "' + linkedFileName + '" — last auto-save FAILED (' + err.message + '). Use Export JSON as backup.');
-    } finally {
-      autoSaving = false;
-    }
-  }
 
   function normalizeEntry(e){
     return {
@@ -818,22 +736,48 @@
     if(!d) return null;
     const dt = new Date(d + 'T00:00:00');
     if(isNaN(dt)) return null;
-    return dt.toLocaleDateString(undefined,{ day:'2-digit', month:'short', year:'numeric' });
+    return dt.toLocaleDateString('en-GB',{ day:'numeric', month:'short', year:'numeric' });
   }
+  function todayYmd(){ const d=new Date(), z=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate()); }
+  function daysFromToday(ymd){ return Math.round((new Date(ymd+'T00:00:00') - new Date(todayYmd()+'T00:00:00'))/86400000); }
 
-  // Determine the most relevant "next date" to show on collapsed card per status
+  // The date to show on the collapsed card: the next one still to come among the dates
+  // that matter at this status; if they have all passed, the latest of them, marked "passed".
   function nextDateFor(e){
     const map = {
-      'Upcoming': [['Application Deadline', e.dateDeadline], ['Notification', e.dateNotification]],
-      'Applied': [['Exam Date', e.dateExam], ['Admit Card', e.dateAdmit]],
+      'Upcoming': [['Notification', e.dateNotification], ['Application Deadline', e.dateDeadline], ['Admit Card', e.dateAdmit], ['Exam Date', e.dateExam]],
+      'Applied': [['Admit Card', e.dateAdmit], ['Exam Date', e.dateExam], ['Result Date', e.dateResult]],
       'Appeared': [['Result Date', e.dateResult]],
       'Result Declared': [['Result Date', e.dateResult]]
     };
-    const candidates = map[e.status] || [];
-    for(const [label, val] of candidates){
-      if(val) return { label, value: fmtDate(val) };
+    const dated = (map[e.status] || []).filter(([,v]) => v && !isNaN(new Date(v+'T00:00:00')));
+    if(!dated.length) return null;
+    const today = todayYmd();
+    const future = dated.filter(([,v]) => v >= today).sort((a,b) => a[1].localeCompare(b[1]));
+    if(future.length){
+      const [label, v] = future[0], n = daysFromToday(v);
+      return { label, ymd: v, value: fmtDate(v), passed: false, when: n === 0 ? 'today' : n === 1 ? 'tomorrow' : n <= 30 ? 'in ' + n + ' days' : '' };
     }
-    return null;
+    const [label, v] = dated.sort((a,b) => b[1].localeCompare(a[1]))[0];
+    return { label, ymd: v, value: fmtDate(v), passed: true, when: '' };
+  }
+  // Soonest upcoming date first; then exams whose dates have all passed (most recent first); undated last.
+  function sortKey(e){
+    const nd = nextDateFor(e);
+    if(!nd) return [2, '', e.name || ''];
+    if(!nd.passed) return [0, nd.ymd, e.name || ''];
+    return [1, String(99999999 - Number(nd.ymd.replace(/-/g,''))), e.name || ''];
+  }
+  function byNextDate(a, b){
+    const ka = sortKey(a), kb = sortKey(b);
+    return (ka[0] - kb[0]) || ka[1].localeCompare(kb[1]) || ka[2].localeCompare(kb[2]);
+  }
+  // Only web links are kept; "ssc.gov.in" becomes "https://ssc.gov.in". Returns null if it isn't a web link.
+  function cleanUrl(v){
+    v = String(v || '').trim();
+    if(!v) return '';
+    if(!/^[a-z][a-z0-9+.-]*:/i.test(v)) v = 'https://' + v.replace(/^\/+/, '');
+    return /^https?:\/\/[^\s]+$/i.test(v) ? v : null;
   }
 
   function render(){
@@ -863,7 +807,7 @@
 
     filtered
       .slice()
-      .sort((a,b) => (a.name||'').localeCompare(b.name||''))
+      .sort(byNextDate)
       .forEach(e => list.appendChild(renderEntry(e)));
   }
 
@@ -891,7 +835,7 @@
           </div>
         </div>
         <div class="entry-head-right">
-          ${nd ? `<div class="next-date">${nd.label}<b>${nd.value}</b></div>` : ''}
+          ${nd ? `<div class="next-date${nd.passed ? ' passed' : ''}">${nd.label}${nd.when ? ` · <span class="soon">${nd.when}</span>` : ''}<b>${nd.value}${nd.passed ? '<span class="passed-tag">passed</span>' : ''}</b></div>` : ''}
           <span class="chevron">▸</span>
         </div>
       </div>
@@ -954,6 +898,8 @@
   }
   function linkRowOrNone(label, url){
     if(!url) return `<div class="kv"><span>${label}</span><b>—</b></div>`;
+    url = cleanUrl(url);
+    if(!url) return `<div class="kv"><span>${label}</span><b title="Not a web link">—</b></div>`;
     return `<div class="kv"><span>${label}</span><a href="${escapeAttr(url)}" target="_blank" rel="noopener">Open ↗</a></div>`;
   }
   function escapeHtml(str){
@@ -973,6 +919,7 @@
     resetForm();
     $('modalTitle').textContent = 'Add Exam Entry';
     $('modalOverlay').classList.add('open');
+    formSnapshot = formState();
     $('f_name').focus();
   }
 
@@ -1003,12 +950,24 @@
     $('f_linkResult').value = e.linkResult || '';
     $('f_notes').value = e.notes || '';
     $('modalOverlay').classList.add('open');
+    formSnapshot = formState();
     $('f_name').focus();
   }
 
+  // What the form held when it was opened, so closing without saving can ask before discarding edits.
+  let formSnapshot = '';
+  function formState(){
+    return JSON.stringify([...document.querySelectorAll('#examForm input, #examForm select, #examForm textarea')]
+      .map(el => el.type === 'checkbox' ? el.checked : el.value));
+  }
   function closeModal(){
     $('modalOverlay').classList.remove('open');
     editingId = null;
+  }
+  // Esc, ✕, Cancel or a click outside the form.
+  function requestCloseModal(){
+    if(formState() !== formSnapshot && !confirm('Discard the changes you typed in this form?')) return;
+    closeModal();
   }
 
   function saveEntry(){
@@ -1017,6 +976,16 @@
       $('f_name').focus();
       showToast('Exam name is required');
       return;
+    }
+    const links = {};
+    for(const id of ['f_linkNotification','f_linkAdmit','f_linkResult']){
+      const v = cleanUrl($(id).value);
+      if(v === null){
+        $(id).focus();
+        showToast('Links must be web addresses, e.g. https://ssc.gov.in');
+        return;
+      }
+      links[id] = v;
     }
     const data = {
       name,
@@ -1035,9 +1004,9 @@
       stageMains: $('f_stageMains').checked,
       stageInterview: $('f_stageInterview').checked,
       stageFinal: $('f_stageFinal').checked,
-      linkNotification: $('f_linkNotification').value.trim(),
-      linkAdmit: $('f_linkAdmit').value.trim(),
-      linkResult: $('f_linkResult').value.trim(),
+      linkNotification: links.f_linkNotification,
+      linkAdmit: links.f_linkAdmit,
+      linkResult: links.f_linkResult,
       notes: $('f_notes').value.trim()
     };
 
@@ -1051,7 +1020,7 @@
     }
     closeModal();
     render();
-    autoSaveToLinkedFile();
+    persistLocal();
   }
 
   function openDeleteConfirm(id){
@@ -1067,7 +1036,7 @@
     closeConfirm();
     render();
     showToast('Entry deleted');
-    autoSaveToLinkedFile();
+    persistLocal();
   }
 
   // ---- Export / Import ----
@@ -1087,28 +1056,31 @@
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    showToast('Exported ' + entries.length + ' entries');
+    showToast('Exported ' + entries.length + (entries.length === 1 ? ' entry' : ' entries'));
   }
 
   function importJson(file){
     const reader = new FileReader();
     reader.onload = function(ev){
-      try{
-        const parsed = JSON.parse(ev.target.result);
-        const incoming = Array.isArray(parsed) ? parsed : parsed.entries;
-        if(!Array.isArray(incoming)) throw new Error('No entries array found');
-        const cleaned = incoming.map(normalizeEntry);
-        // Merge: replace entries with matching id, append new ones
-        cleaned.forEach(ce => {
-          const idx = entries.findIndex(x => x.id === ce.id);
-          if(idx > -1) entries[idx] = ce; else entries.push(ce);
-        });
-        render();
-        showToast('Imported ' + cleaned.length + ' entries');
-        autoSaveToLinkedFile();
-      } catch(err){
-        showToast('Import failed: invalid JSON file');
-      }
+      let parsed;
+      try{ parsed = JSON.parse(ev.target.result); }
+      catch(err){ showToast('Import failed: this isn’t a JSON file'); return; }
+      const incoming = Array.isArray(parsed) ? parsed : (parsed && parsed.entries);
+      if(!Array.isArray(incoming) || !incoming.length){ showToast('Import failed: no exam entries found in this file'); return; }
+      // Merge: an entry with the same id replaces ours; an entry without an id replaces one with
+      // the same exam name and conducting body (so importing the same file twice adds nothing); others are added.
+      const key = x => (String(x.name || '').trim() + '|' + String(x.org || '').trim()).toLowerCase();
+      let added = 0, updated = 0;
+      incoming.filter(x => x && typeof x === 'object').forEach(raw => {
+        let idx = raw.id ? entries.findIndex(x => x.id === raw.id) : -1;
+        if(idx === -1 && !raw.id) idx = entries.findIndex(x => key(x) === key(raw));
+        const ce = normalizeEntry(idx > -1 ? { ...raw, id: entries[idx].id } : raw);
+        if(idx > -1){ entries[idx] = ce; updated++; } else { entries.push(ce); added++; }
+      });
+      persistLocal();
+      render();
+      const n = added + updated;
+      showToast('Imported ' + n + (n === 1 ? ' entry' : ' entries') + ' (' + added + ' new, ' + updated + ' updated)');
     };
     reader.readAsText(file);
   }
@@ -1125,17 +1097,16 @@
 
   // ---- Wire up events ----
   $('addBtn').addEventListener('click', openAddModal);
-  $('modalClose').addEventListener('click', closeModal);
-  $('cancelBtn').addEventListener('click', closeModal);
+  $('modalClose').addEventListener('click', requestCloseModal);
+  $('cancelBtn').addEventListener('click', requestCloseModal);
   $('saveBtn').addEventListener('click', saveEntry);
-  $('modalOverlay').addEventListener('click', (e) => { if(e.target === $('modalOverlay')) closeModal(); });
+  $('modalOverlay').addEventListener('click', (e) => { if(e.target === $('modalOverlay')) requestCloseModal(); });
 
   $('confirmCancel').addEventListener('click', closeConfirm);
   $('confirmDelete').addEventListener('click', doDelete);
   $('confirmOverlay').addEventListener('click', (e) => { if(e.target === $('confirmOverlay')) closeConfirm(); });
 
   $('exportBtn').addEventListener('click', exportJson);
-  $('linkFileBtn').addEventListener('click', linkToFile);
   $('importBtn').addEventListener('click', () => $('importFile').click());
   $('importFile').addEventListener('change', (e) => {
     const file = e.target.files[0];
@@ -1153,7 +1124,7 @@
 
   document.addEventListener('keydown', (e) => {
     if(e.key === 'Escape'){
-      if($('modalOverlay').classList.contains('open')) closeModal();
+      if($('modalOverlay').classList.contains('open')) requestCloseModal();
       if($('confirmOverlay').classList.contains('open')) closeConfirm();
     }
   });
@@ -1164,12 +1135,6 @@
     const _raw = localStorage.getItem(EXAM_LS_KEY);
     if(_raw){ const _arr = JSON.parse(_raw); if(Array.isArray(_arr)) entries = _arr.map(normalizeEntry); }
   }catch(e){}
-
-  if(!fsApiSupported){
-    $('linkUnsupported').style.display = 'block';
-    $('linkFileBtn').disabled = true;
-    $('linkFileBtn').title = 'Not supported in this browser';
-  }
 
   render();
 })();

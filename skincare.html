@@ -91,7 +91,11 @@
   .pk{font-weight:600;color:var(--accent-ink)}
   #warns .w{border-radius:12px;padding:10px 14px;font-size:13px;margin-top:10px}
   #warns .w.bad{background:var(--warn-soft);color:#7a2a2f} #warns .w.caution{background:var(--sun-soft);color:#6f520d}
-  @media (max-width:640px){.pk-row{grid-template-columns:1fr}.pk-row .pn{grid-column:1}}
+  @media (max-width:640px){.pk-row{grid-template-columns:1fr}.pk-row .pn{grid-column:1}
+    .card.scroll{padding:14px 10px}
+    .card.scroll th{padding:6px 5px;letter-spacing:.04em}
+    .card.scroll table{font-size:12px}
+    .card.scroll td{padding:8px 5px}}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1f6b5e">
@@ -169,7 +173,7 @@
         <li><span><b>Cleanse</b> · <span class="pk" data-s="cleanser"></span><small>Double lather. Skip the glycolic wash on retinol nights.</small></span></li>
         <li><span><b>Besan + haldi + curd mask, 10 min</b><small>Skip on retinol and glycolic nights.</small></span></li>
         <li><span><b>Ice-water dip, 15–20 sec</b><small>Drop this one first if skin feels tight.</small></span></li>
-        <li><span><b>Serum of the night</b><small><b>Retinol nights (1–2 a week):</b> <span class="pk" data-s="retinol"></span> — skin fully dry, pea-sized, moisturiser before and after. Nothing else active that night.<br><b>Other nights:</b> <span class="pk" data-s="fading"></span> from week 5, and <span class="pk" data-s="niac"></span>.</small></span></li>
+        <li><span><b>Serum of the night</b><small><b>Retinol nights (1–2 a week):</b> <span class="pk" data-s="retinol"></span> — skin fully dry, pea-sized, moisturiser before and after. Nothing else active that night.<br><b>Other nights:</b> <span class="fade-part"><span class="pk" data-s="fading"></span> from week 5, and </span><span class="pk" data-s="niac"></span>.</small></span></li>
         <li data-opt="hydra"><span><b>Hydrating serum</b> · <span class="pk" data-s="hydra"></span><small>On damp skin before the moisturiser.</small></span></li>
         <li><span><b>Eye care</b> · <span class="pk" data-s="eye"></span><small>Second application of the day.</small></span></li>
         <li><span><b>Night moisturiser</b> · <span class="pk" data-s="moist"></span><small>Richer layer; barrier repair happens mostly during sleep.</small></span></li>
@@ -280,7 +284,7 @@
     <div class="rule"><b>Carbon laser peel</b><span><span class="verdict v-skip">Skip for now</span>A clinic procedure for dullness and pores, not a first choice for tan. On tanned or burnt skin it needs a dermatologist's assessment. Revisit after Phase 1–2.</span></div>
   </div>
 
-  <p class="foot">General guidance, not medical advice. Sources: <a href="https://www.drsu.in/blogs/derm-school/hyperpigmentation-of-the-lips-causes-safe-treatments-and-prevention" target="_blank" rel="noopener">Dr. Su on lip hyperpigmentation</a> · <a href="https://www.janeyoomd.com/?p=6013" target="_blank" rel="noopener">Dr. Jane Yoo, hyperpigmentation guide</a>. Your ticks and start date save automatically and sync when you’re signed in.</p>
+  <p class="foot">General guidance, not medical advice. Sources: <a href="https://www.drsu.in/blogs/derm-school/hyperpigmentation-of-the-lips-causes-safe-treatments-and-prevention" target="_blank" rel="noopener">Dr. Su on lip hyperpigmentation</a> · <a href="https://www.janeyoomd.com/?p=6013" target="_blank" rel="noopener">Dr. Jane Yoo, hyperpigmentation guide</a>. Your ticks, start date and product choices save automatically and sync when you’re signed in.</p>
 </div>
 
 <script>
@@ -290,20 +294,34 @@
   function get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
   function set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
 
-  document.getElementById('todayLabel').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
-
-  var boxes=document.querySelectorAll('[data-done]');
+  var boxes=document.querySelectorAll('[data-done]'), shownDay='';
   function loadDone(){ try{ var r=JSON.parse(get(DONEKEY)||'{}'); return r.date===today()?(r.state||{}):{}; }catch(e){ return {}; } }
   function count(){ var n=0; boxes.forEach(function(b){ if(b.checked) n++; }); document.getElementById('todayCount').textContent=n+' of '+boxes.length+' done'; }
-  var done=loadDone();
+  // Show today's date and today's ticks (ticks belong to one date only).
+  function showDay(){
+    shownDay=today();
+    document.getElementById('todayLabel').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
+    var done=loadDone();
+    boxes.forEach(function(b){ b.checked=!!done[b.getAttribute('data-done')]; });
+    count();
+  }
   boxes.forEach(function(b){
-    b.checked=!!done[b.getAttribute('data-done')];
     b.addEventListener('change',function(){
+      if(shownDay!==today()){
+        // The page was left open past midnight: yesterday's ticks don't count today.
+        boxes.forEach(function(x){ if(x!==b) x.checked=false; });
+        shownDay=today();
+        document.getElementById('todayLabel').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
+      }
       var s={}; boxes.forEach(function(x){ s[x.getAttribute('data-done')]=x.checked; });
       set(DONEKEY,JSON.stringify({date:today(),state:s})); count();
     });
   });
-  count();
+  showDay();
+  function refreshIfNewDay(){ if(shownDay!==today()){ showDay(); renderPhase(); } }
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) refreshIfNewDay(); });
+  window.addEventListener('focus',refreshIfNewDay);
+  setInterval(refreshIfNewDay,60000);
 
   var start=document.getElementById('startDate'), pill=document.getElementById('phasePill');
   function phaseFor(week){ return week<=4?1:(week<=12?2:3); }
@@ -395,6 +413,8 @@
       var o=opt(s,picks[s.id]); el.innerHTML=o.id==='none'?'':esc(o.name)+chip(o.kind);
     });
     document.querySelectorAll('[data-opt]').forEach(function(li){ li.style.display = picks[li.getAttribute('data-opt')]==='none' ? 'none' : ''; });
+    // "Other nights: <fading serum> from week 5, and <niacinamide>" — drop the first half when the fading serum is skipped.
+    document.querySelectorAll('.fade-part').forEach(function(el){ el.style.display = picks.fading==='none' ? 'none' : ''; });
   }
   function renderWarns(){
     var w=[];
@@ -406,8 +426,14 @@
     document.getElementById('warns').innerHTML=w.map(function(x){return '<div class="w '+x[0]+'">'+esc(x[1])+'</div>';}).join('');
   }
   function renderAll(){ renderPickers(); renderRoutine(); renderWarns(); }
-  document.getElementById('presetSug').addEventListener('click',function(){ picks=defaults(); save(); renderAll(); });
-  document.getElementById('presetOwn').addEventListener('click',function(){ picks=defaults(); Object.keys(OWN_PRESET).forEach(function(k){ picks[k]=OWN_PRESET[k]; }); save(); renderAll(); });
+  document.getElementById('presetSug').addEventListener('click',function(){
+    var d=defaults(), changed=SLOTS.filter(function(s){ return picks[s.id]!==d[s.id]; }).length;
+    if(!changed) return;
+    if(!confirm('Put my suggested product back on all '+SLOTS.length+' steps?\n\n'+changed+' of your choices will be replaced.')) return;
+    picks=d; save(); renderAll();
+  });
+  // Only the steps where you own a product change; every other choice (e.g. "Skip for now") is kept.
+  document.getElementById('presetOwn').addEventListener('click',function(){ Object.keys(OWN_PRESET).forEach(function(k){ picks[k]=OWN_PRESET[k]; }); save(); renderAll(); });
   load(); renderAll();
 })();
 </script>

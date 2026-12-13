@@ -70,13 +70,18 @@
   .add .tg code{background:#fff;border:1px solid var(--line);border-radius:5px;padding:0 5px;font-size:12px}
   .daily{padding:20px 22px}
   .chart{display:flex;align-items:flex-end;gap:3px;height:140px;margin-top:14px;border-bottom:1px solid var(--line)}
-  .chart .d{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;position:relative;cursor:default}
+  .chart .d{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;position:relative;cursor:pointer}
   .chart .d i{display:block;background:#e3d2bb;border-radius:4px 4px 0 0;min-height:0}
   .chart .d.today i{background:var(--accent)}
   .chart .d.future i{background:transparent}
   .chart .d:hover i{background:var(--ink)}
   .chart .d .tip{display:none;position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:11px;padding:3px 7px;border-radius:6px;white-space:nowrap;z-index:2}
-  .chart .d:hover .tip{display:block}
+  .chart .d.on i{background:var(--ink)}
+  .chart .d.edge-l .tip{left:0;transform:none}
+  .chart .d.edge-r .tip{left:auto;right:0;transform:none}
+  @media(hover:hover){ .chart .d:hover .tip{display:block} }
+  .chart .d.on .tip{display:block}
+  .chart.picking .d:not(.on) .tip{display:none}
   .axis{display:flex;gap:3px;font-size:10px;color:var(--muted);margin-top:4px}
   .axis span{flex:1;text-align:center}
 
@@ -188,7 +193,7 @@
     <div id="items"><div class="empty">Loading…</div></div>
   </div>
 
-  <div class="foot">Saved in your cloud database · Tap an expense to edit or delete it</div>
+  <div class="foot">Saved in your cloud database · Click or tap an expense to edit or delete it</div>
 </div>
 
 <dialog id="editDlg">
@@ -234,14 +239,18 @@
   var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 
   var $ = function (id) { return document.getElementById(id); };
-  var rows = [], editing = null;
+  var rows = [], editing = null, picked = null;   // picked = chart day whose amount is shown
   var now = new Date();
   var view = { y: now.getFullYear(), m: now.getMonth() };   // month on screen (m = 0..11)
 
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
   function todayStr() { return ymd(new Date()); }
-  function inr(n) { return '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 }); }
+  function inr(n) {
+    n = Math.round(Number(n || 0) * 100) / 100;
+    var paise = n % 1 !== 0;   // show .50, not .5; whole rupees stay without decimals
+    return '₹' + n.toLocaleString('en-IN', { minimumFractionDigits: paise ? 2 : 0, maximumFractionDigits: 2 });
+  }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function budgets() { try { return JSON.parse(localStorage.getItem(BUDGET_KEY)) || {}; } catch (e) { return {}; } }
   function toast(msg) { var t = $('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toast._t); toast._t = setTimeout(function () { t.style.display = 'none'; }, 1800); }
@@ -259,6 +268,20 @@
   }
   catOptions($('aCat')); catOptions($('eCat')); catOptions($('fCat'), true);
   $('aDate').value = todayStr();
+  var firstEver = null;          // date of your very first expense (for the per-day average)
+  var lastToday = todayStr();
+
+  // If the page stays open past midnight: move "today", the Add date and the month on screen along.
+  function checkNewDay() {
+    var t = todayStr();
+    if (t === lastToday) return;
+    var old = new Date(lastToday + 'T00:00:00');
+    if ($('aDate').value === lastToday) $('aDate').value = t;           // only if you hadn't picked another date
+    if (view.y === old.getFullYear() && view.m === old.getMonth()) {    // you were on the current month
+      var d = new Date(); view = { y: d.getFullYear(), m: d.getMonth() };
+    }
+    lastToday = t;
+  }
 
   /* ---------- data ---------- */
   function api(method, path, body, headers) {
@@ -268,10 +291,18 @@
     return DashboardSync.api(method, path, body, headers);
   }
   function load() {
+    checkNewDay();
     var r = monthRange();
-    return api('GET', '/rest/v1/expenses?select=id,spent_on,amount,category,note,source,created_at' +
-               '&spent_on=gte.' + r[0] + '&spent_on=lt.' + r[1] + '&order=spent_on.desc,id.desc')
-      .then(function (data) { rows = data || []; notice(''); render(); })
+    return Promise.all([
+      api('GET', '/rest/v1/expenses?select=id,spent_on,amount,category,note,source,created_at' +
+                 '&spent_on=gte.' + r[0] + '&spent_on=lt.' + r[1] + '&order=spent_on.desc,id.desc'),
+      api('GET', '/rest/v1/expenses?select=spent_on&order=spent_on.asc&limit=1')
+        .then(function (f) { return f && f[0] ? f[0].spent_on : null; }, function () { return firstEver; })
+    ]).then(function (res) {
+        rows = (res[0] || []).map(function (x) { x.category = x.category || 'Other'; return x; });
+        firstEver = res[1];
+        notice(''); render();
+      })
       .catch(showError);
   }
   function showError(err) {
@@ -294,21 +325,28 @@
     var cur = isCurrentMonth();
     var daysInMonth = new Date(view.y, view.m + 1, 0).getDate();
     var daysGone = cur ? new Date().getDate() : daysInMonth;
-    var B = budgets(), bTotal = 0;
-    CATS.forEach(function (c) { bTotal += Number(B[c[0]]) || 0; });
+    // In the month you started, count days from your first entry, not from the 1st.
+    var startDay = 1, mPrefix = view.y + '-' + pad(view.m + 1) + '-';
+    if (firstEver && firstEver.slice(0, 8) === mPrefix) startDay = Math.min(daysGone, Number(firstEver.slice(8, 10)));
+    var avgDays = Math.max(1, daysGone - startDay + 1);
+    var B = budgets(), bTotal = 0, bSpent = 0;
+    CATS.forEach(function (c) { var b = Number(B[c[0]]) || 0; if (b > 0) { bTotal += b; bSpent += byCat[c[0]] || 0; } });
+    var outside = Math.round((total - bSpent) * 100) / 100;   // spending in categories with no budget
 
     $('monthLbl').textContent = (cur ? 'Spent this month · ' : 'Spent in ') + MONTHS[view.m] + ' ' + view.y;
     $('nextM').disabled = cur;
     $('total').textContent = inr(total);
     $('sToday').textContent = cur ? inr(byDay[today] || 0) : '—';
-    $('sAvg').textContent = inr(Math.round(total / Math.max(1, daysGone)));
+    $('sAvg').textContent = inr(Math.round(total / avgDays));
+    $('sAvg').parentNode.title = 'Averaged over ' + avgDays + (avgDays === 1 ? ' day' : ' days') + (startDay > 1 ? ', from your first entry' : '');
     $('sCount').textContent = rows.length;
     var meter = $('meter');
     if (bTotal) {
-      var left = bTotal - total;
-      $('totalSub').innerHTML = (left >= 0 ? '<b>' + inr(left) + '</b> left of ' : '<b style="color:var(--red)">' + inr(-left) + ' over</b> a budget of ') + inr(bTotal);
+      var left = bTotal - bSpent;
+      $('totalSub').innerHTML = (left >= 0 ? '<b>' + inr(left) + '</b> left of ' : '<b style="color:var(--red)">' + inr(-left) + ' over</b> a budget of ') + inr(bTotal) +
+        (outside > 0 ? '<br>+ ' + inr(outside) + ' outside your budgets' : '');
       meter.style.display = ''; meter.classList.toggle('over', left < 0);
-      meter.firstChild.style.width = Math.min(100, total / bTotal * 100) + '%';
+      meter.firstChild.style.width = Math.min(100, bSpent / bTotal * 100) + '%';
       var daysLeft = cur ? daysInMonth - new Date().getDate() + 1 : 0;
       $('sLeft').textContent = cur ? inr(Math.max(0, Math.floor(left / daysLeft))) : '—';
       $('sLeftLbl').textContent = 'Left per day';
@@ -319,13 +357,21 @@
     }
 
     // Budget: stacked bar + per category
+    // Categories outside the usual 9 (old or hand-entered data) are still shown, in grey.
+    var ALL = CATS.concat(Object.keys(byCat).filter(function (k) { return !COLOR[k]; }).sort()
+      .map(function (k) { return [k, '#a8a6a0']; }));
     var scale = Math.max(bTotal, total) || 1;
-    $('stack').innerHTML = CATS.map(function (c) {
+    $('stack').innerHTML = ALL.map(function (c) {
       var v = byCat[c[0]] || 0;
       return v ? '<i title="' + esc(c[0]) + ': ' + inr(v) + '" style="width:' + (v / scale * 100) + '%;background:' + c[1] + '"></i>' : '';
     }).join('');
-    $('budgetNote').textContent = bTotal ? inr(total) + ' of ' + inr(bTotal) : '';
-    var shown = CATS.filter(function (c) { return byCat[c[0]] || Number(B[c[0]]); });
+    $('budgetNote').textContent = bTotal ? inr(bSpent) + ' of ' + inr(bTotal) : '';
+    var fc = $('fCat').value;
+    $('fCat').innerHTML = '<option value="">All categories</option>' +
+      ALL.map(function (c) { return '<option>' + esc(c[0]) + '</option>'; }).join('');
+    $('fCat').value = fc;
+    if ($('fCat').value !== fc) $('fCat').value = '';
+    var shown = ALL.filter(function (c) { return byCat[c[0]] || Number(B[c[0]]); });
     if (!shown.length) shown = CATS.slice(0, 6);
     $('cats').innerHTML = shown.map(function (c) {
       var v = byCat[c[0]] || 0, b = Number(B[c[0]]) || 0, over = b && v > b;
@@ -340,12 +386,14 @@
     var bars = '', axis = '';
     for (d = 1; d <= daysInMonth; d++) {
       var key = view.y + '-' + pad(view.m + 1) + '-' + pad(d), v = byDay[key] || 0;
-      var cls = key === today ? ' today' : (key > today ? ' future' : '');
-      bars += '<div class="d' + cls + '"><span class="tip">' + d + ' ' + MONTHS[view.m].slice(0, 3) + ': ' + inr(v) + '</span>' +
+      var cls = (key === today ? ' today' : (key > today ? ' future' : '')) +
+                (d <= 3 ? ' edge-l' : d > daysInMonth - 3 ? ' edge-r' : '') + (key === picked ? ' on' : '');
+      bars += '<div class="d' + cls + '" data-day="' + key + '"><span class="tip">' + d + ' ' + MONTHS[view.m].slice(0, 3) + ': ' + inr(v) + '</span>' +
               '<i style="height:' + (max ? Math.max(v ? 3 : 0, v / max * 100) : 0) + '%"></i></div>';
       axis += '<span>' + (d === 1 || d % 5 === 0 ? d : '') + '</span>';
     }
     $('chart').innerHTML = bars; $('axis').innerHTML = axis;
+    if (picked && picked.slice(0, 8) !== mPrefix) setPick(null);
 
     renderList();
   }
@@ -353,7 +401,7 @@
   function renderList() {
     var q = $('search').value.trim().toLowerCase(), fc = $('fCat').value;
     var list = rows.filter(function (r) {
-      return (!fc || r.category === fc) && (!q || (r.note + ' ' + r.category + ' ' + r.amount).toLowerCase().indexOf(q) >= 0);
+      return (!fc || r.category === fc) && (!q || ((r.note || '') + ' ' + r.category + ' ' + r.amount).toLowerCase().indexOf(q) >= 0);
     });
     if (!list.length) {
       $('items').innerHTML = '<div class="empty">' + (rows.length ? 'Nothing matches.' :
@@ -382,6 +430,7 @@
   /* ---------- actions ---------- */
   $('addForm').addEventListener('submit', function (e) {
     e.preventDefault();
+    checkNewDay();   // in case midnight passed since the last refresh
     var amt = Number($('aAmt').value);
     if (!(amt > 0)) return;
     var btn = $('aBtn'); btn.disabled = true;
@@ -404,6 +453,10 @@
     editing = rows.filter(function (r) { return String(r.id) === it.dataset.id; })[0];
     if (!editing) return;
     $('eAmt').value = editing.amount; $('eDate').value = editing.spent_on;
+    catOptions($('eCat'));
+    if (!COLOR[editing.category]) {   // keep an unusual category instead of blanking it on Save
+      var o = document.createElement('option'); o.textContent = editing.category; $('eCat').appendChild(o);
+    }
     $('eCat').value = editing.category; $('eNote').value = editing.note || '';
     $('editDlg').showModal();
   });
@@ -427,7 +480,7 @@
     var B = budgets();
     $('budgetFields').innerHTML = CATS.map(function (c, i) {
       return '<div class="bl"><span class="sw" style="width:10px;height:10px;border-radius:3px;background:' + c[1] + ';flex:none"></span>' +
-        '<span>' + esc(c[0]) + '</span><input type="number" min="0" step="100" inputmode="numeric" data-i="' + i + '" placeholder="₹ —" value="' + (B[c[0]] || '') + '"></div>';
+        '<span>' + esc(c[0]) + '</span><input type="number" min="0" step="any" inputmode="decimal" data-i="' + i + '" placeholder="₹ —" value="' + (B[c[0]] || '') + '"></div>';
     }).join('');
     $('budgetDlg').showModal();
   });
@@ -436,7 +489,7 @@
     e.preventDefault();
     var B = {};
     Array.prototype.forEach.call($('budgetFields').querySelectorAll('input'), function (inp) {
-      var v = Number(inp.value); if (v > 0) B[CATS[+inp.dataset.i][0]] = v;
+      var v = Math.round(Number(inp.value) * 100) / 100; if (v > 0) B[CATS[+inp.dataset.i][0]] = v;
     });
     localStorage.setItem(BUDGET_KEY, JSON.stringify(B));   // synced to your other devices by nav.js
     $('budgetDlg').close(); render(); toast('Budgets saved');
@@ -444,11 +497,27 @@
 
   $('prevM').addEventListener('click', function () { view = view.m ? { y: view.y, m: view.m - 1 } : { y: view.y - 1, m: 11 }; load(); });
   $('nextM').addEventListener('click', function () { if (isCurrentMonth()) return; view = view.m === 11 ? { y: view.y + 1, m: 0 } : { y: view.y, m: view.m + 1 }; load(); });
+  // Tap (or click) a bar to show that day's amount — hover alone doesn't work on phones.
+  function setPick(day) {
+    picked = day;
+    $('chart').classList.toggle('picking', !!day);
+    Array.prototype.forEach.call($('chart').children, function (b) { b.classList.toggle('on', b.dataset.day === day); });
+  }
+  $('chart').addEventListener('click', function (e) {
+    // The bars are thin on a phone, so use the nearest bar to where you tapped.
+    var bars = $('chart').children; if (!bars.length) return;
+    var box = $('chart').getBoundingClientRect();
+    var i = Math.max(0, Math.min(bars.length - 1, Math.floor((e.clientX - box.left) / box.width * bars.length)));
+    var day = bars[i].dataset.day;
+    setPick(picked === day ? null : day);
+  });
+  document.addEventListener('click', function (e) { if (picked && !e.target.closest('#chart')) setPick(null); });
   $('search').addEventListener('input', renderList);
   $('fCat').addEventListener('change', renderList);
 
   // Pick up new Telegram entries when you come back to the page, and every minute while it's open.
   document.addEventListener('visibilitychange', function () { if (!document.hidden) load(); });
+  window.addEventListener('focus', function () { if (todayStr() !== lastToday) load(); });
   setInterval(function () { if (!document.hidden && !$('editDlg').open) load(); }, 60000);
   window.addEventListener('dashboard-signed-in', function () { setTimeout(load, 300); });
   window.addEventListener('storage', function (e) { if (e.key === BUDGET_KEY) render(); });

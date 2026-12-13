@@ -439,6 +439,14 @@
           var data;
           try { data = JSON.parse(r.result); } catch (x) { return reject(new Error('Could not read that file.')); }
           if (!data || typeof data !== 'object' || Array.isArray(data)) return reject(new Error('That file does not look like a dashboard backup.'));
+          // A real Backup holds at least one of the dashboard's own items. Other JSON files
+          // (e.g. an Exam Ledger export) would otherwise add junk items that sync everywhere.
+          var KNOWN = ['profile.', 'tasks.', 'calendar.', 'wlt:', 'money.', 'medications.', 'ht:', 'examLedger.',
+                       'skincare.', 'exerciseVideos.', 'courses.', 'dietPlan.', 'dashboard.'];
+          var isBackup = Object.keys(data).some(function (k) {
+            return KNOWN.some(function (p) { return k.indexOf(p) === 0; });
+          });
+          if (!isBackup) return reject(new Error('That file isn’t a dashboard Backup, so nothing was changed. Choose a file named like my-dashboard-backup-2026-12-14.json.'));
           Object.keys(data).forEach(function (k) {
             if (META_KEYS[k]) return;
             var v = data[k];

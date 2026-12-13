@@ -178,11 +178,11 @@
     </div>
     <div class="hint"><b>How it works</b>
       <ul>
-        <li>Click a weekday to cycle it: Working &rarr; Casual Leave &rarr; Earned Leave &rarr; Working.</li>
-        <li>On a listed Restricted Holiday the day keeps the holiday's name and cycles RH &rarr; CL &rarr; EL &rarr; RH. It never goes back to "Working".</li>
+        <li>Tap any day to open it. There you can set the day type and add, edit or delete tasks for that day. Use &lsaquo; &rsaquo; to move to the previous or next day.</li>
+        <li>A weekday can be a Working day, Casual Leave (CL) or Earned Leave (EL). A weekend day can be marked as Earned Leave.</li>
+        <li>On a listed Restricted Holiday the day keeps the holiday's name and can be RH, CL or EL. It never goes back to "Working".</li>
         <li>CL and RH can be clubbed, and EL and RH can be clubbed, but CL and EL can never sit in the same run of leave days. Weekends and gazetted holidays in between count as part of the run.</li>
-        <li>Weekends can be marked as Earned Leave: click to toggle it on or off.</li>
-        <li>Gazetted holidays are fixed by the office calendar and can't be changed. Hover a day to see its name.</li>
+        <li>Gazetted holidays are fixed by the office calendar and can't be changed. Each day shows its holiday's name; tap the day to see it in full.</li>
       </ul>
     </div>
   </div>
@@ -208,7 +208,7 @@
     <div class="summary">
       <div class="sumcard">
         <h3 id="sumMonthTitle">This month</h3>
-        <div class="sumrow"><span>Weekend days off</span><b id="smWk">0</b></div>
+        <div class="sumrow"><span>Other weekend days off</span><b id="smWk">0</b></div>
         <div class="sumrow"><span>Gazetted holidays</span><b id="smGh">0</b></div>
         <div class="sumrow"><span>Restricted holidays</span><b id="smRh">0</b></div>
         <div class="sumrow"><span>Casual leave</span><b id="smCl">0</b></div>
@@ -407,7 +407,8 @@
       const date=new Date(y,mo,d), key=iso(date), dow=date.getDay(), weekend=(dow===0||dow===6);
       const mk=marks[key], t=mk?mk.t:null, nm=mk?(mk.n||''):'';
       const c=document.createElement('div'); let cls='cell';
-      if(weekend){ cls+=' weekend'; smWk++; if(t==='gh')smGh++; else if(t==='rh')smRh++; else if(t==='el'){cls+=' el';smEl++;} }
+      // Each day is counted once: a holiday or leave on a weekend counts as that, not as a plain weekend day.
+      if(weekend){ cls+=' weekend'; if(t==='gh'){cls+=' gh';smGh++;} else if(t==='rh'){cls+=' rh';smRh++;} else if(t==='el'){cls+=' el';smEl++;} else smWk++; }
       else { cls+=' wkday'; if(t==='gh'){cls+=' gh';smGh++;} else if(t==='rh'){cls+=' rh';smRh++;} else if(t==='cl'){cls+=' cl';smCl++;} else if(t==='el'){cls+=' el';smEl++;} }
       if(key===todayIso) cls+=' today';
       c.className=cls;
@@ -442,7 +443,7 @@
     const today=new Date(); today.setHours(0,0,0,0);
     const yEnd = (y===today.getFullYear()) ? today : new Date(y,11,31);
     let yWork=0;
-    for(let dt=new Date(y,0,1); dt<=yEnd; dt.setDate(dt.getDate()+1)){
+    for(let dt=new Date(y,0,1); y<=today.getFullYear() && dt<=yEnd; dt.setDate(dt.getDate()+1)){
       const dow=dt.getDay(); if(dow===0||dow===6) continue;
       const mt=marks[iso(dt)];
       if(!mt || (mt.t!=='gh'&&mt.t!=='rh'&&mt.t!=='cl'&&mt.t!=='el')) yWork++;
