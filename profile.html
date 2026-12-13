@@ -95,6 +95,16 @@
   .sync-tips{margin:0;padding-left:18px;font-size:12.5px;color:var(--muted);line-height:1.6}
   .sync-tips li{margin:4px 0}
   .sync-tips code,.sync-note code,.sync-steps code{font-size:11.5px}
+  .data-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .data-txt{flex:1 1 260px;font-size:13.5px;line-height:1.5}
+  .data-txt .last{font-size:12.5px;color:var(--muted);margin-top:4px}
+  .data-txt .last.old{color:#a0522d;font-weight:600}
+  .data-btns{display:flex;gap:8px}
+  .dbtn2{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:9px 14px;cursor:pointer}
+  .dbtn2:hover{background:var(--accent-soft)}
+  .dbtn2.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .dbtn2.primary:hover{filter:brightness(1.08)}
+  .note-small{font-size:12px;color:var(--muted);margin-top:10px}
   @media (max-width:640px){.sync-tools{grid-template-columns:1fr}}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
@@ -130,49 +140,47 @@
     <button class="add-goal" id="addGoal" type="button">+ Add a goal</button>
   </div>
 
-  <div class="section-label">How Saving &amp; Syncing Works</div>
+  <div class="section-label">Your data</div>
   <div class="card">
-    <p class="sync-intro"><b>In one line:</b> everything you type here is saved automatically on the computer you are using. To use it on a second computer, or to keep a safety copy, use the three buttons in the top bar of every page.</p>
+    <div class="data-row">
+      <div class="data-txt">
+        <b>Backup</b> saves a copy of everything (habits, weight, tasks, notes and settings) as one file on this device.
+        <div class="last" id="lastBackup">&nbsp;</div>
+      </div>
+      <div class="data-btns">
+        <button class="dbtn2 primary" id="pBackup" type="button">&#11015; Backup</button>
+        <button class="dbtn2" id="pRestore" type="button">&#11014; Restore</button>
+        <input type="file" id="pRestoreFile" accept="application/json,.json" hidden>
+      </div>
+    </div>
+    <div class="sync-note"><b>When to use it:</b> about once a month, and before any big clean-up. Sync copies every change to all your devices, including mistakes such as a deleted habit. A Backup file is the only way back to an earlier copy. Keep the files in your OneDrive folder.<br><b>Restore</b> replaces what is here with the file's contents and then syncs it to your other devices.</div>
+    <div class="note-small">Your expenses are kept separately in your database and are not in the Backup file. The Money page always shows them.</div>
+  </div>
+
+  <div class="section-label">How saving &amp; syncing works</div>
+  <div class="card">
+    <p class="sync-intro"><b>In one line:</b> sign in once on each device, and everything you change shows up on your other devices within about a minute.</p>
 
     <div class="sync-tools">
-      <div class="tool"><div class="tn">1 · Auto-save</div><div class="td">Happens by itself. Every tick, note or entry is stored in your web browser the moment you make it. Nothing to press.</div></div>
-      <div class="tool"><div class="tn">2 · OneDrive Sync</div><div class="td">Optional. Keeps one file in your OneDrive folder up to date, so your other devices can read the same data.</div></div>
-      <div class="tool"><div class="tn">3 · Backup &amp; Restore</div><div class="td">Manual. Backup downloads a copy of everything. Restore loads that copy back. Think of it as an insurance file.</div></div>
+      <div class="tool"><div class="tn">1 · Auto-save</div><div class="td">Every tick, note or entry is saved on this device the moment you make it. Nothing to press, and it works offline too.</div></div>
+      <div class="tool"><div class="tn">2 · Cloud sync</div><div class="td">When you're signed in, changes are uploaded to your private online database and brought down to your other devices automatically.</div></div>
+      <div class="tool"><div class="tn">3 · Backup</div><div class="td">An optional copy of everything as a file, for safety. See <b>Your data</b> above.</div></div>
     </div>
 
-    <div class="section-label" style="margin-top:20px">Set up OneDrive Sync (first time on each device)</div>
+    <div class="section-label" style="margin-top:20px">On a new phone or computer</div>
     <ol class="sync-steps">
-      <li><span class="num"></span><span class="txt"><b>Use Chrome or Edge</b><span>Sync does not work in other browsers (such as Firefox or Safari). On those, the button says "needs Chrome/Edge", and you can still use Backup and Restore.</span></span></li>
-      <li><span class="num"></span><span class="txt"><b>On your first device: click "OneDrive Sync"</b><span>It is in the top bar. Choose <b>Create new sync file</b>, then save the file, named <code>dashboard-sync.json</code>, inside your OneDrive folder (the same folder as your dashboard pages is a good place).</span></span></li>
-      <li><span class="num"></span><span class="txt"><b>That is it for this device</b><span>From now on, a few seconds after every change, the dashboard updates that file for you. The button turns to <b>Synced ✓</b>.</span></span></li>
-      <li><span class="num"></span><span class="txt"><b>On your second device: connect to the same file</b><span>Make sure OneDrive has finished downloading <code>dashboard-sync.json</code> on that device. Open the dashboard, click "OneDrive Sync", choose <b>Use existing sync file</b>, and pick that same file. Do this once per device.</span></span></li>
+      <li><span class="num"></span><span class="txt"><b>Open the dashboard</b><span>Use the same web address on every device. On a phone you can also add it to your home screen, and it then opens like an app.</span></span></li>
+      <li><span class="num"></span><span class="txt"><b>Tap "Sign in to sync"</b><span>It's at the top right of every page. Use the same email and password on every device.</span></span></li>
+      <li><span class="num"></span><span class="txt"><b>That's it</b><span>Your data comes down within a few seconds and stays up to date from then on. You stay signed in on that device.</span></span></li>
     </ol>
-
-    <div class="section-label" style="margin-top:20px">What happens after that</div>
-    <ol class="sync-steps">
-      <li><span class="num"></span><span class="txt"><b>You make a change on one device</b><span>It saves in that browser instantly and is copied into <code>dashboard-sync.json</code> a few seconds later.</span></span></li>
-      <li><span class="num"></span><span class="txt"><b>OneDrive carries the file across</b><span>OneDrive, not the dashboard, uploads the file and downloads it on your other devices. This can take a short while, so it is not instant.</span></span></li>
-      <li><span class="num"></span><span class="txt"><b>The other device picks it up</b><span>The dashboard there checks the file every so often and brings in any new changes. Reloading the page makes it check straight away.</span></span></li>
-      <li><span class="num"></span><span class="txt"><b>It works both ways</b><span>If you change the same item on two devices, the most recent change wins. For best results, use one device at a time.</span></span></li>
-    </ol>
-
-    <div class="section-label" style="margin-top:20px">What the "OneDrive Sync" button tells you</div>
-    <div class="status-key">
-      <div class="row"><span class="pill ok">Synced ✓</span><span>Everything is saved to the file and up to date. This is the normal state.</span></div>
-      <div class="row"><span class="pill ok">Saving…</span><span>A save is in progress. Wait a second or two.</span></div>
-      <div class="row"><span class="pill off">OneDrive Sync</span><span>Grey means this device is not connected yet. Click it and follow the steps above.</span></div>
-      <div class="row"><span class="pill warn">Reconnect OneDrive</span><span>The browser needs your permission again, which happens from time to time. Click it and allow access.</span></div>
-      <div class="row"><span class="pill warn">Sync error — retry</span><span>A short hiccup, usually OneDrive being busy. The dashboard retries by itself, so you can normally ignore it.</span></div>
-    </div>
-
-    <div class="section-label" style="margin-top:20px">Backup and Restore</div>
-    <div class="sync-note"><b>Backup</b> downloads one file, <code>my-dashboard-backup.json</code>, holding all your data. <b>Restore</b> loads such a file back into the browser you are using, then reloads the page. Neither runs by itself. Use Backup before clearing your browser's data or switching browsers, and Restore only when you need to bring your data back. Restore takes the Backup file, not <code>dashboard-sync.json</code>.</div>
 
     <div class="section-label" style="margin-top:20px">Good to know</div>
     <ul class="sync-tips">
-      <li>Your data is not stored inside the page files. Replacing or updating a page (for example <code>calendar.html</code>) does not erase it.</li>
-      <li>Clearing your browser's "site data" or "cookies" does erase it from that browser. With OneDrive Sync connected or a recent Backup, you can get it back.</li>
-      <li>Keep all the dashboard pages and <code>nav.js</code> together in one folder. If a page says "file not found", the file is missing from that folder or has a different name.</li>
+      <li>The Home page shows <b>"Synced … ago"</b> when everything is up to date, or <b>"Not signed in"</b> when changes are only on this device.</li>
+      <li>If you change the same thing on two devices at once, the most recent change wins.</li>
+      <li>Changes made offline are kept, and upload the next time you're online.</li>
+      <li>Clearing your browser's data on a device only removes that device's copy. Sign in again and everything comes back.</li>
+      <li>Expenses you send to the Telegram bot go straight to your database, so they appear on the Money page on every signed-in device.</li>
     </ul>
   </div>
 
@@ -272,6 +280,31 @@
     reader.readAsDataURL(f);
     e.target.value = '';
   });
+})();
+</script>
+<script>
+// "Your data": Backup / Restore (the work is done by nav.js).
+(function(){
+  var last = document.getElementById('lastBackup');
+  function showLast(){
+    var t = window.DashboardSync && DashboardSync.lastBackup ? DashboardSync.lastBackup() : 0;
+    if (!t) { last.textContent = 'No backup made yet.'; last.className = 'last old'; return; }
+    var days = Math.floor((Date.now() - t) / 86400000);
+    last.textContent = 'Last backup: ' + (days < 1 ? 'today' : days === 1 ? 'yesterday' : days + ' days ago') +
+      ' (' + new Date(t).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) + ')' + (days > 30 ? ' · time for a new one' : '');
+    last.className = 'last' + (days > 30 ? ' old' : '');
+  }
+  document.getElementById('pBackup').addEventListener('click', function(){ DashboardSync.backup(); setTimeout(showLast, 100); });
+  document.getElementById('pRestore').addEventListener('click', function(){
+    if (confirm('Restore replaces the data on this device with the contents of a Backup file, then syncs it to your other devices. Continue?'))
+      document.getElementById('pRestoreFile').click();
+  });
+  document.getElementById('pRestoreFile').addEventListener('change', function(e){
+    var f = e.target.files[0]; e.target.value = '';
+    if (f) DashboardSync.restore(f).catch(function(err){ alert(err.message); });
+  });
+  showLast();
+  window.addEventListener('storage', showLast);
 })();
 </script>
 </body>

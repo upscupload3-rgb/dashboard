@@ -228,7 +228,7 @@
       <input id="addName" type="text" placeholder="Add a new habit…" maxlength="48">
       <button class="add" id="addBtn">Add habit</button>
       <button class="add ghost" id="remindFillBtn" title="Give every habit that has a clock time a Telegram reminder at its start time">🔔 Reminders from times</button>
-      <span class="hint">🔔 = Telegram reminder (sent only if the habit isn't ticked yet) · Hover a row for ✎ edit (name, time, reminder, group) or ✕ delete · drag a row (⠿) to reorder · use Backup/Restore/OneDrive Sync above for your data</span>
+      <span class="hint">🔔 = Telegram reminder (sent only if the habit isn't ticked yet) · Hover a row for ✎ edit (name, time, reminder, group) or ✕ delete · drag a row (⠿) to reorder · saved automatically and synced when you’re signed in</span>
     </div>
   </div>
 
@@ -277,7 +277,7 @@
 </div>
 
 <script>
-/* ---------- storage (plain localStorage — Backup/Restore/Sync live in the shared nav bar) ---------- */
+/* ---------- storage (plain localStorage — nav.js syncs it; Backup/Restore are on the Profile page) ---------- */
 const Store = {
   async get(key){ try{ return localStorage.getItem(key); }catch(e){ return null; } },
   async set(key,val){ try{ localStorage.setItem(key,val); }catch(e){} }

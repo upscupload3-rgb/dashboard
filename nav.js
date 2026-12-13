@@ -1,7 +1,7 @@
 /* =====================================================================
    nav.js — shared top bar for every page of the dashboard.
-   Plain links, the current page highlighted, Backup / Restore for all
-   your data, and Cloud Sync: your data is kept in an online database
+   Plain links, the current page highlighted, and Cloud Sync (Backup /
+   Restore helpers are used by the Profile page): your data is kept in an online database
    (Supabase) so the PC and the phone app always see the same thing.
 
    How sync works:
@@ -44,6 +44,8 @@
   var DIRTY_KEY    = '__cloudDirty';     // items changed here, not yet uploaded
   var LASTREV_KEY  = '__cloudLastRev';   // how far we've downloaded
   var LASTSYNC_KEY = '__cloudLastSync';  // time of last successful sync (display only)
+  var LASTBACKUP_KEY = 'dashboard.lastBackup';  // when Backup was last pressed (synced, so every device knows)
+  var backupNow = null, restoreFrom = null;     // set once the top bar is built
   // Bookkeeping keys: never synced, never put in backups.
   var META_KEYS = {
     '__syncKeyTimes': 1, '__lastAppliedSyncedAt': 1, '__cloudSession': 1, '__cloudDirty': 1,
@@ -376,7 +378,6 @@
         '#app-nav nav{order:3;flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -12px;padding:0 12px;}' +
         '#app-nav nav::-webkit-scrollbar{display:none;}' +
         '#app-nav .data{margin-left:auto;}' +
-        '#app-nav #navBackup,#app-nav #navRestore{display:none;}' +
       '}';
     document.head.appendChild(css);
 
@@ -410,9 +411,6 @@
               '<button class="danger" id="syncOut">Sign out</button>' +
             '</div>' +
           '</div>' +
-          '<button class="dbtn" id="navBackup" title="Save all your data to one file">Backup</button>' +
-          '<button class="dbtn" id="navRestore" title="Load your data from a backup file">Restore</button>' +
-          '<input type="file" id="navRestoreFile" accept="application/json,.json" hidden>' +
         '</div>' +
       '</div>';
 
@@ -423,34 +421,38 @@
       s.textContent = msg; s.style.display = '';
       clearTimeout(flash._t); flash._t = setTimeout(function () { s.style.display = 'none'; }, 1600);
     }
-    document.getElementById('navBackup').addEventListener('click', function () {
+    // Backup / Restore now live on the Profile page ("Your data"); these do the work.
+    backupNow = function () {
       var blob = new Blob([JSON.stringify(collectAll(), null, 2)], { type: 'application/json' });
       var u = URL.createObjectURL(blob), a = document.createElement('a');
-      a.href = u; a.download = 'my-dashboard-backup.json'; a.click(); URL.revokeObjectURL(u);
+      var d = new Date(), z = function (n) { return String(n).padStart(2, '0'); };
+      a.href = u; a.download = 'my-dashboard-backup-' + d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + '.json';
+      a.click(); URL.revokeObjectURL(u);
+      try { localStorage.setItem(LASTBACKUP_KEY, String(Date.now())); } catch (x) {}
       flash('Backed up ✓');
-    });
-    document.getElementById('navRestore').addEventListener('click', function () {
-      document.getElementById('navRestoreFile').click();
-    });
-    document.getElementById('navRestoreFile').addEventListener('change', function (e) {
-      var f = e.target.files[0]; if (!f) return; var r = new FileReader();
-      r.onload = function () {
-        try {
-          var data = JSON.parse(r.result);
-          if (data && typeof data === 'object') {
-            Object.keys(data).forEach(function (k) {
-              if (META_KEYS[k]) return;
-              var v = data[k];
-              try { localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); } catch (x) {}
-            });
-            flash('Restored ✓');
-            // Give the upload a moment to start before reloading.
-            setTimeout(function () { syncNow(false).then(function () { location.reload(); }); }, 400);
-          } else { alert('That file does not look like a dashboard backup.'); }
-        } catch (x) { alert('Could not read that file.'); }
-      };
-      r.readAsText(f); e.target.value = '';
-    });
+    };
+    restoreFrom = function (f) {
+      return new Promise(function (resolve, reject) {
+        if (!f) return reject(new Error('No file chosen'));
+        var r = new FileReader();
+        r.onload = function () {
+          var data;
+          try { data = JSON.parse(r.result); } catch (x) { return reject(new Error('Could not read that file.')); }
+          if (!data || typeof data !== 'object' || Array.isArray(data)) return reject(new Error('That file does not look like a dashboard backup.'));
+          Object.keys(data).forEach(function (k) {
+            if (META_KEYS[k]) return;
+            var v = data[k];
+            try { localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); } catch (x) {}
+          });
+          flash('Restored ✓');
+          // Give the upload a moment to start before reloading.
+          setTimeout(function () { syncNow(false).then(function () { location.reload(); }); }, 400);
+          resolve();
+        };
+        r.onerror = function () { reject(new Error('Could not read that file.')); };
+        r.readAsText(f);
+      });
+    };
 
     // ---- Cloud sync panel ----
     var pill = document.getElementById('syncPill');
@@ -499,6 +501,10 @@
   window.DashboardSync = {
     syncNow: function () { return syncNow(false); },
     isSignedIn: function () { return !!getSession(); },
+    lastSync: function () { return Number(origGetItem(LASTSYNC_KEY)) || 0; },
+    lastBackup: function () { return Number(localStorage.getItem(LASTBACKUP_KEY)) || 0; },
+    backup: function () { if (backupNow) backupNow(); },
+    restore: function (file) { return restoreFrom ? restoreFrom(file) : Promise.reject(new Error('Not ready')); },
     // Signed-in call to the database's REST API, e.g. api('GET', '/rest/v1/expenses?select=*').
     api: function (method, path, body, headers) {
       return accessToken().then(function (t) { return http(method, path, body, t, headers); });
