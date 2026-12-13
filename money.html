@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Money</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#faf8f3; --ink:#23222e; --muted:#76757f; --line:#e7e3da; --card:#fff;
+    --accent:#b0793a; --accent-soft:#f8efe2; --accent-ink:#8a5a22; --teal:#2f8f7f; --red:#c0444a;
+    --shadow:0 1px 2px rgba(35,34,46,.05),0 10px 26px rgba(35,34,46,.07);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:"Inter",system-ui,sans-serif;line-height:1.45}
+  .wrap{max-width:1100px;margin:0 auto;padding:24px 18px 64px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+  h2{font-family:"Fraunces",serif;font-weight:600;font-size:18px;margin:0}
+  .muted{color:var(--muted)}
+  .btn{font:inherit;font-weight:600;font-size:13.5px;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:9px 14px;transition:.15s}
+  .btn:hover{background:#f6f4ee}
+  .btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+  .btn.primary:hover{filter:brightness(1.15)}
+  .btn:disabled{opacity:.5;cursor:default}
+  input,select{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:9px 11px;color:var(--ink);background:#fff;min-width:0}
+  input:focus,select:focus{outline:none;border-color:var(--accent)}
+
+  /* Top: month + totals */
+  .top{display:grid;grid-template-columns:1.1fr 1.6fr;gap:16px;margin-bottom:16px}
+  .hero{padding:22px 24px;position:relative;overflow:hidden}
+  .hero .strip{position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--accent),var(--teal))}
+  .monthbar{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+  .monthbar .lbl{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);flex:1}
+  .monthbar button{border:1px solid var(--line);background:#fff;border-radius:8px;width:30px;height:30px;cursor:pointer;font-size:15px;color:var(--ink)}
+  .monthbar button:disabled{opacity:.35;cursor:default}
+  .big{font-family:"Fraunces",serif;font-weight:700;font-size:clamp(34px,6vw,48px);line-height:1.05;margin:4px 0 2px}
+  .sub{font-size:13.5px;color:var(--muted)}
+  .stats{display:flex;gap:22px;margin-top:16px;flex-wrap:wrap}
+  .stats div{font-size:12px;color:var(--muted)}
+  .stats b{display:block;font-family:"Fraunces",serif;font-size:19px;color:var(--ink);font-weight:600}
+  .meter{height:8px;border-radius:99px;background:#efeae0;overflow:hidden;margin-top:14px}
+  .meter i{display:block;height:100%;border-radius:99px;background:var(--teal);transition:width .4s}
+  .meter.over i{background:var(--red)}
+
+  .budget{padding:20px 22px}
+  .bhead{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
+  .bhead h2{flex:1}
+  .bhead .note{font-size:12px;color:var(--muted)}
+  .stack{display:flex;height:16px;border-radius:99px;overflow:hidden;background:#efeae0;margin-bottom:14px}
+  .stack i{display:block;height:100%}
+  .cats{display:grid;grid-template-columns:1fr 1fr;gap:10px 22px}
+  .cat{font-size:13px}
+  .cat .row{display:flex;align-items:center;gap:7px}
+  .cat .sw{width:9px;height:9px;border-radius:3px;flex:none}
+  .cat .nm{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cat .amt{color:var(--muted);font-size:12px;white-space:nowrap}
+  .cat .amt.over{color:var(--red);font-weight:700}
+  .cat .bar{height:4px;border-radius:99px;background:#efeae0;margin-top:5px;overflow:hidden}
+  .cat .bar i{display:block;height:100%;border-radius:99px}
+  .cat.zero{opacity:.5}
+
+  /* Middle: add + daily chart */
+  .mid{display:grid;grid-template-columns:1fr 1.6fr;gap:16px;margin-bottom:16px}
+  .add{padding:20px 22px}
+  .add form{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+  .add .full{grid-column:1/-1}
+  .add .tg{margin-top:14px;font-size:12.5px;color:var(--muted);background:#f6f4ee;border-radius:10px;padding:10px 12px}
+  .add .tg code{background:#fff;border:1px solid var(--line);border-radius:5px;padding:0 5px;font-size:12px}
+  .daily{padding:20px 22px}
+  .chart{display:flex;align-items:flex-end;gap:3px;height:140px;margin-top:14px;border-bottom:1px solid var(--line)}
+  .chart .d{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;position:relative;cursor:default}
+  .chart .d i{display:block;background:#e3d2bb;border-radius:4px 4px 0 0;min-height:0}
+  .chart .d.today i{background:var(--accent)}
+  .chart .d.future i{background:transparent}
+  .chart .d:hover i{background:var(--ink)}
+  .chart .d .tip{display:none;position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:11px;padding:3px 7px;border-radius:6px;white-space:nowrap;z-index:2}
+  .chart .d:hover .tip{display:block}
+  .axis{display:flex;gap:3px;font-size:10px;color:var(--muted);margin-top:4px}
+  .axis span{flex:1;text-align:center}
+
+  /* List */
+  .list{padding:8px 0 6px}
+  .lhead{display:flex;align-items:center;gap:10px;padding:14px 22px 8px;flex-wrap:wrap}
+  .lhead h2{flex:1}
+  .lhead select,.lhead input{font-size:13px;padding:7px 10px}
+  .day{padding:6px 22px 2px;display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;border-top:1px solid var(--line);margin-top:6px;padding-top:12px}
+  .item{display:flex;align-items:center;gap:11px;padding:9px 22px;cursor:pointer}
+  .item:hover{background:#faf8f3}
+  .item .dot{width:30px;height:30px;border-radius:9px;flex:none;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff}
+  .item .txt{flex:1;min-width:0}
+  .item .txt b{display:block;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .item .txt span{font-size:12px;color:var(--muted)}
+  .item .a{font-weight:700;font-size:14.5px;white-space:nowrap}
+  .empty{text-align:center;color:var(--muted);font-size:14px;padding:34px 20px}
+
+  .notice{padding:18px 22px;margin-bottom:16px;display:none;font-size:14px}
+  .notice.show{display:block}
+  .notice.warn{background:#fbf0db;border-color:#f0e0ba;color:#7a5414}
+
+  dialog{border:none;border-radius:18px;padding:0;box-shadow:0 20px 60px rgba(0,0,0,.25);width:min(420px,calc(100vw - 28px))}
+  dialog::backdrop{background:rgba(35,34,46,.35)}
+  dialog form{padding:20px 22px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  dialog h2{grid-column:1/-1;margin-bottom:4px}
+  dialog .full{grid-column:1/-1}
+  dialog label{font-size:12px;font-weight:600;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+  dialog .acts{grid-column:1/-1;display:flex;gap:8px;margin-top:6px}
+  dialog .acts .sp{flex:1}
+  dialog .del{color:var(--red)}
+  .budgets{grid-template-columns:1fr !important}
+  .budgets .bl{display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:600}
+  .budgets .bl span{flex:1}
+  .budgets .bl input{width:130px;text-align:right}
+  .foot{text-align:center;color:#b6b3aa;font-size:12px;margin-top:18px}
+  #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:13px;font-weight:600;padding:9px 16px;border-radius:99px;display:none;z-index:50}
+
+  @media(max-width:860px){ .top,.mid{grid-template-columns:1fr} }
+  @media(max-width:520px){
+    .wrap{padding:16px 12px 56px}
+    .cats{grid-template-columns:1fr}
+    .hero,.budget,.add,.daily{padding:18px 16px}
+    .item,.day,.lhead{padding-left:16px;padding-right:16px}
+  }
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f6b5e">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script src="nav.js"></script>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="card notice warn" id="notice"></div>
+
+  <div class="top">
+    <div class="card hero">
+      <div class="monthbar">
+        <span class="lbl" id="monthLbl">Spent this month</span>
+        <button id="prevM" title="Previous month">&#8249;</button>
+        <button id="nextM" title="Next month">&#8250;</button>
+      </div>
+      <div class="big" id="total">₹0</div>
+      <div class="sub" id="totalSub">&nbsp;</div>
+      <div class="meter" id="meter"><i style="width:0"></i></div>
+      <div class="stats">
+        <div><b id="sToday">₹0</b>Today</div>
+        <div><b id="sAvg">₹0</b>Per day (avg)</div>
+        <div><b id="sLeft">—</b><span id="sLeftLbl">Left per day</span></div>
+        <div><b id="sCount">0</b>Entries</div>
+      </div>
+      <div class="strip"></div>
+    </div>
+
+    <div class="card budget">
+      <div class="bhead"><h2>Budget</h2><span class="note" id="budgetNote"></span><button class="btn" id="editBudgets">Set budgets</button></div>
+      <div class="stack" id="stack"></div>
+      <div class="cats" id="cats"></div>
+    </div>
+  </div>
+
+  <div class="mid">
+    <div class="card add">
+      <h2>Add spending</h2>
+      <form id="addForm" autocomplete="off">
+        <input id="aAmt" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="₹ amount" required>
+        <select id="aCat"></select>
+        <input id="aNote" class="full" placeholder="What for? (optional)" maxlength="200">
+        <input id="aDate" type="date" required>
+        <button class="btn primary" id="aBtn" type="submit">Add</button>
+      </form>
+      <div class="tg">💬 Or send it to your Telegram bot: <code>250 chai</code>, <code>auto 60</code>, <code>yesterday 450 dinner</code>. It appears here too.</div>
+    </div>
+    <div class="card daily">
+      <h2>Day by day</h2>
+      <div class="chart" id="chart"></div>
+      <div class="axis" id="axis"></div>
+    </div>
+  </div>
+
+  <div class="card list">
+    <div class="lhead">
+      <h2>Expenses</h2>
+      <input id="search" placeholder="Search…" style="width:150px">
+      <select id="fCat"><option value="">All categories</option></select>
+    </div>
+    <div id="items"><div class="empty">Loading…</div></div>
+  </div>
+
+  <div class="foot">Saved in your cloud database · Tap an expense to edit or delete it</div>
+</div>
+
+<dialog id="editDlg">
+  <form method="dialog" id="editForm">
+    <h2>Edit expense</h2>
+    <label>Amount (₹)<input id="eAmt" type="number" inputmode="decimal" min="0.01" step="0.01" required></label>
+    <label>Date<input id="eDate" type="date" required></label>
+    <label class="full">Category<select id="eCat"></select></label>
+    <label class="full">Note<input id="eNote" maxlength="200"></label>
+    <div class="acts">
+      <button class="btn del" type="button" id="eDel">Delete</button>
+      <span class="sp"></span>
+      <button class="btn" type="button" id="eCancel">Cancel</button>
+      <button class="btn primary" type="submit">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="budgetDlg">
+  <form method="dialog" id="budgetForm" class="budgets">
+    <h2>Monthly budgets</h2>
+    <div class="muted" style="font-size:12.5px">Leave blank for no limit. Saved with your other dashboard data.</div>
+    <div id="budgetFields" style="display:grid;gap:8px"></div>
+    <div class="acts">
+      <span class="sp"></span>
+      <button class="btn" type="button" id="bCancel">Cancel</button>
+      <button class="btn primary" type="submit">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast"></div>
+
+<script>
+(function () {
+  // Same categories the Telegram bot uses.
+  var CATS = [
+    ['Food & groceries', '#d1a45a'], ['Travel', '#7f9cc0'], ['Bills & utilities', '#b394bd'], ['Rent', '#c9b89c'],
+    ['Health', '#7fae9f'], ['Shopping', '#e0928a'], ['Education', '#8fb0d6'], ['Savings / SIP', '#5e9b78'], ['Other', '#a8a6a0']
+  ];
+  var COLOR = {}; CATS.forEach(function (c) { COLOR[c[0]] = c[1]; });
+  var BUDGET_KEY = 'money.budgets.v1';
+  var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+  var $ = function (id) { return document.getElementById(id); };
+  var rows = [], editing = null;
+  var now = new Date();
+  var view = { y: now.getFullYear(), m: now.getMonth() };   // month on screen (m = 0..11)
+
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function todayStr() { return ymd(new Date()); }
+  function inr(n) { return '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 }); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function budgets() { try { return JSON.parse(localStorage.getItem(BUDGET_KEY)) || {}; } catch (e) { return {}; } }
+  function toast(msg) { var t = $('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toast._t); toast._t = setTimeout(function () { t.style.display = 'none'; }, 1800); }
+  function notice(html) { var n = $('notice'); n.innerHTML = html || ''; n.classList.toggle('show', !!html); }
+  function monthRange() {
+    var start = view.y + '-' + pad(view.m + 1) + '-01';
+    var n = view.m === 11 ? { y: view.y + 1, m: 0 } : { y: view.y, m: view.m + 1 };
+    return [start, n.y + '-' + pad(n.m + 1) + '-01'];
+  }
+  function isCurrentMonth() { var d = new Date(); return view.y === d.getFullYear() && view.m === d.getMonth(); }
+
+  function catOptions(sel, withAll) {
+    sel.innerHTML = (withAll ? '<option value="">All categories</option>' : '') +
+      CATS.map(function (c) { return '<option>' + esc(c[0]) + '</option>'; }).join('');
+  }
+  catOptions($('aCat')); catOptions($('eCat')); catOptions($('fCat'), true);
+  $('aDate').value = todayStr();
+
+  /* ---------- data ---------- */
+  function api(method, path, body, headers) {
+    if (!window.DashboardSync || !DashboardSync.isSignedIn()) {
+      var e = new Error('signed out'); e.signedOut = true; return Promise.reject(e);
+    }
+    return DashboardSync.api(method, path, body, headers);
+  }
+  function load() {
+    var r = monthRange();
+    return api('GET', '/rest/v1/expenses?select=id,spent_on,amount,category,note,source,created_at' +
+               '&spent_on=gte.' + r[0] + '&spent_on=lt.' + r[1] + '&order=spent_on.desc,id.desc')
+      .then(function (data) { rows = data || []; notice(''); render(); })
+      .catch(showError);
+  }
+  function showError(err) {
+    if (err && err.signedOut) {
+      rows = []; render();
+      notice('<b>Sign in to see your expenses.</b> Use <b>Sign in to sync</b> at the top right, with the same account as your other devices.');
+    } else {
+      notice('Couldn’t reach your database (' + esc((err && err.message) || 'network error') + '). Check your internet and try again.');
+    }
+  }
+
+  /* ---------- render ---------- */
+  function render() {
+    var total = 0, byCat = {}, byDay = {}, today = todayStr();
+    rows.forEach(function (r) {
+      var a = Number(r.amount); total += a;
+      byCat[r.category] = (byCat[r.category] || 0) + a;
+      byDay[r.spent_on] = (byDay[r.spent_on] || 0) + a;
+    });
+    var cur = isCurrentMonth();
+    var daysInMonth = new Date(view.y, view.m + 1, 0).getDate();
+    var daysGone = cur ? new Date().getDate() : daysInMonth;
+    var B = budgets(), bTotal = 0;
+    CATS.forEach(function (c) { bTotal += Number(B[c[0]]) || 0; });
+
+    $('monthLbl').textContent = (cur ? 'Spent this month · ' : 'Spent in ') + MONTHS[view.m] + ' ' + view.y;
+    $('nextM').disabled = cur;
+    $('total').textContent = inr(total);
+    $('sToday').textContent = cur ? inr(byDay[today] || 0) : '—';
+    $('sAvg').textContent = inr(Math.round(total / Math.max(1, daysGone)));
+    $('sCount').textContent = rows.length;
+    var meter = $('meter');
+    if (bTotal) {
+      var left = bTotal - total;
+      $('totalSub').innerHTML = (left >= 0 ? '<b>' + inr(left) + '</b> left of ' : '<b style="color:var(--red)">' + inr(-left) + ' over</b> a budget of ') + inr(bTotal);
+      meter.style.display = ''; meter.classList.toggle('over', left < 0);
+      meter.firstChild.style.width = Math.min(100, total / bTotal * 100) + '%';
+      var daysLeft = cur ? daysInMonth - new Date().getDate() + 1 : 0;
+      $('sLeft').textContent = cur ? inr(Math.max(0, Math.floor(left / daysLeft))) : '—';
+      $('sLeftLbl').textContent = 'Left per day';
+    } else {
+      $('totalSub').textContent = 'Set budgets to see how much is left.';
+      meter.style.display = 'none';
+      $('sLeft').textContent = '—';
+    }
+
+    // Budget: stacked bar + per category
+    var scale = Math.max(bTotal, total) || 1;
+    $('stack').innerHTML = CATS.map(function (c) {
+      var v = byCat[c[0]] || 0;
+      return v ? '<i title="' + esc(c[0]) + ': ' + inr(v) + '" style="width:' + (v / scale * 100) + '%;background:' + c[1] + '"></i>' : '';
+    }).join('');
+    $('budgetNote').textContent = bTotal ? inr(total) + ' of ' + inr(bTotal) : '';
+    var shown = CATS.filter(function (c) { return byCat[c[0]] || Number(B[c[0]]); });
+    if (!shown.length) shown = CATS.slice(0, 6);
+    $('cats').innerHTML = shown.map(function (c) {
+      var v = byCat[c[0]] || 0, b = Number(B[c[0]]) || 0, over = b && v > b;
+      var w = b ? Math.min(100, v / b * 100) : (total ? v / total * 100 : 0);
+      return '<div class="cat' + (v ? '' : ' zero') + '"><div class="row"><span class="sw" style="background:' + c[1] + '"></span>' +
+        '<span class="nm">' + esc(c[0]) + '</span><span class="amt' + (over ? ' over' : '') + '">' + inr(v) + (b ? ' / ' + inr(b) : '') + '</span></div>' +
+        '<div class="bar"><i style="width:' + w + '%;background:' + (over ? 'var(--red)' : c[1]) + '"></i></div></div>';
+    }).join('');
+
+    // Day-by-day chart
+    var max = 0; for (var d = 1; d <= daysInMonth; d++) max = Math.max(max, byDay[view.y + '-' + pad(view.m + 1) + '-' + pad(d)] || 0);
+    var bars = '', axis = '';
+    for (d = 1; d <= daysInMonth; d++) {
+      var key = view.y + '-' + pad(view.m + 1) + '-' + pad(d), v = byDay[key] || 0;
+      var cls = key === today ? ' today' : (key > today ? ' future' : '');
+      bars += '<div class="d' + cls + '"><span class="tip">' + d + ' ' + MONTHS[view.m].slice(0, 3) + ': ' + inr(v) + '</span>' +
+              '<i style="height:' + (max ? Math.max(v ? 3 : 0, v / max * 100) : 0) + '%"></i></div>';
+      axis += '<span>' + (d === 1 || d % 5 === 0 ? d : '') + '</span>';
+    }
+    $('chart').innerHTML = bars; $('axis').innerHTML = axis;
+
+    renderList();
+  }
+
+  function renderList() {
+    var q = $('search').value.trim().toLowerCase(), fc = $('fCat').value;
+    var list = rows.filter(function (r) {
+      return (!fc || r.category === fc) && (!q || (r.note + ' ' + r.category + ' ' + r.amount).toLowerCase().indexOf(q) >= 0);
+    });
+    if (!list.length) {
+      $('items').innerHTML = '<div class="empty">' + (rows.length ? 'Nothing matches.' :
+        'No expenses in ' + MONTHS[view.m] + ' yet. Add one above, or send one to your Telegram bot.') + '</div>';
+      return;
+    }
+    var html = '', lastDay = null, today = todayStr();
+    var dayTotals = {}; list.forEach(function (r) { dayTotals[r.spent_on] = (dayTotals[r.spent_on] || 0) + Number(r.amount); });
+    list.forEach(function (r) {
+      if (r.spent_on !== lastDay) {
+        lastDay = r.spent_on;
+        var dt = new Date(r.spent_on + 'T00:00:00');
+        var y = new Date(); y.setDate(y.getDate() - 1);
+        var label = r.spent_on === today ? 'Today' : r.spent_on === ymd(y) ? 'Yesterday' :
+          dt.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+        html += '<div class="day"><span>' + label + '</span><span>' + inr(dayTotals[r.spent_on]) + '</span></div>';
+      }
+      html += '<div class="item" data-id="' + r.id + '">' +
+        '<span class="dot" style="background:' + (COLOR[r.category] || '#a8a6a0') + '">' + esc(r.category.charAt(0)) + '</span>' +
+        '<span class="txt"><b>' + esc(r.note || r.category) + '</b><span>' + esc(r.category) + (r.source === 'telegram' ? ' · via Telegram' : '') + '</span></span>' +
+        '<span class="a">' + inr(r.amount) + '</span></div>';
+    });
+    $('items').innerHTML = html;
+  }
+
+  /* ---------- actions ---------- */
+  $('addForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var amt = Number($('aAmt').value);
+    if (!(amt > 0)) return;
+    var btn = $('aBtn'); btn.disabled = true;
+    api('POST', '/rest/v1/expenses', { amount: Math.round(amt * 100) / 100, category: $('aCat').value,
+      note: $('aNote').value.trim(), spent_on: $('aDate').value || todayStr(), source: 'web' }, { Prefer: 'return=representation' })
+      .then(function () {
+        $('aAmt').value = ''; $('aNote').value = '';
+        toast('Saved ' + inr(amt));
+        // Jump to the month of the new entry.
+        var d = new Date(($('aDate').value || todayStr()) + 'T00:00:00');
+        view = { y: d.getFullYear(), m: d.getMonth() };
+        return load();
+      })
+      .catch(showError)
+      .then(function () { btn.disabled = false; $('aAmt').focus(); });
+  });
+
+  $('items').addEventListener('click', function (e) {
+    var it = e.target.closest('.item'); if (!it) return;
+    editing = rows.filter(function (r) { return String(r.id) === it.dataset.id; })[0];
+    if (!editing) return;
+    $('eAmt').value = editing.amount; $('eDate').value = editing.spent_on;
+    $('eCat').value = editing.category; $('eNote').value = editing.note || '';
+    $('editDlg').showModal();
+  });
+  $('eCancel').addEventListener('click', function () { $('editDlg').close(); });
+  $('editForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var id = editing.id;
+    api('PATCH', '/rest/v1/expenses?id=eq.' + id, { amount: Number($('eAmt').value), spent_on: $('eDate').value,
+      category: $('eCat').value, note: $('eNote').value.trim() })
+      .then(function () { $('editDlg').close(); toast('Saved'); return load(); })
+      .catch(showError);
+  });
+  $('eDel').addEventListener('click', function () {
+    if (!confirm('Delete ' + inr(editing.amount) + ' · ' + (editing.note || editing.category) + '?')) return;
+    api('DELETE', '/rest/v1/expenses?id=eq.' + editing.id)
+      .then(function () { $('editDlg').close(); toast('Deleted'); return load(); })
+      .catch(showError);
+  });
+
+  $('editBudgets').addEventListener('click', function () {
+    var B = budgets();
+    $('budgetFields').innerHTML = CATS.map(function (c, i) {
+      return '<div class="bl"><span class="sw" style="width:10px;height:10px;border-radius:3px;background:' + c[1] + ';flex:none"></span>' +
+        '<span>' + esc(c[0]) + '</span><input type="number" min="0" step="100" inputmode="numeric" data-i="' + i + '" placeholder="₹ —" value="' + (B[c[0]] || '') + '"></div>';
+    }).join('');
+    $('budgetDlg').showModal();
+  });
+  $('bCancel').addEventListener('click', function () { $('budgetDlg').close(); });
+  $('budgetForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var B = {};
+    Array.prototype.forEach.call($('budgetFields').querySelectorAll('input'), function (inp) {
+      var v = Number(inp.value); if (v > 0) B[CATS[+inp.dataset.i][0]] = v;
+    });
+    localStorage.setItem(BUDGET_KEY, JSON.stringify(B));   // synced to your other devices by nav.js
+    $('budgetDlg').close(); render(); toast('Budgets saved');
+  });
+
+  $('prevM').addEventListener('click', function () { view = view.m ? { y: view.y, m: view.m - 1 } : { y: view.y - 1, m: 11 }; load(); });
+  $('nextM').addEventListener('click', function () { if (isCurrentMonth()) return; view = view.m === 11 ? { y: view.y + 1, m: 0 } : { y: view.y, m: view.m + 1 }; load(); });
+  $('search').addEventListener('input', renderList);
+  $('fCat').addEventListener('change', renderList);
+
+  // Pick up new Telegram entries when you come back to the page, and every minute while it's open.
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) load(); });
+  setInterval(function () { if (!document.hidden && !$('editDlg').open) load(); }, 60000);
+  window.addEventListener('dashboard-signed-in', function () { setTimeout(load, 300); });
+  window.addEventListener('storage', function (e) { if (e.key === BUDGET_KEY) render(); });
+
+  load();
+})();
+</script>
+</body>
+</html>

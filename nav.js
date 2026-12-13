@@ -35,7 +35,8 @@
     { file: 'skincare.html',             label: 'Skincare' },
     { file: 'exam-tracker.html',         label: 'Exam Ledger' },
     { file: 'courses.html',              label: 'Online Courses' },
-    { file: 'medication.html',           label: 'Medication' }
+    { file: 'medication.html',           label: 'Medication' },
+    { file: 'money.html',                label: 'Money' }
   ];
 
   var KEYTIMES_KEY = '__syncKeyTimes';   // per-item last-modified time
@@ -123,9 +124,10 @@
   }
   function clearSession() { try { origRemove(SESSION_KEY); } catch (e) {} }
 
-  function http(method, path, body, token) {
+  function http(method, path, body, token, extra) {
     var headers = { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' };
     if (token) headers['Authorization'] = 'Bearer ' + token;
+    if (extra) Object.keys(extra).forEach(function (h) { headers[h] = extra[h]; });
     return fetch(SUPABASE_URL + path, {
       method: method,
       headers: headers,
@@ -469,6 +471,7 @@
           document.getElementById('syncPass').value = '';
           panel.classList.remove('open');
           startPeriodicRecheck();
+          try { window.dispatchEvent(new Event('dashboard-signed-in')); } catch (e2) {}
           return syncNow(true);
         })
         .catch(function (err) {
@@ -493,7 +496,14 @@
   }
 
   // Small handle for other scripts (and testing): DashboardSync.syncNow()
-  window.DashboardSync = { syncNow: function () { return syncNow(false); }, isSignedIn: function () { return !!getSession(); } };
+  window.DashboardSync = {
+    syncNow: function () { return syncNow(false); },
+    isSignedIn: function () { return !!getSession(); },
+    // Signed-in call to the database's REST API, e.g. api('GET', '/rest/v1/expenses?select=*').
+    api: function (method, path, body, headers) {
+      return accessToken().then(function (t) { return http(method, path, body, t, headers); });
+    }
+  };
 
   if (document.body) build();
   else document.addEventListener('DOMContentLoaded', build);
