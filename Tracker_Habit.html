@@ -272,7 +272,7 @@
           <li><b>Dinner:</b> one major meal — see the Diet Plan.</li>
         </ul>
         <div class="sub">Always on</div>
-        <div class="chips"><span>4–5 L water</span><span>Supplements D3 · K2 · Ca</span><span>Minoxidil + face pack</span><span>Brush twice</span><span>Recovery drink</span></div>
+        <div class="chips"><span>4–5 L water</span><span>Supplements D3 · K2 · Ca</span><span>Morr F nightly</span><span>Face packs Fri &amp; Sun</span><span>Brush twice</span><span>Recovery drink</span></div>
       </div>
     </div>
   </details>
@@ -329,6 +329,22 @@ const PREV3_DEFAULT_NAMES = ['Warm Lemon Water — 4–5 L','Morning walk + dumb
 
 const KNOWN_DEFAULT_SETS = [OLD_DEFAULT_NAMES, PREV_DEFAULT_NAMES, PREV2_DEFAULT_NAMES, PREV3_DEFAULT_NAMES];
 
+// December 2026 skincare plan. Old standard names are renamed in place (same id), so ticks, streaks,
+// times and reminders stay. Don't add to KNOWN_DEFAULT_SETS for this: that replaces the list and hides past ticks.
+const AM_SKIN = 'AM skincare (cleanse, ice dip, toner, Vitamin C except Sunday, eye cream, moisturiser, sunscreen, SPF lip balm)';
+const PM_SKIN = 'PM skincare (cleanse, tonight\'s mask / active / peel, night moisturiser, lip balm) + Morr F';
+const RENAMED = new Map([
+  ['AM skincare (face pack, serum, moisturizer, sunscreen)', AM_SKIN],
+  ['AM skincare (cleanser, Besan+Haldi+Curd mask, ice dip, Vitamin C, moisturiser, sunscreen, eye cream, SPF lip balm)', AM_SKIN],
+  ['PM skincare + Minoxidil', PM_SKIN],
+  ['PM skincare (cleanser, mask, ice dip, night serum, eye cream, moisturiser, thick lip balm) + Minoxidil', PM_SKIN],
+]);
+function applyRenames(list){
+  let n = 0;
+  if (Array.isArray(list)) for (const h of list) if (h && RENAMED.has(h.name)){ h.name = RENAMED.get(h.name); n++; }
+  return n;
+}
+
 // [group, name, time-label] — order here IS the display order: a straight
 // chronological run through the day, not grouped by category.
 const DEFAULT_HABITS = [
@@ -337,7 +353,7 @@ const DEFAULT_HABITS = [
   ['Body',  'Morning walk/run',                                                      '6:30–7:30 AM'],
   ['Body',  'Workout (your plan)',                                                   '7:30–8:00 AM'],
   ['Fuel',  'Batch drink — curd 800g + sattu 120g + 2 whey',                         '8:00 AM'],
-  ['Care',  'AM skincare (cleanser, Besan+Haldi+Curd mask, ice dip, Vitamin C, moisturiser, sunscreen, eye cream, SPF lip balm)', '8:00–8:30 AM'],
+  ['Care',  AM_SKIN, '8:00–8:30 AM'],
   ['Mind',  "Newspaper & Day's Schedule",                                            '8:30–10:00 AM'],
   ['Fuel',  'Black coffee — no sugar, none after 3 PM',                              'Until 3 PM'],
   ['Mind',  'Office work — FER/SER drafting',                                        '10:30 AM–1:00 PM'],
@@ -346,7 +362,7 @@ const DEFAULT_HABITS = [
   ['Body',  'Evening speed walk',                                                    '6:00–6:45 PM'],
   ['Body',  'Workout (your plan)',                                                   '6:45–7:15 PM'],
   ['Fuel',  'Post-workout shake — 1 whey',                                           'After workout'],
-  ['Care',  'PM skincare (cleanser, mask, ice dip, night serum, eye cream, moisturiser, thick lip balm) + Minoxidil', '7:15–7:30 PM'],
+  ['Care',  PM_SKIN, '7:15–7:30 PM'],
   ['Fuel',  'The one meal — dal, sabzi, soya, soup, salad (rice sometimes)',         '7:30–8:00 PM'],
   ['Care',  'Supplements — D3, K2, Ca, Minoxidil, Hair Gummies, Multi-vitamin',      'With dinner'],
   ['Fuel',  'Kitchen closed by 8 PM',                                                '8:00 PM'],
@@ -436,6 +452,21 @@ async function loadHabits(){
     habits = DEFAULT_HABITS.map(([g,n,t]) => ({id:uid(), group:g, name:n, time:t}));
     await saveHabits();
   }
+  if (applyRenames(habits)) saveRenamesAfterSync();
+}
+// Keep the new names once this device has the latest cloud copy; saving earlier could
+// overwrite newer changes made on another device. Signed out: shown, but not saved.
+function saveRenamesAfterSync(){
+  const opened = Date.now();
+  const t = setInterval(()=>{
+    const D = window.DashboardSync;
+    if (!D || !D.isSignedIn() || D.lastSync() < opened) return;
+    clearInterval(t);
+    try{
+      const list = JSON.parse(localStorage.getItem('ht:habits')||'[]');
+      if (applyRenames(list)) localStorage.setItem('ht:habits', JSON.stringify(list));
+    }catch(e){}
+  }, 500);
 }
 async function saveHabits(){ await Store.set('ht:habits', JSON.stringify(habits)); }
 async function loadChecks(){
