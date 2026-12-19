@@ -319,6 +319,15 @@
     });
     var cal = read('calendar.tasks.v1', {}) || {};
     for (var d = today; d <= end; d = addDays(d, 1)) arr(cal[d]).forEach(function (c) { if (c && c.text) out.push({ d: d, title: c.text, tag: 'Calendar', href: 'calendar.html' }); });
+    // Birthdays and anniversaries repeat every year (added on the Calendar page).
+    arr(read('calendar.yearly.v1', [])).forEach(function (x) {
+      if (!x || !x.m || !x.d || !x.text) return;
+      var y = Number(today.slice(0, 4));
+      [y, y + 1].forEach(function (yr) {
+        var day = Math.min(x.d, new Date(yr, x.m, 0).getDate()), on = yr + '-' + String(x.m).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+        if (on >= today && on <= end) out.push({ d: on, title: x.text, tag: /anniversar/i.test(x.text) ? '💐 Anniversary' : /birth\s*day|b'?day/i.test(x.text) ? '🎂 Birthday' : 'Every year', href: 'calendar.html' });
+      });
+    });
     var marks = read('calendar.marks.v1', {}) || {};
     for (var d2 = addDays(today, 1); d2 <= end; d2 = addDays(d2, 1)) {
       var m = marks[d2]; if (typeof m === 'string') m = { t: m, n: '' };

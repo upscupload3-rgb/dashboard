@@ -111,6 +111,17 @@
     .cell{aspect-ratio:auto;min-width:0;min-height:50px;padding:4px 5px;border-radius:8px}
     .cell .d{font-size:13px}
   }
+  /* Dates that repeat every year (birthdays, anniversaries) */
+  .cell .yr{display:block;font-size:10px;font-weight:700;line-height:1.25;color:#a4506f;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;flex:0 0 auto}
+  @media (max-width:640px){.cell .yr .yt{display:none}.cell .yr{font-size:12px;margin-top:1px}}
+  .yform textarea{width:100%;font:inherit;font-size:13.5px;border:1px solid var(--line);border-radius:9px;padding:9px 11px;background:#fff;color:var(--ink);resize:vertical;min-height:64px;display:block}
+  .yform .yrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0 12px}
+  .yform button{font:inherit;font-weight:600;font-size:13.5px;border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:9px;padding:8px 14px;cursor:pointer}
+  .yform .ymsg{font-size:12.5px;color:var(--muted);flex:1;min-width:180px;white-space:pre-line}
+  .mitem .yin{margin-left:auto;color:var(--muted);font-size:12px;flex:0 0 auto} .mitem .yin + .rm{margin-left:0}
+  #yList{max-height:none} .mitem .ydt{flex:0 0 auto;white-space:nowrap}
+  .mitem .ynm{overflow-wrap:anywhere;min-width:0}
+  .dayyr{font-size:14px;font-weight:600;color:#a4506f;background:#faeff3;border-radius:10px;padding:9px 12px;margin-bottom:6px}
   .dayov{position:fixed;inset:0;background:rgba(35,34,46,.45);display:none;align-items:center;justify-content:center;z-index:10000;padding:16px}
   .dayov.open{display:flex}
   .daybox{background:#fff;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.25);width:min(520px,100%);max-height:88vh;overflow:auto;padding:20px 22px}
@@ -176,6 +187,8 @@
       <span><i class="sw" style="background:var(--cl);border-color:var(--cl-bd)"></i> Casual leave (CL)</span>
       <span><i class="sw" style="background:var(--el);border-color:var(--el-bd)"></i> Earned leave (EL)</span>
       <span><i class="sw" style="box-shadow:0 0 0 2px var(--today);background:#fff"></i> Today</span>
+      <span>&#127874; Birthday</span>
+      <span>&#128144; Anniversary</span>
     </div>
     <div class="hint"><b>How it works</b>
       <ul>
@@ -203,6 +216,15 @@
       <button class="ghost" id="reloadBtn" title="Re-add any Patent Office 2026 holidays that are missing">Reload 2026 holidays</button>
     </div>
     <div class="mlist" id="mList"></div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin:0 0 12px;font-family:'Fraunces',serif;font-weight:600;font-size:17px">Birthdays &amp; anniversaries</h3>
+    <div class="yform">
+      <textarea id="yText" rows="3" aria-label="Dates to remember every year, one per line" placeholder="One per line, for example:&#10;14 March : Asha Birthday"></textarea>
+      <div class="yrow"><button id="yAdd">+ Add</button><span class="ymsg" id="yMsg" role="status">These show on the calendar every year.</span></div>
+    </div>
+    <div class="mlist" id="yList"></div>
   </div>
 
   <div class="card">
@@ -236,6 +258,7 @@
       <button id="dayClose" aria-label="Close">&times;</button>
     </div>
     <div class="daysub" id="daySub"></div>
+    <div id="dayYear"></div>
     <div class="dsec">Day type</div>
     <div id="dayLeave"></div>
     <div class="dsec">Tasks for this day</div>
@@ -316,6 +339,26 @@
   let dayTasks=loadTasks();
   function saveTasks(){ Object.keys(dayTasks).forEach(k=>{ if(!dayTasks[k]||!dayTasks[k].length) delete dayTasks[k]; }); try{ localStorage.setItem(TASKS_KEY, JSON.stringify(dayTasks)); }catch(e){} }
   let marks = loadMarks();
+
+  /* ===== Dates that repeat every year: [{id, m:1-12, d:1-31, text}] ===== */
+  const YEARLY_KEY='calendar.yearly.v1';
+  const YM=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+  // Always read fresh, so a change synced from another device is never overwritten by an old copy.
+  function loadYearly(){ try{ const o=JSON.parse(localStorage.getItem(YEARLY_KEY)); if(Array.isArray(o)) return o.filter(x=>x&&x.m&&x.d&&x.text); }catch(e){} return []; }
+  function saveYearly(l){ try{ localStorage.setItem(YEARLY_KEY, JSON.stringify(l)); return true; }catch(e){ return false; } }
+  function yearlyIcon(t){ return /anniversar/i.test(t)?'\u{1F490}':/birth\s*day|b'?day/i.test(t)?'\u{1F382}':'\u2B50'; }
+  // The day it falls on in a given year. 29 February shows on the 28th when there is no 29th.
+  function yearlyOn(x,y){ return y+'-'+pad(x.m)+'-'+pad(Math.min(x.d,new Date(y,x.m,0).getDate())); }
+  function yearlyFor(key,list){ const y=+key.slice(0,4); return (list||loadYearly()).filter(x=>yearlyOn(x,y)===key); }
+  // "06 July : Asha Birthday" -> {d:6, m:7, text:'Asha Birthday'}, or null if it can't be read.
+  function parseYearly(line){
+    const r=/^(\d{1,2})(?:st|nd|rd|th)?[\s\-\/.]*([a-z]+)\.?\s*[:,\-\u2013\u2014]?\s*(\S.*)$/i.exec(line.trim()); if(!r) return null;
+    const w=r[2].toLowerCase(), m=YM.indexOf(w.slice(0,3))+1, d=+r[1];
+    const full=m&&MONTHS[m-1].toLowerCase();
+    if(!m || !(full.startsWith(w)||w==='sept') || w.length<3) return null;
+    if(d<1 || d>new Date(2024,m,0).getDate()) return null;
+    return {m:m,d:d,text:r[3].replace(/\s+/g,' ').trim().slice(0,80)};
+  }
 
   // migrate any old string-form values to {t,n}
   Object.keys(marks).forEach(k=>{ if(typeof marks[k]==='string') marks[k]={t:marks[k],n:''}; });
@@ -402,6 +445,7 @@
     const todayIso=iso(new Date());
     const grid=document.getElementById('grid'); grid.innerHTML='';
     let smWk=0,smGh=0,smRh=0,smCl=0,smEl=0;
+    const yearly=loadYearly();
 
     for(let i=0;i<offset;i++){ const c=document.createElement('div'); c.className='cell blank'; grid.appendChild(c); }
     for(let d=1; d<=dim; d++){
@@ -428,7 +472,10 @@
       dtl.slice(0,3).forEach(x=>{ tHtml+='<span class="tl">'+esc(x.text)+'</span>'; });
       if(dtl.length>3) tHtml+='<span class="tmore">+'+(dtl.length-3)+' more</span>';
       if(dtl.length) tHtml+='<span class="tc">'+dtl.length+' task'+(dtl.length===1?'':'s')+'</span>';
-      c.innerHTML='<span class="d">'+d+'</span>'+tHtml+tag;
+      const yrs=yearlyFor(key,yearly);
+      const yHtml=yrs.map(x=>'<span class="yr">'+yearlyIcon(x.text)+'<span class="yt"> '+esc(x.text)+'</span></span>').join('');
+      if(yrs.length) c.title=yrs.map(x=>x.text).join(', ')+(c.title?' · '+c.title:'');
+      c.innerHTML='<span class="d">'+d+'</span>'+yHtml+tHtml+tag;
       c.addEventListener('click',()=>openDay(key));
       grid.appendChild(c);
     }
@@ -479,6 +526,38 @@
   }
 
 
+  /* ===== Birthdays & anniversaries list ===== */
+  function renderYearly(){
+    const box=document.getElementById('yList'), now=new Date(), today=iso(now), y=now.getFullYear();
+    const list=loadYearly().map(x=>{ let on=yearlyOn(x,y); if(on<today) on=yearlyOn(x,y+1); return {x:x,on:on}; }).sort((a,b)=>a.on<b.on?-1:a.on>b.on?1:0);
+    if(!list.length){ box.innerHTML='<div class="mempty">Nothing added yet.</div>'; return; }
+    box.innerHTML=list.map(o=>{
+      const n=Math.round((new Date(o.on+'T00:00:00')-new Date(today+'T00:00:00'))/86400000);
+      return '<div class="mitem"><span>'+yearlyIcon(o.x.text)+'</span><span class="ydt">'+o.x.d+' '+MONTHS[o.x.m-1].slice(0,3)+'</span><span class="ynm">'+esc(o.x.text)+'</span>'+
+        '<span class="yin">'+(n===0?'Today':n===1?'Tomorrow':'in '+n+' days')+'</span><button class="rm" title="Remove" aria-label="Remove '+esc(o.x.text)+'" data-y="'+esc(o.x.id)+'">&times;</button></div>';
+    }).join('');
+  }
+  document.getElementById('yList').addEventListener('click',e=>{
+    const b=e.target.closest('[data-y]'); if(!b) return;
+    const l=loadYearly(), x=l.find(i=>i.id===b.dataset.y); if(!x) return;
+    if(!confirm('Remove "'+x.text+'" from every year?')) return;
+    saveYearly(l.filter(i=>i.id!==x.id)); renderCalendar(); renderYearly();
+  });
+  document.getElementById('yAdd').addEventListener('click',()=>{
+    const ta=document.getElementById('yText'), msg=document.getElementById('yMsg');
+    const lines=ta.value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean); if(!lines.length){ ta.focus(); return; }
+    const l=loadYearly(), bad=[]; let added=0, dup=0;
+    lines.forEach((s,i)=>{
+      const p=parseYearly(s); if(!p){ bad.push(s); return; }
+      if(l.some(x=>x.m===p.m&&x.d===p.d&&x.text.toLowerCase()===p.text.toLowerCase())){ dup++; return; }
+      p.id='y'+Date.now().toString(36)+i+Math.random().toString(36).slice(2,5); l.push(p); added++;
+    });
+    if(added && !saveYearly(l)){ msg.textContent='Could not save on this device. Please try again.'; return; }
+    ta.value=bad.join('\n');   // lines that could not be read stay in the box to be corrected
+    msg.textContent=added+' added'+(dup?', '+dup+' already there':'')+'.'+(bad.length?'\nCould not read the '+(bad.length===1?'line':bad.length+' lines')+' left in the box. Write it like: 14 March : Asha Birthday':'');
+    renderCalendar(); renderYearly();
+  });
+
   /* ===== Day panel: leave type + tasks for one date ===== */
   let dayKey=null, editingTask=null;
   const LV_LABEL={'':'Working day','cl':'Casual leave (CL)','el':'Earned leave (EL)','rh':'Restricted holiday (RH)'};
@@ -510,6 +589,7 @@
     document.getElementById('dayTitle').textContent=d.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
     const mk=marks[key];
     document.getElementById('daySub').textContent=mk&&mk.n?mk.n:'';
+    document.getElementById('dayYear').innerHTML=yearlyFor(key).map(x=>'<div class="dayyr">'+yearlyIcon(x.text)+' '+esc(x.text)+'</div>').join('');
     const lv=document.getElementById('dayLeave');
     if(mk && mk.t==='gh'){
       lv.innerHTML='<div class="lvfixed">Gazetted holiday'+(mk.n?' — '+esc(mk.n):'')+'. It is fixed and the office is closed.</div>';
@@ -593,6 +673,7 @@
   document.getElementById('reloadBtn').addEventListener('click',()=>{ seedOfficial(); renderCalendar(); });
 
   renderCalendar();
+  renderYearly();
 </script>
 </body>
 </html>
