@@ -7,14 +7,13 @@
 <title>Weight Loss Tracker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --paper:#faf8f3; --ink:#2c2b38; --muted:#8b8a96; --line:#e7e3da;
+    --accent:#2f8f7f;
     --mint:#cfe9e2; --mint-deep:#6fc3b3; --peach:#f9dccf; --butter:#fbe6b4;
     --blush:#f6d3e2; --lavender:#dedaf1; --green:#dcecc9;
     --amber:#e8a13a; --good:#5aa469; --bad:#d2706a; --pink-bar:#f4b9d4;
-    --shadow:0 1px 2px rgba(44,43,56,.05),0 8px 24px rgba(44,43,56,.06);
   }
   *{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%}
@@ -24,17 +23,12 @@
     font-weight:600;font-size:14px;background:#fff;border:1px solid var(--line);border-radius:9px;
     padding:7px 12px;margin-bottom:14px;box-shadow:var(--shadow);transition:.15s}
   .home-link:hover{background:#f6f4ee;color:var(--ink)}
-  .banner{border:1px solid var(--line);background:#fff;border-radius:16px;padding:22px 24px;text-align:center;box-shadow:var(--shadow);margin-bottom:18px;position:relative;overflow:hidden;}
-  .banner h1{font-family:"Fraunces",Georgia,serif;font-weight:700;letter-spacing:.04em;font-size:clamp(26px,5.5vw,46px);margin:0;text-transform:uppercase;}
-  .banner p{margin:6px 0 0;color:var(--muted);font-size:13px}
-  .banner .dash{position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--mint),var(--butter),var(--blush),var(--lavender));}
   .grid{display:grid;gap:18px}
-  .cols{grid-template-columns:1.15fr .85fr}
+  .cols{grid-template-columns:1.2fr .8fr}
   @media(max-width:880px){.cols{grid-template-columns:1fr}}
   .card{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
   .card .head{padding:13px 18px;font-family:"Fraunces",serif;font-weight:600;font-size:18px;letter-spacing:.02em}
-  .head.mint{background:var(--mint)} .head.peach{background:var(--peach)} .head.butter{background:var(--butter)}
-  .head.blush{background:var(--blush)} .head.lav{background:var(--lavender)} .head.green{background:var(--green)}
+  .card .head{border-bottom:1px solid var(--line)}
   .card .body{padding:16px 18px}
   .kv{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:14px}
   .kv:last-child{border-bottom:0}
@@ -44,15 +38,16 @@
   .kv input.date{width:148px}
   .kv input:focus{outline:2px solid var(--mint-deep);outline-offset:1px;border-color:transparent}
   .kv .unit{color:var(--muted);font-weight:500;font-size:12px}
-  .kv .auto{font-family:"JetBrains Mono",monospace;background:#f4f2ec;border-radius:7px;padding:4px 9px}
+  .kv .auto{font-variant-numeric:tabular-nums;background:#f4f2ec;border-radius:7px;padding:4px 9px}
   .logwrap{max-height:560px;overflow:auto;border-top:1px solid var(--line)}
   table{border-collapse:collapse;width:100%;font-size:13px}
-  thead th{position:sticky;top:0;background:#fbf4ef;z-index:2;font-weight:600;color:#7a5a4f;text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);font-size:11px;letter-spacing:.05em;text-transform:uppercase;}
+  thead th{position:sticky;top:0;background:#fbfaf7;z-index:2;font-weight:700;color:var(--muted);text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);font-size:11px;letter-spacing:.05em;text-transform:uppercase;}
   tbody td{padding:7px 10px;border-bottom:1px solid #f1efe8;font-variant-numeric:tabular-nums}
   tbody tr:nth-child(even){background:#fcfbf8}
   td.num{color:var(--muted);width:30px}
   td.date{white-space:nowrap;color:#555}
-  .wcell input{width:66px;border:1px solid transparent;background:transparent;border-radius:7px;padding:4px 6px;font:inherit;font-weight:600;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums;}
+  .wcell{white-space:nowrap}
+  .wcell input{width:60px;border:1px solid transparent;background:transparent;border-radius:7px;padding:4px 6px;font:inherit;font-weight:600;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums;}
   .wcell input:hover{border-color:var(--line)}
   .wcell input:focus{outline:none;border-color:var(--mint-deep);background:#fff}
   .dcell{border:1px solid transparent;background:transparent;border-radius:7px;padding:4px 6px;font:inherit;font-weight:500;color:#555;font-variant-numeric:tabular-nums;}
@@ -63,7 +58,6 @@
   .toolbar{display:flex;flex-wrap:wrap;gap:8px;padding:12px 18px;border-top:1px solid var(--line);align-items:center}
   .btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 13px;font:inherit;font-weight:600;font-size:13px;cursor:pointer;color:var(--ink);transition:.15s;}
   .btn:hover{background:#f6f4ee}
-  .btn.primary{background:var(--mint-deep);border-color:var(--mint-deep);color:#fff}
   .btn.primary:hover{filter:brightness(.96)}
   .btn.ghost{color:var(--muted)} .spacer{flex:1}
   .chart-card .body{padding:10px 8px 6px}
@@ -76,7 +70,7 @@
   .donut .big{font-family:"Fraunces",serif;font-weight:700;font-size:26px}
   .donut .sub{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
   .cw{display:flex;gap:18px;width:100%;justify-content:center;margin-bottom:4px;font-size:13px}
-  .cw b{font-family:"JetBrains Mono",monospace}
+  .cw b{font-variant-numeric:tabular-nums}
   .cw .l{color:var(--muted);display:block;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
   .bar{height:11px;border-radius:6px;background:#f1eef0;overflow:hidden;min-width:90px}
   .bar > span{display:block;height:100%;background:var(--pink-bar);border-radius:6px;transition:width .4s ease}
@@ -98,12 +92,10 @@
   .bstat.ok{background:#e6f3ec;color:#3f7d57}
 
   /* ---------- redesigned layout ---------- */
-  .banner{padding:16px 20px;margin-bottom:16px}
-  .banner h1{font-size:clamp(22px,4.5vw,34px)}
   .topcard .head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
   .stats{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
-  .st{background:rgba(255,255,255,.75);border-radius:10px;padding:5px 11px;font-family:"Inter",sans-serif;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;line-height:1.2}
-  .st b{display:block;font-family:"JetBrains Mono",monospace;font-size:15px;color:var(--ink);text-transform:none;letter-spacing:0}
+  .st{background:#f6f4ee;border-radius:10px;padding:5px 11px;font-family:"Inter",sans-serif;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;line-height:1.2}
+  .st b{display:block;font-variant-numeric:tabular-nums;font-size:15px;color:var(--ink);text-transform:none;letter-spacing:0}
   .st b.good{color:var(--good)}
   #chart{padding:10px 10px 4px}
   .legend2{display:flex;gap:16px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);padding:0 18px 10px}
@@ -146,6 +138,7 @@
     .u{display:none}
   }
 </style>
+<link rel="stylesheet" href="theme.css">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1f6b5e">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
@@ -154,10 +147,10 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="banner">
+  <div class="head">
     <h1>Weight Loss Tracker</h1>
     <p>Log your weight each day. Everything below updates as you go.</p>
-    <div class="dash"></div>
+    <div class="strip"></div>
   </div>
 
   <div class="card topcard">

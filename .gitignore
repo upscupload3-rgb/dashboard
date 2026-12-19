@@ -5,6 +5,7 @@
 !/.gitignore
 !/*.html
 !/nav.js
+!/theme.css
 !/sw.js
 !/manifest.webmanifest
 !/icons/

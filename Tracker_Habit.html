@@ -6,13 +6,13 @@
 <title>Habit Tracker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
     --paper:#faf8f3; --ink:#23222e; --muted:#76757f; --line:#e7e3da; --card:#fff;
     --accent:#3E6E94; --accent-soft:#e1e9f0; --accent-ink:#28547a;
     --shadow:0 1px 2px rgba(35,34,46,.05),0 10px 26px rgba(35,34,46,.07);
-    --mono:"IBM Plex Mono",ui-monospace,monospace;
+    --mono:"Inter",system-ui,sans-serif;
   }
   *{box-sizing:border-box}
   body{margin:0;background:var(--paper);color:var(--ink);font-family:"Inter",system-ui,sans-serif;line-height:1.45}
@@ -184,6 +184,7 @@
   .chips span{background:var(--accent-soft);color:var(--accent-ink);font-size:12.5px;font-weight:600;border-radius:999px;padding:5px 12px}
   @media (max-width:760px){.plan-body{grid-template-columns:1fr}.ta-row{grid-template-columns:100px 1fr 56px}}
 </style>
+<link rel="stylesheet" href="theme.css">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1f6b5e">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
@@ -669,7 +670,7 @@ function renderChart(){
   let line='', area='';
   data.forEach((v,i)=>{ const px=x(i), py=y(v); line += (i===0?'M':'L')+px.toFixed(1)+' '+py.toFixed(1)+' '; });
   area = line + 'L'+x(n-1).toFixed(1)+' '+(H-padB)+' L'+x(0).toFixed(1)+' '+(H-padB)+' Z';
-  const grid = [0,50,100].map(v=>`<line x1="${pad}" y1="${y(v)}" x2="${W-pad}" y2="${y(v)}" stroke="#EEF1F4" stroke-width="1"/><text x="${W-pad+1}" y="${y(v)+3}" font-family="IBM Plex Mono" font-size="9" fill="#A9B3BD" text-anchor="start">${v}</text>`).join('');
+  const grid = [0,50,100].map(v=>`<line x1="${pad}" y1="${y(v)}" x2="${W-pad}" y2="${y(v)}" stroke="#EEF1F4" stroke-width="1"/><text x="${W-pad+1}" y="${y(v)+3}" font-family="Inter" font-size="9" fill="#A9B3BD" text-anchor="start">${v}</text>`).join('');
   let marker='';
   if (isCurrentMonth()){
     const i = NOW.getDate()-1; if (i<data.length){ const px=x(i), py=y(data[i]); marker=`<line x1="${px}" y1="${padT}" x2="${px}" y2="${H-padB}" stroke="#3E6E94" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="${px}" cy="${py}" r="3.5" fill="#3E6E94"/>`; }

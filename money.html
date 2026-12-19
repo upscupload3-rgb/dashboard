@@ -30,7 +30,6 @@
   /* Top: month + totals */
   .top{display:grid;grid-template-columns:1.1fr 1.6fr;gap:16px;margin-bottom:16px}
   .hero{padding:22px 24px;position:relative;overflow:hidden}
-  .hero .strip{position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--accent),var(--teal))}
   .monthbar{display:flex;align-items:center;gap:8px;margin-bottom:6px}
   .monthbar .lbl{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);flex:1}
   .monthbar button{border:1px solid var(--line);background:#fff;border-radius:8px;width:30px;height:30px;cursor:pointer;font-size:15px;color:var(--ink)}
@@ -128,6 +127,7 @@
     .item,.day,.lhead{padding-left:16px;padding-right:16px}
   }
 </style>
+<link rel="stylesheet" href="theme.css">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1f6b5e">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
@@ -136,6 +136,11 @@
 </head>
 <body>
 <div class="wrap">
+
+  <div class="head">
+    <h1>Money</h1>
+    <div class="strip"></div>
+  </div>
 
   <div class="card notice warn" id="notice"></div>
 
@@ -155,7 +160,6 @@
         <div><b id="sLeft">—</b><span id="sLeftLbl">Left per day</span></div>
         <div><b id="sCount">0</b>Entries</div>
       </div>
-      <div class="strip"></div>
     </div>
 
     <div class="card budget">
