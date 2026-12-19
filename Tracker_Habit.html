@@ -272,7 +272,7 @@
           <li><b>Dinner:</b> one major meal — see the Diet Plan.</li>
         </ul>
         <div class="sub">Always on</div>
-        <div class="chips"><span>4–5 L water</span><span>Supplements D3 · K2 · Ca</span><span>Morr F nightly</span><span>Face packs Fri &amp; Sun</span><span>Brush twice</span><span>Recovery drink</span></div>
+        <div class="chips"><span>4–5 L water</span><span>Supplements D3 · K2 · Ca</span><span>Morr F nightly</span><span>Hair wash Tue, Fri &amp; Sun</span><span>Face packs Fri &amp; Sun</span><span>Brush twice</span><span>Recovery drink</span></div>
       </div>
     </div>
   </details>
@@ -332,10 +332,15 @@ const KNOWN_DEFAULT_SETS = [OLD_DEFAULT_NAMES, PREV_DEFAULT_NAMES, PREV2_DEFAULT
 // December 2026 skincare plan. Old standard names are renamed in place (same id), so ticks, streaks,
 // times and reminders stay. Don't add to KNOWN_DEFAULT_SETS for this: that replaces the list and hides past ticks.
 const AM_SKIN = 'AM skincare (cleanse, ice dip, toner, Vitamin C except Sunday, eye cream, moisturiser, sunscreen, SPF lip balm)';
-const PM_SKIN = 'PM skincare (cleanse, tonight\'s mask / active / peel, night moisturiser, lip balm) + Morr F';
+const PM_SKIN = 'PM skincare (cleanse, tonight\'s mask / active / peel, night moisturiser, lip balm)';
+// Hair plan, December 2026. Morr F moved out of PM skincare into its own 9:30 PM habit.
+const AM_HAIR = 'Hair care (Tue & Fri: scalp oil + wash · Sun: mask + gentle wash · Mon, Wed & Fri: serum if dandruff · Thu & Sat: no wash)';
+const HAIR_FOOD = 'Hair nutrition (Mojo Powder, super juice, collagen ×2, Golden Elixir ×2, Keraglo Eva, green tea)';
+const PM_HAIR = 'Night hair care (dry scalp massage 5 min + Morr F)';
 const RENAMED = new Map([
   ['AM skincare (face pack, serum, moisturizer, sunscreen)', AM_SKIN],
   ['AM skincare (cleanser, Besan+Haldi+Curd mask, ice dip, Vitamin C, moisturiser, sunscreen, eye cream, SPF lip balm)', AM_SKIN],
+  ['PM skincare (cleanse, tonight\'s mask / active / peel, night moisturiser, lip balm) + Morr F', PM_SKIN],
   ['PM skincare + Minoxidil', PM_SKIN],
   ['PM skincare (cleanser, mask, ice dip, night serum, eye cream, moisturiser, thick lip balm) + Minoxidil', PM_SKIN],
 ]);
@@ -343,6 +348,22 @@ function applyRenames(list){
   let n = 0;
   if (Array.isArray(list)) for (const h of list) if (h && RENAMED.has(h.name)){ h.name = RENAMED.get(h.name); n++; }
   return n;
+}
+
+// Hair habits for lists that already exist: added once (ht:hairAdded), so a deleted one stays deleted.
+// `from` is the day they were added; earlier days are scored without them (see totForDay).
+const HAIR_HABITS = [ // [fixed id, group, name, time, goes after]
+  ['h_hair_am',   'Care', AM_HAIR,   '8:00 AM', AM_SKIN],
+  ['h_hair_food', 'Fuel', HAIR_FOOD, 'All day', AM_HAIR],
+  ['h_hair_pm',   'Care', PM_HAIR,   '9:30 PM', 'Study Block C'],
+];
+function addHairHabits(list){
+  const t = new Date(), from = t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+  for (const [id, group, name, time, after] of HAIR_HABITS){
+    if (list.some(h => h && (h.id===id || h.name===name))) continue;
+    const i = list.findIndex(h => h && h.name===after);
+    list.splice(i<0 ? list.length : i+1, 0, {id, group, name, time, from});
+  }
 }
 
 // [group, name, time-label] — order here IS the display order: a straight
@@ -354,6 +375,8 @@ const DEFAULT_HABITS = [
   ['Body',  'Workout (your plan)',                                                   '7:30–8:00 AM'],
   ['Fuel',  'Batch drink — curd 800g + sattu 120g + 2 whey',                         '8:00 AM'],
   ['Care',  AM_SKIN, '8:00–8:30 AM'],
+  ['Care',  AM_HAIR, '8:00 AM'],
+  ['Fuel',  HAIR_FOOD, 'All day'],
   ['Mind',  "Newspaper & Day's Schedule",                                            '8:30–10:00 AM'],
   ['Fuel',  'Black coffee — no sugar, none after 3 PM',                              'Until 3 PM'],
   ['Mind',  'Office work — FER/SER drafting',                                        '10:30 AM–1:00 PM'],
@@ -368,6 +391,7 @@ const DEFAULT_HABITS = [
   ['Fuel',  'Kitchen closed by 8 PM',                                                '8:00 PM'],
   ['Body',  'Easy walk after dinner',                                                '8:00–8:45 PM'],
   ['Mind',  'Study Block C',                                                         '8:45–10:00 PM'],
+  ['Care',  PM_HAIR, '9:30 PM'],
   ['Care',  'Teeth brush ×2',                                                        'AM & PM'],
   ['Care',  'Sleep by 10:00 PM (8 hrs)',                                             '10:00 PM'],
 ];
@@ -452,19 +476,25 @@ async function loadHabits(){
     habits = DEFAULT_HABITS.map(([g,n,t]) => ({id:uid(), group:g, name:n, time:t}));
     await saveHabits();
   }
-  if (applyRenames(habits)) saveRenamesAfterSync();
+  if (applyRenames(habits) || !(await Store.get('ht:hairAdded'))) saveRenamesAfterSync();
 }
-// Keep the new names once this device has the latest cloud copy; saving earlier could
+// Keep the new names (and add the hair habits) once this device has the latest cloud copy; saving earlier could
 // overwrite newer changes made on another device. Signed out: shown, but not saved.
 function saveRenamesAfterSync(){
   const opened = Date.now();
   const t = setInterval(()=>{
     const D = window.DashboardSync;
     if (!D || !D.isSignedIn() || D.lastSync() < opened) return;
+    if (editingId) return; // wait for an edit in progress
     clearInterval(t);
     try{
       const list = JSON.parse(localStorage.getItem('ht:habits')||'[]');
-      if (applyRenames(list)) localStorage.setItem('ht:habits', JSON.stringify(list));
+      if (!Array.isArray(list) || !list.length) return;
+      const before = JSON.stringify(list);
+      applyRenames(list);
+      if (!localStorage.getItem('ht:hairAdded')){ addHairHabits(list); localStorage.setItem('ht:hairAdded', '1'); }
+      const after = JSON.stringify(list);
+      if (after !== before){ localStorage.setItem('ht:habits', after); habits = list; renderGrid(); renderDerived(); }
     }catch(e){}
   }, 500);
 }
@@ -483,9 +513,12 @@ function doneForHabit(h){
   return n;
 }
 function doneForDay(d){ let n=0; for (const h of habits) if (checks[h.id] && checks[h.id][d]) n++; return n; }
+const ymd = d => monthKey()+'-'+String(d).padStart(2,'0');
+// How many habits count on day d: one added later counts from its `from` day (or if ticked earlier).
+function totForDay(d){ return habits.filter(h => !h.from || h.from <= ymd(d) || (checks[h.id] && checks[h.id][d])).length; }
 function dailyPercents(){
-  const out=[]; const tot=habits.length||1; const upto=elapsedDays();
-  for (let d=1; d<=upto; d++) out.push(Math.round(doneForDay(d)/tot*100));
+  const out=[]; const upto=elapsedDays();
+  for (let d=1; d<=upto; d++) out.push(Math.round(doneForDay(d)/(totForDay(d)||1)*100));
   return out;
 }
 
@@ -585,7 +618,8 @@ function scrollToTodayOnce(){
 }
 function progInner(h){
   const done = doneForHabit(h);
-  const denom = elapsedDays()||1;
+  let denom = 0; for (let d=1; d<=elapsedDays(); d++) if (!h.from || h.from <= ymd(d) || (checks[h.id] && checks[h.id][d])) denom++;
+  denom = denom||1;
   const pct = Math.round(done/denom*100);
   const gc = GROUPS[h.group].color;
   return `<div class="prog-row"><span class="prog-num">${done}</span><span class="prog-bar"><i style="width:${Math.min(pct,100)}%;background:${gc}"></i></span><span class="prog-pct">${pct}%</span></div>`;
@@ -603,18 +637,18 @@ function renderDerived(){
     kT.innerHTML = `—`; document.getElementById('kTodayMeta').textContent = 'not current month';
   }
   const upto = elapsedDays();
-  let checked=0; for (let d=1; d<=upto; d++) checked += doneForDay(d);
-  const monthPct = Math.round(checked/((tot*upto)||1)*100);
+  let checked=0, possible=0; for (let d=1; d<=upto; d++){ checked += doneForDay(d); possible += totForDay(d); }
+  const monthPct = Math.round(checked/(possible||1)*100);
   document.getElementById('kMonth').innerHTML = `${monthPct}<span>%</span>`;
-  document.getElementById('kMonthMeta').textContent = `${checked} of ${tot*upto} possible`;
+  document.getElementById('kMonthMeta').textContent = `${checked} of ${possible} possible`;
   let perfect=0, streak=0, run=0;
   for (let d=1; d<=upto; d++){
-    const dc = doneForDay(d);
+    const dc = doneForDay(d), tot = totForDay(d);
     if (dc===tot && tot>0) perfect++;
     if (dc/tot >= 0.8 && tot>0) run++; else run=0;
     streak = Math.max(streak, run);
   }
-  let cur=0; for (let d=upto; d>=1; d--){ if (doneForDay(d)/tot>=0.8 && tot>0) cur++; else break; }
+  let cur=0; for (let d=upto; d>=1; d--){ if (totForDay(d)>0 && doneForDay(d)/totForDay(d)>=0.8) cur++; else break; }
   document.getElementById('kStreak').innerHTML = `${cur}<span> d</span>`;
   document.getElementById('kPerfect').textContent = perfect;
   renderChart();
