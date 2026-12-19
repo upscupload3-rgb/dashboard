@@ -96,7 +96,7 @@
 
   .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(12px);background:var(--ink);color:#fff;
     font-size:13px;font-weight:600;padding:10px 16px;border-radius:10px;box-shadow:var(--shadow);opacity:0;
-    pointer-events:none;transition:opacity .18s,transform .18s;max-width:90vw;text-align:center;z-index:50}
+    pointer-events:none;transition:opacity .18s,transform .18s;max-width:90vw;text-align:center;z-index:10001}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
   .cell{cursor:pointer}
   .cell .tl{font-size:10px;line-height:1.25;color:var(--ink);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;padding-left:9px;position:relative}
@@ -114,14 +114,10 @@
   /* Dates that repeat every year (birthdays, anniversaries) */
   .cell .yr{display:block;font-size:10px;font-weight:700;line-height:1.25;color:#a4506f;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;flex:0 0 auto}
   @media (max-width:640px){.cell .yr .yt{display:none}.cell .yr{font-size:12px;margin-top:1px}}
-  .yform textarea{width:100%;font:inherit;font-size:13.5px;border:1px solid var(--line);border-radius:9px;padding:9px 11px;background:#fff;color:var(--ink);resize:vertical;min-height:64px;display:block}
-  .yform .yrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0 12px}
-  .yform button{font:inherit;font-weight:600;font-size:13.5px;border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:9px;padding:8px 14px;cursor:pointer}
-  .yform .ymsg{font-size:12.5px;color:var(--muted);flex:1;min-width:180px;white-space:pre-line}
-  .mitem .yin{margin-left:auto;color:var(--muted);font-size:12px;flex:0 0 auto} .mitem .yin + .rm{margin-left:0}
-  #yList{max-height:none} .mitem .ydt{flex:0 0 auto;white-space:nowrap}
-  .mitem .ynm{overflow-wrap:anywhere;min-width:0}
-  .dayyr{font-size:14px;font-weight:600;color:#a4506f;background:#faeff3;border-radius:10px;padding:9px 12px;margin-bottom:6px}
+  .ymsg{font-size:12.5px;color:var(--muted)}
+  .dayyr{font-size:14px;font-weight:600;color:#a4506f;background:#faeff3;border-radius:10px;padding:9px 12px;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+  .dayyr span{flex:1;min-width:0;overflow-wrap:anywhere}
+  .dayyr button{font:inherit;font-size:12px;font-weight:600;border:1px solid var(--line);background:#fff;color:#c0444a;border-radius:8px;padding:3px 9px;cursor:pointer}
   .dayov{position:fixed;inset:0;background:rgba(35,34,46,.45);display:none;align-items:center;justify-content:center;z-index:10000;padding:16px}
   .dayov.open{display:flex}
   .daybox{background:#fff;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.25);width:min(520px,100%);max-height:88vh;overflow:auto;padding:20px 22px}
@@ -189,6 +185,7 @@
       <span><i class="sw" style="box-shadow:0 0 0 2px var(--today);background:#fff"></i> Today</span>
       <span>&#127874; Birthday</span>
       <span>&#128144; Anniversary</span>
+      <span>&#11088; Other yearly occasion</span>
     </div>
     <div class="hint"><b>How it works</b>
       <ul>
@@ -219,12 +216,19 @@
   </div>
 
   <div class="card">
-    <h3 style="margin:0 0 12px;font-family:'Fraunces',serif;font-weight:600;font-size:17px">Birthdays &amp; anniversaries</h3>
-    <div class="yform">
-      <textarea id="yText" rows="3" aria-label="Dates to remember every year, one per line" placeholder="One per line, for example:&#10;14 March : Asha Birthday"></textarea>
-      <div class="yrow"><button id="yAdd">+ Add</button><span class="ymsg" id="yMsg" role="status">These show on the calendar every year.</span></div>
+    <h3 style="margin:0 0 12px;font-family:'Fraunces',serif;font-weight:600;font-size:17px">Birthdays, anniversaries &amp; yearly occasions</h3>
+    <div class="manage">
+      <select id="yDay" aria-label="Day"></select>
+      <select id="yMonth" aria-label="Month"></select>
+      <select id="yType" aria-label="Occasion">
+        <option value="Birthday">&#127874; Birthday</option>
+        <option value="Anniversary">&#128144; Anniversary</option>
+        <option value="">&#11088; Other occasion</option>
+      </select>
+      <input class="lbl" type="text" id="yName" maxlength="80" placeholder="Name" aria-label="Name">
+      <button id="yAdd">+ Add</button>
     </div>
-    <div class="mlist" id="yList"></div>
+    <div class="ymsg">Shows on the calendar every year. To delete one, tap its day on the calendar.</div>
   </div>
 
   <div class="card">
@@ -342,7 +346,6 @@
 
   /* ===== Dates that repeat every year: [{id, m:1-12, d:1-31, text}] ===== */
   const YEARLY_KEY='calendar.yearly.v1';
-  const YM=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
   // Always read fresh, so a change synced from another device is never overwritten by an old copy.
   function loadYearly(){ try{ const o=JSON.parse(localStorage.getItem(YEARLY_KEY)); if(Array.isArray(o)) return o.filter(x=>x&&x.m&&x.d&&x.text); }catch(e){} return []; }
   function saveYearly(l){ try{ localStorage.setItem(YEARLY_KEY, JSON.stringify(l)); return true; }catch(e){ return false; } }
@@ -350,15 +353,6 @@
   // The day it falls on in a given year. 29 February shows on the 28th when there is no 29th.
   function yearlyOn(x,y){ return y+'-'+pad(x.m)+'-'+pad(Math.min(x.d,new Date(y,x.m,0).getDate())); }
   function yearlyFor(key,list){ const y=+key.slice(0,4); return (list||loadYearly()).filter(x=>yearlyOn(x,y)===key); }
-  // "06 July : Asha Birthday" -> {d:6, m:7, text:'Asha Birthday'}, or null if it can't be read.
-  function parseYearly(line){
-    const r=/^(\d{1,2})(?:st|nd|rd|th)?[\s\-\/.]*([a-z]+)\.?\s*[:,\-\u2013\u2014]?\s*(\S.*)$/i.exec(line.trim()); if(!r) return null;
-    const w=r[2].toLowerCase(), m=YM.indexOf(w.slice(0,3))+1, d=+r[1];
-    const full=m&&MONTHS[m-1].toLowerCase();
-    if(!m || !(full.startsWith(w)||w==='sept') || w.length<3) return null;
-    if(d<1 || d>new Date(2024,m,0).getDate()) return null;
-    return {m:m,d:d,text:r[3].replace(/\s+/g,' ').trim().slice(0,80)};
-  }
 
   // migrate any old string-form values to {t,n}
   Object.keys(marks).forEach(k=>{ if(typeof marks[k]==='string') marks[k]={t:marks[k],n:''}; });
@@ -526,36 +520,35 @@
   }
 
 
-  /* ===== Birthdays & anniversaries list ===== */
-  function renderYearly(){
-    const box=document.getElementById('yList'), now=new Date(), today=iso(now), y=now.getFullYear();
-    const list=loadYearly().map(x=>{ let on=yearlyOn(x,y); if(on<today) on=yearlyOn(x,y+1); return {x:x,on:on}; }).sort((a,b)=>a.on<b.on?-1:a.on>b.on?1:0);
-    if(!list.length){ box.innerHTML='<div class="mempty">Nothing added yet.</div>'; return; }
-    box.innerHTML=list.map(o=>{
-      const n=Math.round((new Date(o.on+'T00:00:00')-new Date(today+'T00:00:00'))/86400000);
-      return '<div class="mitem"><span>'+yearlyIcon(o.x.text)+'</span><span class="ydt">'+o.x.d+' '+MONTHS[o.x.m-1].slice(0,3)+'</span><span class="ynm">'+esc(o.x.text)+'</span>'+
-        '<span class="yin">'+(n===0?'Today':n===1?'Tomorrow':'in '+n+' days')+'</span><button class="rm" title="Remove" aria-label="Remove '+esc(o.x.text)+'" data-y="'+esc(o.x.id)+'">&times;</button></div>';
-    }).join('');
+  /* ===== Add a yearly occasion ===== */
+  const yDay=document.getElementById('yDay'), yMonth=document.getElementById('yMonth'), yType=document.getElementById('yType'), yName=document.getElementById('yName');
+  yMonth.innerHTML=MONTHS.map((m,i)=>'<option value="'+(i+1)+'">'+m+'</option>').join('');
+  function fillDays(){   // only offer days the month has (February goes up to 29)
+    const n=new Date(2024,+yMonth.value,0).getDate(), cur=Math.min(+yDay.value||1,n);
+    yDay.innerHTML=Array.from({length:n},(_,i)=>'<option>'+(i+1)+'</option>').join(''); yDay.value=cur;
   }
-  document.getElementById('yList').addEventListener('click',e=>{
+  (function(){ const t=new Date(); yMonth.value=t.getMonth()+1; fillDays(); yDay.value=t.getDate(); })();
+  yMonth.addEventListener('change',fillDays);
+  yType.addEventListener('change',()=>{ yName.placeholder=yType.value?'Name':'What is the occasion?'; });
+  function addYearly(){
+    const nm=yName.value.replace(/\s+/g,' ').trim(); if(!nm){ yName.focus(); showToast(yType.value?'Type a name first.':'Type the occasion first.'); return; }
+    const ty=yType.value, text=ty && !nm.toLowerCase().endsWith(ty.toLowerCase()) ? nm+' '+ty : nm;
+    const x={id:'y'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),m:+yMonth.value,d:+yDay.value,text:text}, l=loadYearly();
+    // Show the month where it comes next, so the new entry is visible at once.
+    const now=new Date(), today=iso(now); let on=yearlyOn(x,now.getFullYear()); if(on<today) on=yearlyOn(x,now.getFullYear()+1);
+    view=new Date(on+'T00:00:00'); view.setDate(1);
+    if(l.some(i=>i.m===x.m&&i.d===x.d&&i.text.toLowerCase()===text.toLowerCase())){ renderCalendar(); showToast('"'+text+'" is already on that day.'); return; }
+    l.push(x); if(!saveYearly(l)){ showToast('Could not save on this device. Please try again.'); return; }
+    yName.value=''; renderCalendar(); showToast(yearlyIcon(text)+' '+text+' added on '+x.d+' '+MONTHS[x.m-1]+', every year.');
+  }
+  document.getElementById('yAdd').addEventListener('click',addYearly);
+  yName.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); addYearly(); } });
+  // Delete, from inside the day on the calendar.
+  document.getElementById('dayYear').addEventListener('click',e=>{
     const b=e.target.closest('[data-y]'); if(!b) return;
     const l=loadYearly(), x=l.find(i=>i.id===b.dataset.y); if(!x) return;
-    if(!confirm('Remove "'+x.text+'" from every year?')) return;
-    saveYearly(l.filter(i=>i.id!==x.id)); renderCalendar(); renderYearly();
-  });
-  document.getElementById('yAdd').addEventListener('click',()=>{
-    const ta=document.getElementById('yText'), msg=document.getElementById('yMsg');
-    const lines=ta.value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean); if(!lines.length){ ta.focus(); return; }
-    const l=loadYearly(), bad=[]; let added=0, dup=0;
-    lines.forEach((s,i)=>{
-      const p=parseYearly(s); if(!p){ bad.push(s); return; }
-      if(l.some(x=>x.m===p.m&&x.d===p.d&&x.text.toLowerCase()===p.text.toLowerCase())){ dup++; return; }
-      p.id='y'+Date.now().toString(36)+i+Math.random().toString(36).slice(2,5); l.push(p); added++;
-    });
-    if(added && !saveYearly(l)){ msg.textContent='Could not save on this device. Please try again.'; return; }
-    ta.value=bad.join('\n');   // lines that could not be read stay in the box to be corrected
-    msg.textContent=added+' added'+(dup?', '+dup+' already there':'')+'.'+(bad.length?'\nCould not read the '+(bad.length===1?'line':bad.length+' lines')+' left in the box. Write it like: 14 March : Asha Birthday':'');
-    renderCalendar(); renderYearly();
+    if(!confirm('Delete "'+x.text+'"? It will be removed from every year.')) return;
+    saveYearly(l.filter(i=>i.id!==x.id)); renderCalendar(); renderDay(); showToast('"'+x.text+'" deleted.');
   });
 
   /* ===== Day panel: leave type + tasks for one date ===== */
@@ -589,7 +582,7 @@
     document.getElementById('dayTitle').textContent=d.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
     const mk=marks[key];
     document.getElementById('daySub').textContent=mk&&mk.n?mk.n:'';
-    document.getElementById('dayYear').innerHTML=yearlyFor(key).map(x=>'<div class="dayyr">'+yearlyIcon(x.text)+' '+esc(x.text)+'</div>').join('');
+    document.getElementById('dayYear').innerHTML=yearlyFor(key).map(x=>'<div class="dayyr"><span>'+yearlyIcon(x.text)+' '+esc(x.text)+'</span><button type="button" data-y="'+esc(x.id)+'" aria-label="Delete '+esc(x.text)+'">Delete</button></div>').join('');
     const lv=document.getElementById('dayLeave');
     if(mk && mk.t==='gh'){
       lv.innerHTML='<div class="lvfixed">Gazetted holiday'+(mk.n?' — '+esc(mk.n):'')+'. It is fixed and the office is closed.</div>';
@@ -673,7 +666,6 @@
   document.getElementById('reloadBtn').addEventListener('click',()=>{ seedOfficial(); renderCalendar(); });
 
   renderCalendar();
-  renderYearly();
 </script>
 </body>
 </html>
