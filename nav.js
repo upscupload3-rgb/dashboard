@@ -34,6 +34,7 @@
     { file: 'diet-plan.html',            label: 'Diet Plan' },
     { file: 'Tracker_Habit.html',        label: 'Habit Tracker' },
     { file: 'skincare.html',             label: 'Skincare' },
+    { file: 'haircare.html',             label: 'Hair Care' },
     { file: 'exam-tracker.html',         label: 'Exam Ledger' },
     { file: 'courses.html',              label: 'Online Courses' },
     { file: 'medication.html',           label: 'Medication' },
@@ -443,7 +444,7 @@
           // A real Backup holds at least one of the dashboard's own items. Other JSON files
           // (e.g. an Exam Ledger export) would otherwise add junk items that sync everywhere.
           var KNOWN = ['profile.', 'tasks.', 'calendar.', 'wlt:', 'money.', 'medications.', 'ht:', 'examLedger.',
-                       'skincare.', 'exerciseVideos.', 'courses.', 'dietPlan.', 'dashboard.'];
+                       'skincare.', 'haircare.', 'exercise.', 'exerciseVideos.', 'courses.', 'dietPlan.', 'dashboard.'];
           var isBackup = Object.keys(data).some(function (k) {
             return KNOWN.some(function (p) { return k.indexOf(p) === 0; });
           });

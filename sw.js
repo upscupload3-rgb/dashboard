@@ -4,10 +4,10 @@
    - Google Fonts: saved copy first (they never change).
    - Everything else (Supabase sync, YouTube) is left alone: never cached.
    Bump VERSION when the list of files changes. */
-var VERSION = 'dash-v10';
+var VERSION = 'dash-v11';
 var CORE = [
   './', 'index.html', 'calendar.html', 'tasks.html', 'weight-loss-tracker.html', 'diet-plan.html',
-  'Daily_Exercise.html', 'Tracker_Habit.html', 'skincare.html', 'exam-tracker.html', 'courses.html',
+  'Daily_Exercise.html', 'Tracker_Habit.html', 'skincare.html', 'haircare.html', 'exam-tracker.html', 'courses.html',
   'medication.html', 'money.html', 'profile.html', 'nav.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'
 ];

@@ -275,13 +275,14 @@
   function pk(id){ var o=opt(id); return '<span class="pk">'+o.short+(o.doc?'<span class="chip own">doctor</span>':'')+'</span>'; }
   var CIRC='①②③④⑤';
   function renderPickers(){
-    $('pickers').innerHTML=SLOTS.map(function(s){
+    var list=SLOTS.filter(function(s){ return ['O','P','P2','Q'].indexOf(s.id)<0; }); // hair products are chosen on the Hair Care page
+    $('pickers').innerHTML=list.map(function(s){
       var n=num(s.id), o=s.opts[n-1];
       var ctl=s.opts.length<2 ? '<div class="one">'+CIRC[0]+' '+o.html+'</div>'
         : '<select id="pk-'+s.id+'" data-slot="'+s.id+'">'+s.opts.map(function(x,i){ return '<option value="'+(i+1)+'"'+(i+1===n?' selected':'')+'>'+CIRC[i]+' '+x.text+'</option>'; }).join('')+'</select>'+(o.text.length>46?'<div class="pn">'+o.html+'</div>':'');
       return '<div class="pk-row"><label'+(s.opts.length>1?' for="pk-'+s.id+'"':'')+'>'+s.label+'</label><div>'+ctl+'</div></div>';
     }).join('');
-    var changed=SLOTS.filter(function(s){ return num(s.id)!==1; }).length;
+    var changed=list.filter(function(s){ return num(s.id)!==1; }).length;
     $('pickSum').textContent=changed? changed+' changed from ①' : 'using ① everywhere';
   }
   $('pickers').addEventListener('change',function(e){
@@ -321,9 +322,8 @@
     L.push(P('Moisturise','E','A thin, pea-to-coin sized layer within 2–3 minutes of washing, while skin is still a little damp.'));
     L.push(P('Sunscreen',spf,'Two finger-lengths on face, neck and ears, 15 minutes before going out. <b>Never skip this.</b>'));
     L.push(P('Day lip balm','K','One coat.'));
-    if(odd&&use('P2')) L.push(P('Scalp serum, only while dandruff is visible','P2','A few drops directly on a dry scalp, massaged in.'));
     L.push(S('Deo, brush teeth, black coffee'));
-    if(sun) L.push(S('Grooming: beard and hair','Hair colour only every 4–6 weeks, on a Sunday morning. If you colour today, skip tonight\'s hair-growth step.'));
+    if(sun) L.push(S('Grooming: beard and hair','Hair colour only every 4–6 weeks, on a Sunday morning; tick it on the <a href="haircare.html">Hair Care page</a>.'));
     out.push({id:'am',t:'Morning, after the run',w:'8:00 – 9:00 AM',L:L});
 
     out.push({id:'day',t:'During the day',w:'after meals · 5:15 PM',L:[
@@ -378,10 +378,8 @@
     L.push(ua?S('No deo tonight','It\'s an underarm-serum night. Use deo in the morning only.','off'):S('Deo'));
     out.push({id:'body',t:'Body',w:'evening shower',L:L});
 
-    out.push({id:'hair',t:'Hair',w:'after the evening shower',L:[
-      P('Anti-dandruff shampoo, 2–3 times a week','P','Leave the lather on 3–5 minutes, then rinse. Shampoo before the hair-growth step, not after: that one must stay on for 4 hours.'),
-      P('Hair growth','O','The prescribed dose (usually 1 ml) on a <b>dry</b> scalp, parting the hair in sections. Wash hands after. Don\'t wash hair for 4 hours. Skip it on hair-colour day.'),
-      P('Supplement','Q','1 tablet a day after a meal, or as prescribed.')]});
+    out.push({id:'hair',t:'Hair',w:'see Hair Care',L:[
+      S('Follow today\'s hair steps','Wash days, scalp serum, the nightly hair-growth step and the supplement are on the <a href="haircare.html">Hair Care page</a>.')]});
     return out;
   }
   function tonight(I){

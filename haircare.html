@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Hair Care</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#faf8f3; --ink:#23222e; --muted:#76757f; --line:#e7e3da; --card:#fff;
+    --accent:#8a5a2e; --accent-soft:#f5ebdf; --accent-ink:#6b4320;
+    --sun:#c9962e; --sun-soft:#fbf1d9; --cool:#3E6E94; --cool-soft:#e1e9f0;
+    --warn:#c0444a; --warn-soft:#fbeaea; --ok:#3f7d57; --ok-soft:#e6f3ec;
+    --shadow:0 1px 2px rgba(35,34,46,.05),0 10px 26px rgba(35,34,46,.07);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:"Inter",system-ui,sans-serif;line-height:1.5}
+  .wrap{max-width:980px;margin:0 auto;padding:24px 18px 64px}
+
+  .head{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 24px;box-shadow:var(--shadow);position:relative;overflow:hidden;margin-bottom:18px}
+  .kicker{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+  .head h1{font-family:"Fraunces",serif;font-weight:700;font-size:clamp(24px,5vw,34px);margin:4px 0 8px}
+  .head p{margin:0;color:var(--muted);font-size:14px;max-width:640px}
+  .head .strip{position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--accent),#e8a13a)}
+  .phase-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:14px;font-size:13px}
+  .phase-row label{font-weight:600;color:var(--muted)}
+  .phase-row input{font:inherit;border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:#fff}
+  .pill{font-weight:700;font-size:12px;background:var(--accent-soft);color:var(--accent-ink);border-radius:999px;padding:4px 12px}
+
+  h2.sec{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:26px 2px 10px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:16px 18px;margin-bottom:14px}
+  .callout{border-radius:14px;padding:13px 16px;font-size:13.5px;margin-bottom:14px}
+  .callout.warn{background:var(--warn-soft);color:#7a2a2f}
+  .callout.info{background:var(--cool-soft);color:#28547a}
+  .callout.sun{background:var(--sun-soft);color:#6f520d}
+
+  .today{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+  .today b{font-family:"Fraunces",serif;font-size:17px}
+  .today span{font-size:12px;color:var(--muted);font-weight:600}
+  .block{border-top:1px solid var(--line);padding:12px 0}
+  .block:first-of-type{border-top:none}
+  .block-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+  .block-h .t{font-family:"Fraunces",serif;font-weight:600;font-size:16px}
+  .block-h .when{font-size:11.5px;font-weight:600;color:var(--muted)}
+  .done{margin-left:auto;display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;font-weight:700;color:var(--muted);user-select:none}
+  .done input{accent-color:var(--accent);width:16px;height:16px;cursor:pointer}
+  ol.steps{margin:0;padding:0;list-style:none;counter-reset:s}
+  ol.steps li{counter-increment:s;display:grid;grid-template-columns:26px 1fr;gap:6px;padding:7px 0;font-size:13.5px;border-top:1px dashed var(--line)}
+  ol.steps li:first-child{border-top:none}
+  ol.steps li:before{content:counter(s);width:22px;height:22px;border-radius:7px;background:var(--accent-soft);color:var(--accent-ink);font-weight:700;font-size:12px;display:grid;place-items:center}
+  ol.steps b{font-weight:600}
+  ol.steps small{display:block;color:var(--muted);font-size:12px}
+
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:7px 8px;border-bottom:1px solid var(--line)}
+  td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  td.pr{white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums}
+  .scroll{overflow-x:auto}
+
+  .phases{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+  .ph{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff}
+  .ph.now{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+  .ph .n{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-ink)}
+  .ph h3{font-family:"Fraunces",serif;font-size:16px;margin:2px 0 6px}
+  .ph ul{margin:0;padding-left:17px;font-size:13px}
+  .ph li{margin:4px 0}
+  table.wk tr.now td{background:var(--accent-soft)}
+  table.wk td:first-child{white-space:nowrap}
+
+  ul.plain{margin:0;padding-left:18px;font-size:13.5px} ul.plain li{margin:5px 0}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .rule{display:grid;grid-template-columns:130px 1fr;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:13px}
+  .rule:first-child{border-top:none}
+  .rule b{font-weight:600}
+  .verdict{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:2px 9px;margin-right:6px}
+  .v-ok{background:var(--ok-soft);color:var(--ok)} .v-wait{background:var(--sun-soft);color:#8a6410} .v-skip{background:var(--warn-soft);color:var(--warn)}
+  .foot{font-size:12px;color:var(--muted);margin-top:22px}
+  .foot a{color:var(--accent-ink)}
+  @media (max-width:700px){.two{grid-template-columns:1fr}.rule{grid-template-columns:1fr;gap:2px}}
+  .chip{display:inline-block;font-size:10.5px;font-weight:700;border-radius:999px;padding:1px 8px;margin-left:4px;vertical-align:middle}
+  .chip.own{background:var(--ok-soft);color:var(--ok)} .chip.sug{background:var(--accent-soft);color:var(--accent-ink)} .chip.exp{background:var(--warn-soft);color:var(--warn)}
+  .pickrow-top{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .pbtn{font:inherit;font-size:12.5px;font-weight:600;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 13px;cursor:pointer}
+  .pbtn:hover{background:#f6f4ee}
+  .pk-row{display:grid;grid-template-columns:150px 1fr;gap:6px 12px;padding:9px 0;border-top:1px solid var(--line);align-items:start}
+  .pk-row:first-of-type{border-top:none}
+  .pk-row label{font-size:13px;font-weight:600;padding-top:6px}
+  .pk-row select{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:10px;padding:7px 9px;background:#fff;width:100%}
+  .pk-row .pn{grid-column:2;font-size:12px;color:var(--muted);margin-top:-2px}
+  .pk{font-weight:600;color:var(--accent-ink)}
+  #warns .w{border-radius:12px;padding:10px 14px;font-size:13px;margin-top:10px}
+  #warns .w.bad{background:var(--warn-soft);color:#7a2a2f} #warns .w.caution{background:var(--sun-soft);color:#6f520d}
+  @media (max-width:640px){.pk-row{grid-template-columns:1fr}.pk-row .pn{grid-column:1}
+    .card.scroll{padding:14px 10px}
+    .card.scroll th{padding:6px 5px;letter-spacing:.04em}
+    .card.scroll table{font-size:12px}
+    .card.scroll td{padding:8px 5px}}
+
+  .startrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-bottom:8px}
+  .startrow label{font-weight:600;color:var(--ink);display:flex;gap:8px;align-items:center}
+  .startrow input{font:inherit;border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:#fff}
+  .startrow b{color:var(--ink)}
+  ol.steps li.off b{color:var(--muted)} ol.steps li.off:before{background:#eeece6;color:var(--muted)}
+  ol.steps .chip{margin-left:6px} ol.steps a{color:var(--accent-ink)}
+  details.sec-d{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);margin-bottom:12px;scroll-margin-top:110px}
+  details.sec-d>summary{cursor:pointer;list-style:none;padding:14px 18px;font-family:"Fraunces",serif;font-weight:700;font-size:17px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+  details.sec-d>summary::-webkit-details-marker{display:none}
+  details.sec-d>summary:after{content:"+";font-family:"Inter",sans-serif;color:var(--accent);font-size:20px;line-height:1}
+  details.sec-d[open]>summary:after{content:"–"}
+  details.sec-d>summary .sm{margin-left:auto;font:500 12px "Inter",sans-serif;color:var(--muted)}
+  .in{padding:0 18px 16px;font-size:13.5px} .in p{margin:8px 0} .in h3{font-family:"Fraunces",serif;font-size:16px;margin:18px 0 6px}
+  .in ol.num{margin:0;padding-left:22px} .in ol.num>li{margin:6px 0} .in ol.num ul{padding-left:18px;margin:4px 0}
+  .in td{min-width:96px} .in tr.now td{background:var(--accent-soft)}
+  .jump{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+  .jump a{font-size:12.5px;font-weight:600;color:var(--accent-ink);background:var(--accent-soft);border-radius:999px;padding:5px 12px;text-decoration:none}
+  .one{font-size:13px;padding:6px 0}
+  .pvnote{background:#fff7e6;border:1px solid #f1d9a6;color:#7a5410;border-radius:12px;padding:10px 14px;font-size:13.5px;margin-bottom:16px}
+  .tm{font-style:normal;font-size:11.5px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;margin-right:4px}
+  .nb{font-weight:600;color:var(--warn)}
+  ol.steps li.prep{background:var(--sun-soft);border-radius:10px;padding:8px 10px;border-top:none;margin-top:6px}
+  .in p+ul.plain,.in p+ol.num{margin-top:4px} .in ul.plain ul{padding-left:18px;margin:4px 0}
+  .head ul.plain{color:var(--muted);font-size:14px;max-width:640px;margin-top:4px}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f6b5e">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script src="nav.js"></script>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="head">
+    <div class="kicker">Growth · Scalp · Styling</div>
+    <h1>Hair Care, Growth &amp; Styling — Final Plan</h1>
+    <p>This plan is built for short, straight hair, with three aims: less hair fall, more growth, and a dandruff-free scalp. It works the same way as the skincare plan:</p>
+<ul class="plain"><li><b>The plan is fixed.</b> Only the product changes.</li><li><b>Each step lists products from ① best to the last fallback.</b> Use ①. If you don't have it, use ②, and so on.</li><li>Products marked <i>(doctor)</i> are prescribed. <b>The prescription comes first</b>, and every home remedy here only supports it. Nothing in this plan replaces Morr F.</li></ul>
+    <div class="phase-row"><span class="pill" id="todayPill">Today</span></div>
+    <div class="strip"></div>
+  </div>
+
+  <div class="callout info"><b>What to expect:</b> hair grows in three phases (Anagen = growing, Catagen = transition, Telogen = resting and shedding), and one cycle takes months. <b>Any treatment, medical or natural, needs at least 3–6 months to show.</b> Sticking with the routine matters more than any single remedy.</div>
+  <nav class="jump" aria-label="Sections"><a href="#products">Your products</a><a href="#week">Week</a><a href="#recipes">Recipes</a><a href="#plan">Full plan</a><a href="#food">Nutrition</a><a href="#stack">Supplements</a><a href="#never">Never do</a><a href="#rules">Rules</a><a href="#options">All options</a><a href="#items">Every item</a><a href="#doctor">Doctor visit</a></nav>
+
+  <h2 class="sec">Today's routine</h2>
+  <div class="card">
+    <div class="today"><b id="todayLabel">Today</b><span id="todayCount"></span></div>
+    <div class="startrow"><label>Plan start <input type="date" id="startIn"></label><span id="startTxt"></span></div>
+    <div class="startrow" id="colourRow" style="display:none"><label><input type="checkbox" id="colourIn"> I'm colouring my hair today</label></div>
+    <div id="blocks"></div>
+  </div>
+
+  <h2 class="sec">Your products</h2>
+  <details class="sec-d" id="products"><summary>Choose what you have<span class="sm" id="pickSum"></span></summary><div class="in">
+    <div id="pickers"></div>
+  </div></details>
+
+  <h2 class="sec">The plan</h2>
+  <details class="sec-d" id="week" open><summary>📅 Fixed weekly schedule</summary><div class="in" id="sec-week">
+<div class="scroll"><table><thead><tr><th>Day</th><th>Morning (before or after the run)</th><th>Wash and rinse</th><th>Night</th></tr></thead><tbody><tr><td><b>Mon</b></td><td>Scalp serum (P2)*</td><td>—</td><td>Dry massage + Morr F</td></tr><tr><td><b>Tue</b></td><td><b>Scalp oil (S) + massage</b> before the run</td><td><b>Ketoconazole (P) + neem/hibiscus rinse</b></td><td>Dry massage + Morr F</td></tr><tr><td><b>Wed</b></td><td>Scalp serum (P2)*</td><td>—</td><td>Dry massage + Morr F</td></tr><tr><td><b>Thu</b></td><td>—</td><td>—</td><td>Dry massage + Morr F</td></tr><tr><td><b>Fri</b></td><td><b>Scalp oil (S) + massage</b> before the run. Scalp serum (P2)* after the wash</td><td><b>Ketoconazole (P) + rice-water rinse</b></td><td>Dry massage + Morr F</td></tr><tr><td><b>Sat</b></td><td>—</td><td>—</td><td>Dry massage + Morr F</td></tr><tr><td><b>Sun</b></td><td><b>Weekly mask</b> (rotation) after the run · Grooming</td><td><b>Gentle wash (P3) + green tea rinse</b></td><td>Dry massage + Morr F</td></tr></tbody></table></div>
+<p>* Only while dandruff is visible.</p>
+<h3>Monthly</h3>
+<div class="scroll"><table><thead><tr><th>What</th><th>How often</th><th>Rule</th></tr></thead><tbody><tr><td><b>Mask rotation</b></td><td>Week 1 egg → Week 2 methi → Week 3 Ayurvedic → Week 4 onion, then repeat</td><td>One mask a week, only on Sunday</td></tr><tr><td><b>Hair colour</b></td><td>Every 4–6 weeks, Sunday morning</td><td>No mask that Sunday. Skip Morr F that night</td></tr><tr><td><b>Progress photos</b></td><td>1st of every month</td><td>Same light, same spot, same angles: front, top, crown, both temples. Dry, unstyled hair</td></tr><tr><td><b>Hair-fall count</b></td><td>1st of every month</td><td>Count the hairs lost in one Sunday wash. Fewer than 100 a day is normal</td></tr><tr><td><b>Blood test</b></td><td>Before adding any new supplement; then every 6 months</td><td>See the nutrition section</td></tr></tbody></table></div>
+</div></details>
+  <details class="sec-d" id="options"><summary>Part 1 — Product options for each step (① best → last resort)</summary><div class="in" id="sec-options">
+<h3>Scalp treatment</h3>
+<div class="scroll"><table><thead><tr><th>Step</th><th>①</th><th>②</th><th>③</th><th>④</th></tr></thead><tbody><tr><td><b>O. Hair growth (every night)</b></td><td>Morr F 5% (Minoxidil 5% + Finasteride 0.1%) <i>(doctor)</i></td><td>Plain Minoxidil 5%, only until Morr F is refilled</td><td>—</td><td>—</td></tr><tr><td><b>S. Scalp oil (Tue, Fri, before the wash)</b></td><td>Rosemary oil 5 drops + peppermint 2 drops + lavender 2 drops in 2 tbsp <b>coconut oil</b>. Rosemary has the best evidence: in one trial it matched 2% minoxidil after 6 months, with less itching</td><td>The same essential oils in <b>castor oil</b> mixed 1:1 with coconut oil (rosemary + castor showed good results in newer studies)</td><td><b>Bhringraj oil</b>, or curry-leaf-infused coconut oil (recipe below)</td><td>Plain coconut oil, which penetrates the hair shaft and reduces protein loss during washing</td></tr><tr><td><b>P2. Scalp serum</b> (Mon, Wed, Fri mornings, while dandruff is visible)</td><td>De-Construct Anti-Dandruff Scalp Serum</td><td>Aloe vera gel (Ghritkumari) on the scalp for 30 minutes before a wash</td><td>Skip</td><td>—</td></tr></tbody></table></div>
+<h3>Washing</h3>
+<div class="scroll"><table><thead><tr><th>Step</th><th>①</th><th>②</th><th>③</th></tr></thead><tbody><tr><td><b>P. Anti-dandruff shampoo</b> (Tue, Fri)</td><td>Ketoconazole 2% (antifungal)</td><td>Ciclopirox (antifungal)</td><td>Zinc pyrithione (antifungal + antibacterial)</td></tr><tr><td><b>P3. Gentle wash</b> (Sun, after the mask)</td><td>Homemade reetha + shikakai + amla wash (recipe below). Reetha's saponins clean without stripping the scalp; shikakai's mild pH reduces tangling</td><td>Zinc pyrithione shampoo</td><td>Ketoconazole shampoo</td></tr><tr><td><b>Z. Final rinse after the wash</b></td><td><b>Tue:</b> neem + hibiscus rinse (antifungal, helps dandruff)</td><td><b>Fri:</b> rice-water rinse (smooths and adds shine; conditions only, doesn't grow hair)</td><td><b>Sun:</b> green tea rinse (EGCG). Can stand in on any day if you're out of the others</td></tr></tbody></table></div>
+<h3>Weekly mask (Sunday, rotating every 4 weeks)</h3>
+<div class="scroll"><table><thead><tr><th>Week</th><th>① Best</th><th>② If not</th><th>③ Else</th></tr></thead><tbody><tr><td><b>Week 1: protein</b></td><td>Egg mask: egg + olive oil + honey</td><td>Methi paste (protein + nicotinic acid)</td><td>Coconut oil pre-wash, 1 hour</td></tr><tr><td><b>Week 2: strength</b></td><td>Methi (fenugreek) + aloe vera paste</td><td>Egg mask</td><td>Amla + aloe paste</td></tr><tr><td><b>Week 3: Ayurvedic</b></td><td>Amla + bhringraj + hibiscus powder mask, with optional jatamansi, haritaki, arjun bark and tulsi</td><td>Hibiscus flowers + aloe paste</td><td>Curry-leaf oil, 1 hour</td></tr><tr><td><b>Week 4: sulphur</b></td><td>Onion juice, 15 minutes</td><td>Garlic juice diluted 1:1 with coconut oil, <b>10 minutes at most</b></td><td>Neem paste + aloe</td></tr></tbody></table></div>
+<h3>Styling (from the styling report)</h3>
+<div class="scroll"><table><thead><tr><th>Step</th><th>①</th><th>②</th><th>③</th><th>④</th><th>⑤</th></tr></thead><tbody><tr><td><b>ST1. Daily office styling</b></td><td><b>Dapr Advanced Hair Pomade</b>: water-based, flexible hold, wet or matte look, cleanest ingredients, washes out easily</td><td>Arata Styling Hair Cream with Niacinamide: medium hold, humidity-resistant, no alcohol or silicone</td><td>Men Deserve Natural Finish Clay Wax: matte</td><td>Hair Wax with Beeswax, Kaolin, Bhringraj, Amla, Licorice, Almond Oil and Vit E: matte, medium hold, Ayurvedic</td><td>Gatsby Hair Fiber Clay: strong hold, adds volume, keratin + B5</td></tr><tr><td><b>ST2. Textured or matte look (some days)</b></td><td>Gatsby Moving Rubber Grunge Mat: strong hold, can be restyled</td><td>Gatsby Moving Rubber Extreme Mat: stronger</td><td>Arata Volumizing Sea Salt Spray: soft hold, matte, beachy</td><td>Schwarzkopf Osis+ Thrill Fibre Gum: definition and shine, controls frizz</td><td>—</td></tr><tr><td><b>ST3. Glossy or slicked-back look (2–3 times a week at most)</b></td><td>Gatsby Fiber Pomade: glossy</td><td>Dapr Pomade on damp hair</td><td>Arata Strong Hold Gel: ⚠️ contains a sulphate and the MCI/MI preservatives (common allergy triggers), so not for daily use</td><td>Hair Gel with Aloe, Hibiscus, Caffeine, Collagen, Licorice, Gotu Kola, Ginseng: strong hold, high shine</td><td>—</td></tr><tr><td><b>ST4. Events and travel days only</b></td><td>Got2b Glued Blasting Freeze: extreme 72-hour hold, vegan</td><td>Gatsby Set &amp; Keep: extreme hold, but alcohol-heavy and drying</td><td>Got2b Glued Spiking Wax: for spikes and faux-hawks</td><td>—</td><td>—</td></tr><tr><td><b>Not for your hair</b></td><td>OSiS+ Curl Jam is made for curly hair. Keep it only if your hair ever turns wavy</td><td>—</td><td>—</td><td>—</td><td>—</td></tr></tbody></table></div>
+<h3>Supplements and drinks</h3>
+<div class="scroll"><table><thead><tr><th>Step</th><th>①</th><th>②</th></tr></thead><tbody><tr><td><b>Q. Hair supplement</b></td><td>Keraglo Eva <i>(doctor)</i></td><td>—</td></tr><tr><td><b>MJ. Morning powder</b></td><td>Mojo Powder: 2 tbsp in warm <b>almond milk</b></td><td>The same in warm <b>oat milk</b></td></tr><tr><td><b>CL. Collagen</b></td><td>Your collagen product, split into two doses</td><td>—</td></tr><tr><td><b>GE. Golden Elixir</b></td><td>Golden Elixir, twice a day</td><td>—</td></tr><tr><td><b>SJ. Super juice</b></td><td>2 amla + 1 beetroot + ginger + curry leaves</td><td>2 amla on their own (for Vitamin C)</td></tr><tr><td><b>AS. Stress control</b> (only with your doctor's OK)</td><td>Ashwagandha (lowers cortisol, which drives stress shedding)</td><td>Tulsi tea, 1 cup</td></tr><tr><td><b>GT. Green tea</b></td><td>1–2 cups a day, between meals</td><td>—</td></tr></tbody></table></div>
+</div></details>
+<details class="sec-d" id="plan"><summary>Part 2 — The fixed plan</summary><div class="in" id="sec-plan">
+<h3>⏰ Daily hair and nutrition timeline</h3>
+<div class="scroll"><table><thead><tr><th>Time</th><th>What</th><th>Exactly how</th></tr></thead><tbody><tr><td><b>6:20 AM</b> (Tue, Fri only)</td><td><b>Scalp oil (S) with a 5–10 minute massage</b></td><td>Part the hair and drop oil along each part. Massage with your fingertips, not nails, in small circles from the front hairline to the crown and back of the head. Then go for your run; the oil stays on until the wash.</td></tr><tr><td><b>7:45 AM</b> (after the run)</td><td><b>Mojo Powder (MJ)</b> on an empty stomach</td><td>2 tbsp stirred into one cup of warm (not boiling) almond or oat milk. Wait 30 minutes before breakfast.</td></tr><tr><td><b>8:00 AM</b></td><td><b>Hair wash</b> (Tue, Fri, Sun): see the wash routine</td><td>—</td></tr><tr><td><b>8:15 AM</b></td><td><b>Breakfast + collagen dose 1 (CL) + Super juice (SJ)</b></td><td>Half your daily collagen with breakfast. The juice's amla provides the Vitamin C your body needs to build collagen. Include protein (eggs, paneer, sprouts).</td></tr><tr><td><b>8:30 AM</b></td><td><b>Style (ST1)</b></td><td>See the styling routine.</td></tr><tr><td><b>8:30 AM</b> (Mon, Wed, Fri)</td><td><b>Scalp serum (P2)</b>, only while dandruff is visible</td><td>A few drops on a dry scalp, massaged in.</td></tr><tr><td><b>11:00 AM</b></td><td><b>Golden Elixir dose 1 (GE)</b></td><td>With a small snack if the label says to take it with food.</td></tr><tr><td><b>1:00 PM</b></td><td><b>Lunch + Keraglo Eva (Q)</b></td><td>1 tablet after the meal. Add an iron food and a Vitamin C food together (dal or spinach with lemon or tomato).</td></tr><tr><td><b>4:00 PM</b></td><td><b>Green tea (GT)</b></td><td>1 cup, at least an hour away from iron-rich meals, because tea reduces iron absorption.</td></tr><tr><td><b>5:00 PM</b></td><td><b>Golden Elixir dose 2 (GE)</b></td><td>—</td></tr><tr><td><b>7:30 PM</b></td><td><b>Dinner + collagen dose 2 (CL)</b></td><td>The second half of your collagen keeps amino acids available overnight.</td></tr><tr><td><b>9:30 PM</b></td><td><b>Dry scalp massage, 5 minutes</b>, then <b>Morr F (O)</b></td><td>Massage with fingertips and no oil, which increases blood flow. Then apply 1 ml of Morr F (or the prescribed dose) on a <b>dry</b> scalp in sections. Wash your hands. Don't wash your hair for 4 hours.</td></tr><tr><td><b>10:00 PM</b></td><td><b>Ashwagandha (AS)</b>, only if your doctor approves</td><td>Dose per the label, after dinner.</td></tr></tbody></table></div>
+<p><b>Why oil only twice a week:</b> Morr F works best on a clean, dry scalp. Oil left on the scalp at night blocks it. So oil goes on in the <b>morning before a wash</b>, and the <b>daily massage at night is dry</b>. That way you still get a scalp massage every day.</p>
+<h3>🚿 Wash routine (Tuesday, Friday, Sunday, after the run)</h3>
+<ol class="num"><li><b>Wet your hair with lukewarm water, never hot.</b> Hot water dries the scalp and worsens dandruff.</li><li><b>Shampoo the scalp only.</b><ul><li><b>Tue and Fri:</b> use P (ketoconazole). Use a coin-sized amount, massage it into the scalp for 1 minute, then <b>leave the lather on for 3–5 minutes</b>. This contact time is what kills the dandruff fungus.</li><li><b>Sun:</b> use P3, the gentle wash.</li><li>Keep shampoo off your face, especially on Saturday and Sunday, around the skincare peel.</li></ul></li><li><b>Rinse well</b>, for at least 1 minute.</li><li><b>Final rinse (Z):</b> pour slowly over the scalp and massage for 1 minute.<ul><li><b>Tue:</b> neem + hibiscus. Leave it in.</li><li><b>Fri:</b> rice water. Leave 5 minutes, then rinse with plain water.</li><li><b>Sun:</b> green tea. Leave it in.</li></ul></li><li><b>Dry gently.</b> Press water out with a soft towel or old cotton T-shirt. <b>Don't rub.</b> Wet hair breaks easily.</li><li><b>Comb with a wide-tooth comb</b> once the hair is towel-dried. Don't brush wet hair.</li><li><b>Blow-dryer:</b> only on the cool or low setting, 15 cm from the hair. Air-drying is better.</li></ol>
+<h3>💇 Styling routine (every office day)</h3>
+<ol class="num"><li><b>Amount:</b> pea-sized for short hair. Add more only if needed.</li><li><b>Rub it between your palms</b> until it's warm and almost invisible.</li><li><b>Apply to the hair, not the scalp.</b> Work from back to front, through the lengths. Product on the scalp blocks Morr F at night.</li><li><b>Choose your look:</b><ul><li><b>Matte office look:</b> dry hair.</li><li><b>Slick or wet look:</b> slightly damp hair.</li></ul></li><li><b>Shape with your fingers or a comb.</b></li><li><b>On event days only:</b> finish with ST4. Hold the spray 25–30 cm away and keep it off the scalp.</li><li><b>On non-wash days:</b> before Morr F at night, rinse the product out with plain water (Dapr is water-based and rinses out easily), then let the scalp dry completely.</li></ol>
+<h3>🛡️ Protecting your hair (every day)</h3>
+<ol class="num"><li><b>No tight styles:</b> no tight caps, bands or helmets worn for hours. Constant pulling causes traction hair loss.</li><li><b>Sun and pollution:</b> wear a cap or scarf for long outdoor stretches, like travel or trips.</li><li><b>Heat:</b> cool blow-drying only. No straighteners.</li><li><b>Chemicals:</b> colour every 4–6 weeks (Sunday morning, from the skincare plan). <b>No straightening or perming.</b></li><li><b>Handle gently:</b> no towel-rubbing, no pulling at tangles, no scratching the scalp. Scratching breaks hair.</li></ol>
+</div></details>
+<details class="sec-d" id="recipes"><summary>🥣 Recipes</summary><div class="in" id="sec-recipes">
+<p><b>Scalp oil (S):</b></p>
+<ul class="plain"><li>2 tbsp coconut oil (or coconut + castor mixed 1:1)</li><li>5 drops rosemary essential oil</li><li>2 drops peppermint</li><li>2 drops lavender</li><li>Mix in a small bowl and warm it slightly. <b>Never put essential oils on the scalp undiluted.</b></li></ul>
+<p><b>Curry-leaf oil (S ③, Mask Week 3 ③):</b></p>
+<ul class="plain"><li>Heat 100 ml coconut oil with 15 curry leaves and 1 tsp methi seeds on low until the leaves turn crisp, about 5 minutes.</li><li>Cool, strain, and store in a glass bottle.</li><li><i>Its reputation for darkening hair is traditional, not proven.</i></li></ul>
+<p><b>Egg mask (Week 1):</b></p>
+<ul class="plain"><li>1 egg + 1 tbsp olive oil + 1 tsp honey, whisked.</li><li>Apply to the scalp and hair and leave 20 minutes.</li><li><b>Rinse with cool water.</b> Hot water cooks the egg into the hair.</li></ul>
+<p><b>Methi + aloe (Week 2):</b></p>
+<ul class="plain"><li>Soak 2 tbsp methi seeds overnight and grind into a paste.</li><li>Add 2 tbsp aloe vera gel. Leave 30 minutes.</li></ul>
+<p><b>Ayurvedic powder mask (Week 3):</b></p>
+<ul class="plain"><li>1 tbsp amla powder + 1 tbsp bhringraj powder + 1 tbsp hibiscus powder.</li><li>Optional: ½ tsp each of jatamansi, haritaki, arjun bark and tulsi powder.</li><li>Mix with aloe gel or cooled green tea into a paste. Leave 30 minutes.</li><li><i>Evidence for these is mostly traditional.</i></li></ul>
+<p><b>Onion juice (Week 4):</b></p>
+<ul class="plain"><li>Grate 1 onion and squeeze out the juice through a cloth, about 2 tbsp.</li><li>Dab it on the scalp with cotton and leave <b>15 minutes at most</b>.</li><li>Patch-test behind the ear first.</li><li><i>Note: the only study was on alopecia areata (patchy hair loss), not pattern hair loss. It may calm itch and dandruff, but it doesn't rebuild hair or regrow follicles.</i></li></ul>
+<p><b>Garlic juice (Week 4 ②):</b></p>
+<ul class="plain"><li>1 tsp garlic juice + 1 tsp coconut oil.</li><li><b>10 minutes at most.</b> Undiluted garlic can burn the scalp.</li></ul>
+<p><b>Reetha + shikakai + amla wash (P3):</b></p>
+<ul class="plain"><li>Soak 5 reetha + 5 shikakai pods + 1 tbsp amla powder overnight in 500 ml water.</li><li>Boil for 10 minutes, cool, then crush and strain.</li><li>Use like shampoo. It stings the eyes, so keep them closed.</li><li>Refrigerate and use within 3 days.</li></ul>
+<p><b>Neem + hibiscus rinse (Tue):</b></p>
+<ul class="plain"><li>Boil 15 neem leaves + 3–4 hibiscus flowers (or 1 tbsp hibiscus powder) in 1 litre of water for 10 minutes.</li><li>Cool and strain. Use within 2 days.</li></ul>
+<p><b>Rice-water rinse (Fri):</b></p>
+<ul class="plain"><li>Rinse ½ cup of rice, then soak it in 2 cups of water for 30 minutes and strain.</li><li>Use it fresh, the same day.</li></ul>
+<p><b>Green tea rinse (Sun):</b></p>
+<ul class="plain"><li>Steep 2 tea bags in 500 ml hot water. Cool completely.</li></ul>
+<p><b>Lemon (from the ingredient list):</b></p>
+<ul class="plain"><li>At most <b>once a month</b>: 1 tsp lemon juice in 1 litre of water as a final rinse.</li><li><b>Skip it completely</b> if your scalp is itchy, cut or irritated from minoxidil. Never apply it undiluted.</li></ul>
+<p><b>Super juice (SJ):</b></p>
+<ul class="plain"><li>2 amla + 1 small beetroot + a 1-inch piece of ginger + 10 curry leaves + 1 cup water.</li><li>Blend, strain if you like, and drink fresh with breakfast.</li><li>What each ingredient does:<ul><li><b>Amla:</b> Vitamin C, for collagen and for absorbing iron.</li><li><b>Beetroot:</b> iron and folate, for healthy blood and oxygen delivery. "Blood purification" isn't a real medical process.</li><li><b>Ginger:</b> anti-inflammatory.</li><li><b>Curry leaves:</b> beta-carotene. The hair-darkening claim is traditional.</li></ul></li><li><i>Treat it as good nutrition, not a cure.</i></li></ul>
+</div></details>
+<details class="sec-d" id="food"><summary>🍽️ Nutrition (the internal foundation)</summary><div class="in" id="sec-food">
+<p>Hair is made of <b>keratin, a protein</b>, so protein comes first. <i>(Several notes say "collagen" builds hair; it doesn't. Collagen supports the skin around the follicle.)</i></p>
+<div class="scroll"><table><thead><tr><th>Nutrient</th><th>Evidence for hair</th><th>Eat daily</th><th>Note</th></tr></thead><tbody><tr><td><b>Protein</b></td><td>Foundation</td><td>Eggs, chicken, fish (salmon), paneer, dal, soy, curd. Include protein at every meal</td><td>—</td></tr><tr><td><b>Iron</b></td><td>✅ <b>Strongest.</b> The most common nutritional cause of hair loss</td><td>Fish, poultry, red meat, spinach, broccoli, legumes</td><td>Eat with Vitamin C. Keep tea and coffee at least an hour away from iron meals. <b>Ferritin target: about 70 ng/mL.</b> A lab's "normal" of 15–30 can still be too low for hair</td></tr><tr><td><b>Vitamin C</b></td><td>✅ Strong, mainly because it boosts iron absorption</td><td>Amla, oranges, tomatoes, kiwi, guava</td><td>Doesn't grow hair directly</td></tr><tr><td><b>Vitamin D</b></td><td>✅ Strong. Helps start the growth (anagen) phase</td><td>Fatty fish (salmon, sardines), egg yolks, fortified milk and yogurt, mushrooms; 15 minutes of morning sun</td><td>Supplementing helps only if you're deficient</td></tr><tr><td><b>Zinc</b></td><td>Moderate</td><td>Oysters, pork, nuts, soybeans, pumpkin seeds</td><td>⚠️ <b>Too much causes hair loss</b>, as does too much selenium</td></tr><tr><td><b>Omega-3</b></td><td>Reduces scalp inflammation</td><td>1 tbsp ground flaxseed daily, walnuts, fatty fish twice a week</td><td>—</td></tr><tr><td><b>Vitamin A</b></td><td>Weak</td><td>Eggs, fish, green vegetables</td><td>⚠️ <b>Food only.</b> It builds up in the body, and excess causes hair loss</td></tr><tr><td><b>Biotin (B7)</b></td><td>Weakest. Deficiency is rare</td><td>Eggs, salmon, meat, sweet potato</td><td>⚠️ <b>No separate biotin supplement</b> unless a test shows a deficiency. It also distorts thyroid and heart lab results</td></tr></tbody></table></div>
+<p><b>Lifestyle:</b></p>
+<ul class="plain"><li>Limit sugar and processed food. They drive inflammation and insulin spikes, which upset the hormone balance hair depends on.</li><li>Drink 2.5–3 litres of water a day.</li><li>Sleep 7–8 hours.</li><li>Manage stress (ashwagandha or tulsi, exercise). High cortisol causes stress shedding (telogen effluvium).</li></ul>
+<h3>🩸 Blood test — before adding any supplement, then every 6 months</h3>
+<ul class="plain"><li><b>Tests:</b> CBC, <b>ferritin</b>, Vitamin D, Vitamin B12, zinc, thyroid (TSH).</li><li><b>Stop all biotin-containing products for 3 days before the test</b> and tell the lab. Keraglo-type supplements, and possibly Mojo Powder, usually contain biotin; check the labels. Biotin gives false thyroid and heart results.</li><li>If you ever lose weight quickly or take GLP-1 medicines like semaglutide (Ozempic, Wegovy), test sooner. Rapid weight loss is a known trigger for hair fall, through iron, zinc, Vitamin D and biotin running low.</li></ul>
+</div></details>
+<details class="sec-d" id="stack"><summary>💊 Supplement stack — rules</summary><div class="in" id="sec-stack">
+<ol class="num"><li><b>Read the labels of Mojo Powder, Golden Elixir and Keraglo Eva, and add them up.</b> All three may contain biotin, zinc and Vitamin A, so you could double-dose without realising. Daily upper limits for adults: <b>zinc 40 mg</b>, <b>Vitamin A 3,000 mcg (10,000 IU)</b>. Show all the labels to your doctor once.</li><li><b>Mojo Powder:</b> it's a brand name, not an ingredient list. Check that it actually contains useful amounts of zinc, biotin or herbs.</li><li><b>Collagen:</b> split the dose. The first half goes with a Vitamin C source (the super juice). Collagen gives you building blocks, not antioxidants. The antioxidant effect comes from the Vitamin C taken with it.</li><li><b>Golden Elixir:</b> twice daily, every day. If it contains turmeric (curcumin) or ginger, it really is anti-inflammatory. <b>Treat its claims to "balance pH" and "reverse grey hair" sceptically:</b> the body controls its own pH, and greying is driven by age and genes.</li><li><b>Ashwagandha:</b> only after your doctor approves, especially if you take thyroid or other medicines.</li><li><b>No extra biotin, zinc or Vitamin A pills</b> on top of these unless a blood test shows you need them.</li></ol>
+</div></details>
+<details class="sec-d" id="never"><summary>❌ Never do these</summary><div class="in" id="sec-never">
+<div class="scroll"><table><thead><tr><th>Item</th><th>Why</th></tr></thead><tbody><tr><td>Oil on the scalp before Morr F at night</td><td>Blocks absorption. Oil goes on only in the morning before a wash</td></tr><tr><td>Essential oils undiluted</td><td>Burns and irritation</td></tr><tr><td>Lemon juice undiluted, or on an irritated scalp</td><td>Acidic: irritates and dries</td></tr><tr><td>Garlic juice undiluted or left on more than 10 minutes</td><td>Can burn the scalp</td></tr><tr><td>Hot water, towel-rubbing, brushing wet hair</td><td>Breakage and dryness</td></tr><tr><td>Tight caps, bands or hairstyles for hours</td><td>Traction hair loss</td></tr><tr><td>Straightening, perming, colouring more often than every 4–6 weeks</td><td>Weakens hair</td></tr><tr><td>Extreme-hold sprays (Got2b, Gatsby Set &amp; Keep) daily</td><td>Alcohol-heavy and drying. Events only</td></tr><tr><td>Arata Strong Hold Gel daily</td><td>Contains a sulphate and the MCI/MI allergen preservatives</td></tr><tr><td>Styling product on the scalp</td><td>Builds up and blocks Morr F</td></tr><tr><td>Biotin, zinc or Vitamin A megadoses</td><td>Excess zinc and Vitamin A cause hair loss; biotin distorts lab tests</td></tr><tr><td>Expecting onion juice to regrow pattern hair loss</td><td>Its only evidence is for alopecia areata</td></tr><tr><td>Expecting rice water to grow hair</td><td>It only conditions the strands</td></tr><tr><td>Replacing Morr F with rosemary oil</td><td>Rosemary supports the treatment; it doesn't replace the prescription</td></tr><tr><td>Judging results before 3 months</td><td>The growth cycle is slow</td></tr></tbody></table></div>
+</div></details>
+<details class="sec-d" id="rules"><summary>⚠️ Rules</summary><div class="in" id="sec-rules">
+<ol class="num"><li><b>Morr F every night, no matter what.</b> Everything else is support.</li><li><b>One mask a week, on Sunday only.</b></li><li><b>Patch-test every new remedy</b> (onion, garlic, essential oils, powders) behind the ear 24 hours before using it.</li><li><b>If your scalp burns, flakes badly or gets red:</b> stop the oils, masks and rinses for a week. Keep only the shampoo and Morr F. If it continues, see your dermatologist.</li><li><b>Hair colour day:</b> no mask, no oil, and skip Morr F that night.</li><li><b>See your dermatologist</b> if hair fall is sudden, patchy, more than about 100 hairs a day for over 2 months, or no better after 6 months on this plan.</li></ol>
+</div></details>
+<details class="sec-d" id="items"><summary>Part 3 — Every item from your notes, and where it went</summary><div class="in" id="sec-items">
+<h3>From "Comprehensive Hair Growth Routine"</h3>
+<div class="scroll"><table><thead><tr><th>Item</th><th>Where it is</th></tr></thead><tbody><tr><td>Diet: biotin, zinc, iron, protein, omega-3</td><td>Nutrition table</td></tr><tr><td>Protein: eggs, salmon, chicken</td><td>Nutrition: protein</td></tr><tr><td>Omega-3: flaxseeds, fatty fish</td><td>Nutrition: omega-3</td></tr><tr><td>Biotin supplement only if deficient</td><td>Nutrition; supplement rule 6</td></tr><tr><td>Daily scalp massage, 5–10 minutes</td><td>Nightly dry massage + Tue/Fri oil massage</td></tr><tr><td>Rosemary, peppermint, lavender in a carrier oil</td><td>Scalp oil (S) ① and recipe</td></tr><tr><td>Rosemary vs minoxidil evidence and caveat</td><td>S ① note; Never list (don't replace Morr F)</td></tr><tr><td>Rosemary + castor / lavender studies</td><td>S ②</td></tr><tr><td>Gentle handling, no tight styles, minimal heat and chemicals</td><td>Protecting your hair</td></tr><tr><td>Sun and pollution protection (hat, scarf)</td><td>Protecting your hair, step 2</td></tr><tr><td>Egg mask (protein + olive oil + honey)</td><td>Mask Week 1</td></tr><tr><td>Onion juice and its correction</td><td>Mask Week 4 + note</td></tr><tr><td>Green tea (EGCG)</td><td>GT drink; green tea rinse (Sun)</td></tr><tr><td>Fenugreek</td><td>Mask Week 2; curry-leaf oil</td></tr><tr><td>Limit sugar and processed food, hydrate</td><td>Lifestyle</td></tr><tr><td>Neem/hibiscus rinse</td><td>Tuesday rinse</td></tr><tr><td>Rice water (conditions only)</td><td>Friday rinse; Never list</td></tr><tr><td>Patience: growth cycle, 3–6 months</td><td>Intro; rules; monthly photos</td></tr><tr><td>Super juice (amla, beetroot, ginger, curry leaves) and its corrections</td><td>SJ + recipe</td></tr></tbody></table></div>
+<h3>From "Nutritional Building Blocks"</h3>
+<div class="scroll"><table><thead><tr><th>Item</th><th>Where it is</th></tr></thead><tbody><tr><td>Iron, including ferritin around 70 and at-risk groups</td><td>Nutrition: iron; blood test</td></tr><tr><td>Iron foods: fish, poultry, spinach, broccoli, red meat, legumes</td><td>Nutrition: iron</td></tr><tr><td>Vitamin C as an iron-absorption booster; oranges, tomatoes, kiwi</td><td>Nutrition: Vitamin C; lunch pairing</td></tr><tr><td>Vitamin D: fatty fish, egg yolk, fortified milk, mushrooms</td><td>Nutrition: Vitamin D</td></tr><tr><td>Zinc, its foods and the excess warning</td><td>Nutrition: zinc; supplement rule 1</td></tr><tr><td>Vitamin A: food only, toxic in excess</td><td>Nutrition; Never list</td></tr><tr><td>Biotin: weak evidence, lab interference</td><td>Nutrition; blood test</td></tr><tr><td>GLP-1 / rapid weight loss trigger</td><td>Blood test section</td></tr><tr><td>Test before supplementing</td><td>Blood test section; supplement rule 6</td></tr><tr><td>Evidence ranking</td><td>"Evidence for hair" column</td></tr></tbody></table></div>
+<h3>From "Internal Supplement Routine"</h3>
+<div class="scroll"><table><thead><tr><th>Item</th><th>Where it is</th></tr></thead><tbody><tr><td>Mojo Powder, 2 tbsp, warm almond/oat milk, empty stomach</td><td>MJ; 7:45 AM</td></tr><tr><td>Check the Mojo Powder label</td><td>Supplement rule 2</td></tr><tr><td>Collagen split dose, breakfast + evening</td><td>CL; 8:15 AM and 7:30 PM</td></tr><tr><td>Vitamin C with the morning collagen</td><td>Super juice at breakfast; supplement rule 3</td></tr><tr><td>Collagen isn't an antioxidant</td><td>Supplement rule 3</td></tr><tr><td>Golden Elixir twice daily</td><td>GE; 11 AM and 5 PM</td></tr><tr><td>Anti-inflammatory (turmeric, ginger)</td><td>Supplement rule 4</td></tr><tr><td>Vitamin A caution across all sources</td><td>Supplement rule 1</td></tr><tr><td>pH and grey-hair claims are doubtful</td><td>Supplement rule 4</td></tr><tr><td>Overall timing synergy</td><td>Daily timeline</td></tr></tbody></table></div>
+<h3>From "Natural &amp; Ayurvedic Ingredients"</h3>
+<div class="scroll"><table><thead><tr><th>Item</th><th>Where it is</th></tr></thead><tbody><tr><td>Amla</td><td>Super juice; Week 3 mask; reetha wash</td></tr><tr><td>Bhringraj</td><td>S ③ oil; Week 3 mask</td></tr><tr><td>Onion juice</td><td>Week 4 mask</td></tr><tr><td>Hibiscus (gudhal)</td><td>Tuesday rinse; Week 3 mask</td></tr><tr><td>Garlic juice</td><td>Week 4 ②, diluted</td></tr><tr><td>Jatamansi</td><td>Week 3 mask (optional)</td></tr><tr><td>Arjun bark</td><td>Week 3 mask (optional)</td></tr><tr><td>Reetha</td><td>Gentle wash P3 ①</td></tr><tr><td>Shikakai</td><td>Gentle wash P3 ①</td></tr><tr><td>Neem leaves</td><td>Tuesday rinse; Week 4 ③</td></tr><tr><td>Fenugreek seeds</td><td>Week 2 mask; curry-leaf oil</td></tr><tr><td>Haritaki</td><td>Week 3 mask (optional)</td></tr><tr><td>Lemon juice, sparingly</td><td>Monthly diluted rinse; Never list</td></tr><tr><td>Aloe vera</td><td>P2 ②; Week 2 mask; Week 3 base</td></tr><tr><td>Coconut oil</td><td>S carrier; S ④</td></tr><tr><td>Honey</td><td>Egg mask</td></tr><tr><td>Ghritkumari oil (the same as aloe vera)</td><td>P2 ② (aloe)</td></tr><tr><td>Curry leaves</td><td>Curry-leaf oil; super juice</td></tr><tr><td>Tulsi</td><td>AS ②; Week 3 mask (optional)</td></tr><tr><td>Ashwagandha</td><td>AS ①, with doctor's OK</td></tr></tbody></table></div>
+<h3>From the "Men's Hair Styling Products" report</h3>
+<div class="scroll"><table><thead><tr><th>Item</th><th>Where it is</th></tr></thead><tbody><tr><td>Gatsby Hair Fiber Clay</td><td>ST1 ⑤</td></tr><tr><td>Men Deserve Clay Wax</td><td>ST1 ③</td></tr><tr><td>Ayurvedic Hair Wax (beeswax, kaolin, bhringraj…)</td><td>ST1 ④</td></tr><tr><td>Gatsby Moving Rubber Grunge Mat</td><td>ST2 ①</td></tr><tr><td>Gatsby Moving Rubber Extreme Mat</td><td>ST2 ②</td></tr><tr><td>Dapr Advanced Hair Pomade (recommended)</td><td>ST1 ①</td></tr><tr><td>Gatsby Fiber Pomade</td><td>ST3 ①</td></tr><tr><td>Schwarzkopf Osis+ Thrill Fibre Gum</td><td>ST2 ④</td></tr><tr><td>Hair Gel (aloe, hibiscus, caffeine…)</td><td>ST3 ④</td></tr><tr><td>OSiS+ Curl Jam</td><td>"Not for your hair" (made for curls)</td></tr><tr><td>Arata Strong Hold Gel (sulphate + MCI/MI)</td><td>ST3 ③; Never list (daily)</td></tr><tr><td>Arata Sea Salt Spray</td><td>ST2 ③</td></tr><tr><td>Got2b Glued Blasting Freeze</td><td>ST4 ①</td></tr><tr><td>Gatsby Set &amp; Keep</td><td>ST4 ②</td></tr><tr><td>Arata Styling Cream with Niacinamide</td><td>ST1 ②</td></tr><tr><td>Got2b Glued Spiking Wax</td><td>ST4 ③</td></tr></tbody></table></div>
+<h3>From your skincare plan (hair section)</h3>
+<div class="scroll"><table><thead><tr><th>Item</th><th>Where it is</th></tr></thead><tbody><tr><td>Morr F every night, dry scalp, 4 hours without washing</td><td>O ①; 9:30 PM</td></tr><tr><td>Plain Minoxidil 5% as a fallback</td><td>O ②</td></tr><tr><td>Ketoconazole / ciclopirox / zinc pyrithione</td><td>P ①②③, Tue and Fri</td></tr><tr><td>De-Construct scalp serum, Mon/Wed/Fri</td><td>P2 ①</td></tr><tr><td>Keraglo Eva</td><td>Q ①, after lunch</td></tr><tr><td>Hair colour every 4–6 weeks, skip Morr F that night</td><td>Monthly; rule 5</td></tr><tr><td>No straightening or perming</td><td>Protecting your hair; Never list</td></tr><tr><td>Grooming on Sunday morning</td><td>Weekly table</td></tr></tbody></table></div>
+</div></details>
+<details class="sec-d" id="doctor"><summary>✅ To check with your doctor</summary><div class="in" id="sec-doctor">
+<ol class="num"><li><b>Keraglo Eva</b> is the women's formulation, so confirm it's the one intended for you.</li><li><b>Morr F dose</b>, since it contains finasteride.</li><li><b>Labels for Mojo Powder, Golden Elixir and Keraglo</b>, to make sure you're not doubling biotin, zinc or Vitamin A.</li><li><b>Ashwagandha</b> — is it OK with any medicines you take?</li><li><b>Blood test:</b> CBC, ferritin, Vitamin D, B12, zinc, TSH.</li></ol>
+</div></details>
+
+  <p class="foot"><i>General guidance, not medical advice.</i></p>
+</div>
+
+<script>
+(function(){
+  var DONE='haircare.done', PICKS='haircare.picks', START='haircare.start';
+  var SLOTS=[{"id": "O", "label": "Hair growth (every night)", "opts": [{"html": "Morr F 5% (Minoxidil 5% + Finasteride 0.1%) <i>(doctor)<\/i>", "short": "Morr F 5%", "doc": true}, {"html": "Plain Minoxidil 5%, only until Morr F is refilled", "short": "Plain Minoxidil 5% (only until Morr F is refilled)", "doc": false}]}, {"id": "S", "label": "Scalp oil (Tue, Fri, before the wash)", "opts": [{"html": "Rosemary oil 5 drops + peppermint 2 drops + lavender 2 drops in 2 tbsp <b>coconut oil<\/b>. Rosemary has the best evidence: in one trial it matched 2% minoxidil after 6 months, with less itching", "short": "Rosemary, peppermint and lavender in coconut oil", "doc": false}, {"html": "The same essential oils in <b>castor oil<\/b> mixed 1:1 with coconut oil (rosemary + castor showed good results in newer studies)", "short": "The same essential oils in castor + coconut oil 1:1", "doc": false}, {"html": "<b>Bhringraj oil<\/b>, or curry-leaf-infused coconut oil (recipe below)", "short": "Bhringraj oil or curry-leaf coconut oil", "doc": false}, {"html": "Plain coconut oil, which penetrates the hair shaft and reduces protein loss during washing", "short": "Plain coconut oil", "doc": false}]}, {"id": "P2", "label": "Scalp serum", "opts": [{"html": "De-Construct Anti-Dandruff Scalp Serum", "short": "De-Construct Anti-Dandruff Scalp Serum", "doc": false}, {"html": "Aloe vera gel (Ghritkumari) on the scalp for 30 minutes before a wash", "short": "Aloe vera gel", "doc": false}, {"html": "Skip", "short": "Skip", "doc": false}]}, {"id": "P", "label": "Anti-dandruff shampoo", "opts": [{"html": "Ketoconazole 2% (antifungal)", "short": "Ketoconazole 2%", "doc": false}, {"html": "Ciclopirox (antifungal)", "short": "Ciclopirox", "doc": false}, {"html": "Zinc pyrithione (antifungal + antibacterial)", "short": "Zinc pyrithione", "doc": false}]}, {"id": "P3", "label": "Gentle wash", "opts": [{"html": "Homemade reetha + shikakai + amla wash (recipe below). Reetha's saponins clean without stripping the scalp; shikakai's mild pH reduces tangling", "short": "Homemade reetha + shikakai + amla wash", "doc": false}, {"html": "Zinc pyrithione shampoo", "short": "Zinc pyrithione shampoo", "doc": false}, {"html": "Ketoconazole shampoo", "short": "Ketoconazole shampoo", "doc": false}]}, {"id": "M1", "label": "Sunday mask, week 1: protein", "opts": [{"html": "Egg mask: egg + olive oil + honey", "short": "Egg + olive oil + honey", "doc": false}, {"html": "Methi paste (protein + nicotinic acid)", "short": "Methi paste", "doc": false}, {"html": "Coconut oil pre-wash, 1 hour", "short": "Coconut oil", "doc": false}]}, {"id": "M2", "label": "Sunday mask, week 2: strength", "opts": [{"html": "Methi (fenugreek) + aloe vera paste", "short": "Methi + aloe vera paste", "doc": false}, {"html": "Egg mask", "short": "Egg mask", "doc": false}, {"html": "Amla + aloe paste", "short": "Amla + aloe paste", "doc": false}]}, {"id": "M3", "label": "Sunday mask, week 3: Ayurvedic", "opts": [{"html": "Amla + bhringraj + hibiscus powder mask, with optional jatamansi, haritaki, arjun bark and tulsi", "short": "Amla + bhringraj + hibiscus powder mask", "doc": false}, {"html": "Hibiscus flowers + aloe paste", "short": "Hibiscus flowers + aloe paste", "doc": false}, {"html": "Curry-leaf oil, 1 hour", "short": "Curry-leaf oil", "doc": false}]}, {"id": "M4", "label": "Sunday mask, week 4: sulphur", "opts": [{"html": "Onion juice, 15 minutes", "short": "Onion juice", "doc": false}, {"html": "Garlic juice diluted 1:1 with coconut oil, <b>10 minutes at most<\/b>", "short": "Garlic juice diluted 1:1 with coconut oil", "doc": false}, {"html": "Neem paste + aloe", "short": "Neem paste + aloe", "doc": false}]}, {"id": "ST1", "label": "Daily office styling", "opts": [{"html": "<b>Dapr Advanced Hair Pomade<\/b>: water-based, flexible hold, wet or matte look, cleanest ingredients, washes out easily", "short": "Dapr Advanced Hair Pomade", "doc": false}, {"html": "Arata Styling Hair Cream with Niacinamide: medium hold, humidity-resistant, no alcohol or silicone", "short": "Arata Styling Hair Cream with Niacinamide", "doc": false}, {"html": "Men Deserve Natural Finish Clay Wax: matte", "short": "Men Deserve Natural Finish Clay Wax", "doc": false}, {"html": "Hair Wax with Beeswax, Kaolin, Bhringraj, Amla, Licorice, Almond Oil and Vit E: matte, medium hold, Ayurvedic", "short": "Ayurvedic Hair Wax", "doc": false}, {"html": "Gatsby Hair Fiber Clay: strong hold, adds volume, keratin + B5", "short": "Gatsby Hair Fiber Clay", "doc": false}]}, {"id": "ST2", "label": "Textured or matte look (some days)", "opts": [{"html": "Gatsby Moving Rubber Grunge Mat: strong hold, can be restyled", "short": "Gatsby Moving Rubber Grunge Mat", "doc": false}, {"html": "Gatsby Moving Rubber Extreme Mat: stronger", "short": "Gatsby Moving Rubber Extreme Mat", "doc": false}, {"html": "Arata Volumizing Sea Salt Spray: soft hold, matte, beachy", "short": "Arata Volumizing Sea Salt Spray", "doc": false}, {"html": "Schwarzkopf Osis+ Thrill Fibre Gum: definition and shine, controls frizz", "short": "Schwarzkopf Osis+ Thrill Fibre Gum", "doc": false}]}, {"id": "ST3", "label": "Glossy or slicked-back look (2–3 times a week at most)", "opts": [{"html": "Gatsby Fiber Pomade: glossy", "short": "Gatsby Fiber Pomade", "doc": false}, {"html": "Dapr Pomade on damp hair", "short": "Dapr Pomade on damp hair", "doc": false}, {"html": "Arata Strong Hold Gel: ⚠️ contains a sulphate and the MCI/MI preservatives (common allergy triggers), so not for daily use", "short": "Arata Strong Hold Gel (not daily)", "doc": false}, {"html": "Hair Gel with Aloe, Hibiscus, Caffeine, Collagen, Licorice, Gotu Kola, Ginseng: strong hold, high shine", "short": "Hair Gel with Aloe, Hibiscus, Caffeine…", "doc": false}]}, {"id": "ST4", "label": "Events and travel days only", "opts": [{"html": "Got2b Glued Blasting Freeze: extreme 72-hour hold, vegan", "short": "Got2b Glued Blasting Freeze", "doc": false}, {"html": "Gatsby Set &amp; Keep: extreme hold, but alcohol-heavy and drying", "short": "Gatsby Set &amp; Keep", "doc": false}, {"html": "Got2b Glued Spiking Wax: for spikes and faux-hawks", "short": "Got2b Glued Spiking Wax", "doc": false}]}, {"id": "Q", "label": "Hair supplement", "opts": [{"html": "Keraglo Eva <i>(doctor)<\/i>", "short": "Keraglo Eva", "doc": true}]}, {"id": "MJ", "label": "Morning powder", "opts": [{"html": "Mojo Powder: 2 tbsp in warm <b>almond milk<\/b>", "short": "Mojo Powder, 2 tbsp in warm almond milk", "doc": false}, {"html": "The same in warm <b>oat milk<\/b>", "short": "Mojo Powder, 2 tbsp in warm oat milk", "doc": false}]}, {"id": "CL", "label": "Collagen", "opts": [{"html": "Your collagen product, split into two doses", "short": "Your collagen product", "doc": false}]}, {"id": "GE", "label": "Golden Elixir", "opts": [{"html": "Golden Elixir, twice a day", "short": "Golden Elixir", "doc": false}]}, {"id": "SJ", "label": "Super juice", "opts": [{"html": "2 amla + 1 beetroot + ginger + curry leaves", "short": "2 amla + 1 beetroot + ginger + curry leaves", "doc": false}, {"html": "2 amla on their own (for Vitamin C)", "short": "2 amla on their own", "doc": false}]}, {"id": "AS", "label": "Stress control", "opts": [{"html": "Ashwagandha (lowers cortisol, which drives stress shedding)", "short": "Ashwagandha", "doc": false}, {"html": "Tulsi tea, 1 cup", "short": "Tulsi tea", "doc": false}]}, {"id": "GT", "label": "Green tea", "opts": [{"html": "1–2 cups a day, between meals", "short": "1–2 cups a day", "doc": false}]}];
+  function $(id){ return document.getElementById(id); }
+  function get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  // Saves only when you tick, pick a product or set the start date. Never on open.
+  function set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+  function json(k){ try{ var v=JSON.parse(get(k)||'{}'); return v&&typeof v==='object'?v:{}; }catch(e){ return {}; } }
+  function key(d){ var z=function(n){return String(n).padStart(2,'0');}; return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate()); }
+
+  /* ---- products: number 1 is used unless you choose another ---- */
+  function slot(id){ for(var i=0;i<SLOTS.length;i++) if(SLOTS[i].id===id) return SLOTS[i]; }
+  function num(id){ var n=+json(PICKS)[id]||1; return n>=1&&n<=slot(id).opts.length?n:1; }
+  function opt(id){ return slot(id).opts[num(id)-1]; }
+  function pk(id){ var o=opt(id); return '<span class="pk">'+o.short+(o.doc?'<span class="chip own">doctor</span>':'')+'</span>'; }
+  var CIRC='①②③④⑤';
+  function renderPickers(){
+    $('pickers').innerHTML=SLOTS.map(function(s){
+      var n=num(s.id), o=s.opts[n-1];
+      var ctl=s.opts.length<2 ? '<div class="one">'+CIRC[0]+' '+o.html+'</div>'
+        : '<select id="pk-'+s.id+'" data-slot="'+s.id+'">'+s.opts.map(function(x,i){ return '<option value="'+(i+1)+'"'+(i+1===n?' selected':'')+'>'+CIRC[i]+' '+x.short+'</option>'; }).join('')+'</select><div class="pn">'+o.html+'</div>';
+      return '<div class="pk-row"><label'+(s.opts.length>1?' for="pk-'+s.id+'"':'')+'>'+s.label+'</label><div>'+ctl+'</div></div>';
+    }).join('');
+    var changed=SLOTS.filter(function(s){ return num(s.id)!==1; }).length;
+    $('pickSum').textContent=changed? changed+' changed from ①' : 'using ① everywhere';
+  }
+  $('pickers').addEventListener('change',function(e){
+    var id=e.target.getAttribute('data-slot'); if(!id) return;
+    var p=json(PICKS); if(+e.target.value===1) delete p[id]; else p[id]=+e.target.value;
+    set(PICKS,JSON.stringify(p)); renderPickers(); renderToday(); var n=$('pk-'+id); if(n) n.focus();
+  });
+
+  /* ---- today ---- */
+  var DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  var MASK=['protein','strength','Ayurvedic','sulphur'];
+  // Weeks run Monday to Sunday, counted from the week of the start date. The Sunday mask rotates every 4 weeks.
+  function info(d,colour){
+    var st=get(START), w=0, before=false;
+    if(/^\d{4}-\d\d-\d\d$/.test(st||'')){
+      var p=st.split('-'), s=new Date(+p[0],p[1]-1,+p[2]), t=new Date(d.getFullYear(),d.getMonth(),d.getDate());
+      if(t<s) before=true;
+      else { s.setDate(s.getDate()-(s.getDay()+6)%7); w=Math.floor(Math.round((t-s)/86400000)/7)+1; }
+    }
+    return {wd:d.getDay(), week:w, before:before, m:w?(w-1)%4+1:1, first:d.getDate()===1, firstSun:d.getDay()===0&&d.getDate()<=7, colour:!!colour&&d.getDay()===0};
+  }
+  function S(t,d,cls,w){ return '<li'+(cls?' class="'+cls+'"':'')+'><span>'+(w?'<i class="tm">'+w+'</i> ':'')+'<b>'+t+'</b>'+(d?'<small>'+d+'</small>':'')+'</span></li>'; }
+  function P(t,id,d,w){ return '<li><span>'+(w?'<i class="tm">'+w+'</i> ':'')+'<b>'+t+'</b> · '+pk(id)+(d?'<small>'+d+'</small>':'')+'</span></li>'; }
+  var REC=' <a href="#recipes">Recipe</a>';
+  // [minutes on, extra note] for each mask choice, from the plan's recipes
+  var MT={M1:['20 minutes, on the scalp and hair. <b>Rinse with cool water;</b> hot water cooks the egg.','30 minutes.','1 hour.'],
+          M2:['30 minutes.','20 minutes, on the scalp and hair. <b>Rinse with cool water;</b> hot water cooks the egg.','Mix into a paste and put it on before the wash.'],
+          M3:['30 minutes.','Mix into a paste and put it on before the wash.','1 hour.'],
+          M4:['Dab on the scalp with cotton. <b>15 minutes at most.</b> Patch-test behind the ear first.','<b>10 minutes at most.</b> Never undiluted: it can burn the scalp. Patch-test behind the ear first.','Mix into a paste and put it on before the wash.']};
+  function blocks(I){
+    var wd=I.wd, sun=wd===0, oil=wd===2||wd===5, wash=oil||sun, serum=wd===1||wd===3||wd===5, out=[], L, mid='M'+I.m;
+
+    if(oil) out.push({id:'oil',t:'Before the run',w:'6:20 AM',L:[
+      P('Scalp oil with a 5–10 minute massage','S','Part the hair and drop oil along each part. Fingertips, not nails, in small circles from the front hairline to the crown and back of the head. Leave it on until the wash.'+REC)]});
+
+    L=[P('Morning powder on an empty stomach','MJ','One cup, warm but not boiling. Wait 30 minutes before breakfast.','7:45'),
+       S('Breakfast with protein','Eggs, paneer or sprouts.','','8:15'),
+       P('Collagen, dose 1','CL','Half your daily collagen, with breakfast.','8:15'),
+       P('Super juice','SJ','With breakfast. Its Vitamin C helps your body use the collagen.'+(num('SJ')===1?REC:''),'8:15')];
+    out.push({id:'fuel',t:'Morning nutrition',w:'7:45 – 8:15 AM',L:L});
+
+    if(wash){
+      L=[];
+      if(sun){
+        if(I.colour) L.push(S('Hair colour day: no mask, no oil','Colour every 4–6 weeks at most. Skip Morr F tonight too.','off'));
+        else L.push(P('Mask, week '+I.m+' of 4: '+MASK[I.m-1],mid,MT[mid][num(mid)-1]+' Start it straight after the run, before the wash.'+REC));
+      }
+      if(wd===5&&num('P2')===2&&opt('P2')) L.push(P('Scalp gel, only while dandruff is visible','P2','On the scalp for 30 minutes before the wash.'));
+      L.push(S('Wet your hair with lukewarm water','Never hot: it dries the scalp and worsens dandruff.'));
+      if(oil) L.push(P('Shampoo the scalp only','P','Coin-sized amount. Massage for 1 minute, then <b>leave the lather on for 3–5 minutes</b>. Keep it off your face.'));
+      else L.push(P('Gentle wash, scalp only','P3',(num('P3')===1?'Stings the eyes, so keep them closed.'+REC+'. ':'')+'Keep it off your face, especially the day after the skincare peel.'));
+      L.push(S('Rinse well','At least 1 minute.'));
+      var alt=' If you\'re out of it, use the green tea rinse.';
+      L.push(wd===2?S('Final rinse: neem + hibiscus','Pour slowly over the scalp, massage 1 minute. <b>Leave it in.</b>'+alt+REC)
+        :wd===5?S('Final rinse: rice water','Pour slowly over the scalp, massage 1 minute. Leave 5 minutes, then <b>rinse with plain water.</b>'+alt+REC)
+        :S('Final rinse: green tea','Cooled completely. Pour slowly over the scalp, massage 1 minute. <b>Leave it in.</b>'+REC));
+      if(I.firstSun) L.push(S('Monthly hair-fall count','Count the hairs lost in this wash. Fewer than 100 a day is normal.'));
+      L.push(S('Press dry with a soft towel or old cotton T-shirt','Don\'t rub. Then use a wide-tooth comb; don\'t brush wet hair.'));
+      L.push(S('Air-dry if you can','Blow-dryer only on cool or low, 15 cm from the hair.'));
+      out.push({id:'wash',t:sun?'Mask and gentle wash':'Hair wash',w:sun?'after the run, about 8:00 AM':'8:00 AM',L:L});
+    }
+
+    L=[];
+    if(serum&&num('P2')===1) L.push(P('Scalp serum, only while dandruff is visible','P2','A few drops on a dry scalp, massaged in.'));
+    L.push(P('Style, on office days','ST1','Pea-sized. Rub between your palms until almost invisible, then work back to front through the <b>hair, not the scalp</b>. Dry hair for a matte look, slightly damp for a slick one.'));
+    L.push(S('Other looks','<b>Textured or matte, some days:</b> '+pk('ST2')+'. <b>Glossy or slicked back, 2–3 times a week at most:</b> '+pk('ST3')+'. <b>Events and travel only:</b> '+pk('ST4')+'; hold a spray 25–30 cm away, off the scalp.'));
+    if(sun) L.push(S('Grooming','Beard and hair, as in the skincare plan.'));
+    if(wd===6) L.push(S('Patch-test tomorrow\'s mask, if it\'s new to you','Behind the ear, 24 hours before: '+pk(mid)+'.'));
+    if(I.first) L.push(S('Monthly progress photos','Same light, spot and angles: front, top, crown, both temples. Dry, unstyled hair.'));
+    out.push({id:'style',t:'Scalp and styling',w:'8:30 AM',L:L});
+
+    out.push({id:'day',t:'During the day',w:'11:00 AM – 7:30 PM',L:[
+      P('Golden Elixir, dose 1','GE','With a small snack if the label says to take it with food.','11:00'),
+      P('Lunch, then the hair supplement','Q','1 tablet after the meal. Pair an iron food with a Vitamin C food: dal or spinach with lemon or tomato.','1:00'),
+      P('Green tea','GT','1 cup, at least an hour away from iron-rich meals.','4:00'),
+      P('Golden Elixir, dose 2','GE','','5:00'),
+      P('Dinner + collagen, dose 2','CL','The second half of your daily collagen.','7:30')]});
+
+    L=[];
+    if(!wash) L.push(S('Rinse out any styling product','Plain water, then let the scalp dry completely.'));
+    L.push(S('Dry scalp massage, 5 minutes','Fingertips, <b>no oil</b>. Oil at night blocks the hair-growth step.'));
+    if(I.colour) L.push(S('No Morr F tonight','You coloured your hair today.','off'));
+    else L.push(P('Hair growth','O','1 ml, or the prescribed dose, on a <b>dry</b> scalp in sections. Wash your hands. Don\'t wash your hair for 4 hours.'));
+    L.push(P('Stress control, <span class="nb">only if your doctor approves</span>','AS',num('AS')===1?'Dose per the label, after dinner.':'1 cup.','10:00'));
+    if(wd===1) L.push(S('Get tomorrow ready','Boil and cool the neem + hibiscus rinse (keeps 2 days).'+REC,'prep'));
+    if(wd===6){
+      var a=[], nm=mid;
+      if(num('P3')===1) a.push('soak the reetha, shikakai and amla overnight');
+      if((nm==='M2'&&num('M2')===1)||(nm==='M1'&&num('M1')===2)) a.push('soak 2 tbsp methi seeds overnight');
+      L.push(S('Get Sunday ready',(a.length?a.join('; ').replace(/^./,function(c){return c.toUpperCase();})+'. ':'')+'Tomorrow\'s mask: '+pk(nm)+'.'+REC,'prep'));
+    }
+    out.push({id:'night',t:'Night',w:'9:30 PM',L:L});
+    return out;
+  }
+  function headline(I){
+    return I.wd===0?(I.colour?'hair colour day, gentle wash':'mask (week '+I.m+': '+MASK[I.m-1]+') + gentle wash'):I.wd===2?'scalp oil, wash, neem + hibiscus rinse':I.wd===5?'scalp oil, wash, rice-water rinse':'no wash';
+  }
+  var shown='';
+  function done(){ var r=json(DONE); return r.date===key(new Date())?(r.state||{}):{}; }
+  function count(){ var b=document.querySelectorAll('[data-done]'), n=0; b.forEach(function(x){ if(x.checked) n++; }); $('todayCount').textContent=n+' of '+b.length+' done'; }
+  function renderToday(){
+    var now=new Date(), st=done(), I=info(now,st.colour); shown=key(now);
+    $('todayLabel').textContent=now.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
+    $('todayPill').textContent=DAYS[I.wd]+': '+headline(I);
+    $('colourRow').style.display=I.wd===0?'':'none'; $('colourIn').checked=I.colour;
+    $('blocks').innerHTML=blocks(I).map(function(b){
+      return '<div class="block"><div class="block-h"><span class="t">'+b.t+'</span><span class="when">'+b.w+'</span><label class="done"><input type="checkbox" data-done="'+b.id+'"'+(st[b.id]?' checked':'')+'> Done</label></div><ol class="steps">'+b.L.join('')+'</ol></div>';
+    }).join('');
+    count();
+    var inp=$('startIn'); if(document.activeElement!==inp) inp.value=get(START)||'';
+    $('startTxt').innerHTML= I.before?'Not started yet. Until then this shows week 1.' : !I.week?'Pick the day you start. It sets which Sunday mask is due.'
+      : '<b>Week '+I.week+'</b>: this Sunday\'s mask is '+MASK[I.m-1]+' ('+I.m+' of 4).';
+    document.querySelectorAll('#sec-week tbody tr').forEach(function(tr){ if(tr.cells.length===4) tr.classList.toggle('now',tr.cells[0].textContent.trim()===DAYS[I.wd].slice(0,3)); });
+  }
+  function mark(id,v){
+    var s=done(); // yesterday's ticks never count today
+    if(v) s[id]=true; else delete s[id];
+    set(DONE,JSON.stringify({date:key(new Date()),state:s}));
+  }
+  $('blocks').addEventListener('change',function(e){
+    if(!e.target.hasAttribute('data-done')) return;
+    mark(e.target.getAttribute('data-done'),e.target.checked);
+    if(shown!==key(new Date())) renderToday(); else count();
+  });
+  $('colourIn').addEventListener('change',function(e){ mark('colour',e.target.checked); renderToday(); });
+  $('startIn').addEventListener('change',function(e){ set(START,e.target.value||''); renderToday(); });
+  function openSec(id){ var d=$(id); if(d&&d.tagName==='DETAILS') d.open=true; }
+  document.addEventListener('click',function(e){ var a=e.target.closest('a[href^="#"]'); if(!a) return; e.preventDefault(); var id=a.getAttribute('href').slice(1); openSec(id); $(id).scrollIntoView(); });
+  function fresh(){ if(shown!==key(new Date())) renderToday(); }
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) fresh(); });
+  window.addEventListener('focus',fresh); setInterval(fresh,60000);
+  window.addEventListener('storage',function(){ renderPickers(); renderToday(); });
+  renderPickers(); renderToday();
+})();
+</script>
+</body>
+</html>
