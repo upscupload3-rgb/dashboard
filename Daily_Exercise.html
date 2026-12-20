@@ -879,7 +879,7 @@
   }
 
   /* ================= Today ================= */
-  const SESS={ m:{t:'Morning',sub:'Treadmill · from 6:00 am',ico:'&#127939;'}, e:{t:'Evening',sub:'Dumbbells and core · from 6:00 pm',ico:'&#127947;'} };
+  const SESS={ m:{t:'Morning',sub:'Treadmill · from 5:00 am',ico:'&#127939;'}, e:{t:'Evening',sub:'Dumbbells and core · from 6:00 pm',ico:'&#127947;'} };
   function readPos(){ try{ return JSON.parse(sessionStorage.getItem(POS)); }catch(e){ return null; } }
   function writePos(p){ try{ p? sessionStorage.setItem(POS,JSON.stringify(p)) : sessionStorage.removeItem(POS); }catch(e){} }
   function isDone(d,sess){ const l=readJ(LOG,{}); return !!(l[d]&&l[d][sess]); }

@@ -267,8 +267,8 @@
       <div class="plan-sec">
         <h3>Daily non-negotiables</h3>
         <ul>
-          <li><b>Sleep window:</b> 10:00 PM – 6:00 AM, protected.</li>
-          <li><b>Movement:</b> morning walk + strength, evening speed walks.</li>
+          <li><b>Sleep window:</b> 9:30 PM – 5:00 AM, protected.</li>
+          <li><b>Movement:</b> Workout 1 in the morning, Workout 2 from 6:00 PM.</li>
           <li><b>Deep work:</b> 1:30–5:30 PM study block, minimal distraction.</li>
           <li><b>Dinner:</b> one major meal — see the Diet Plan.</li>
         </ul>
@@ -367,35 +367,54 @@ function addHairHabits(list){
   }
 }
 
-// [group, name, time-label] — order here IS the display order: a straight
-// chronological run through the day, not grouped by category.
-const DEFAULT_HABITS = [
-  ['Fuel',  'Warm Lemon Water — 4–5 L',                                              'All day'],
-  ['Fuel',  'Clean diet — no sugar, fried food or maida',                            'All day'],
-  ['Body',  'Morning walk/run',                                                      '6:30–7:30 AM'],
-  ['Body',  'Workout (your plan)',                                                   '7:30–8:00 AM'],
-  ['Fuel',  'Batch drink — curd 800g + sattu 120g + 2 whey',                         '8:00 AM'],
-  ['Care',  AM_SKIN, '8:00–8:30 AM'],
-  ['Care',  AM_HAIR, '8:00 AM'],
-  ['Fuel',  HAIR_FOOD, 'All day'],
-  ['Mind',  "Newspaper & Day's Schedule",                                            '8:30–10:00 AM'],
-  ['Fuel',  'Black coffee — no sugar, none after 3 PM',                              'Until 3 PM'],
-  ['Mind',  'Office work — FER/SER drafting',                                        '10:30 AM–1:00 PM'],
-  ['Mind',  'Study Block A — deep work',                                             '1:30–3:30 PM'],
-  ['Mind',  'Study Block B',                                                         '3:30–5:30 PM'],
-  ['Body',  'Evening speed walk',                                                    '6:00–6:45 PM'],
-  ['Body',  'Workout (your plan)',                                                   '6:45–7:15 PM'],
-  ['Fuel',  'Post-workout shake — 1 whey',                                           'After workout'],
-  ['Care',  PM_SKIN, '7:15–7:30 PM'],
-  ['Fuel',  'The one meal — dal, sabzi, soya, soup, salad (rice sometimes)',         '7:30–8:00 PM'],
-  ['Care',  'Supplements — D3, K2, Ca, Minoxidil, Hair Gummies, Multi-vitamin',      'With dinner'],
-  ['Fuel',  'Kitchen closed by 8 PM',                                                '8:00 PM'],
-  ['Body',  'Easy walk after dinner',                                                '8:00–8:45 PM'],
-  ['Mind',  'Study Block C',                                                         '8:45–10:00 PM'],
-  ['Care',  PM_HAIR, '9:30 PM'],
-  ['Care',  'Teeth brush ×2',                                                        'AM & PM'],
-  ['Care',  'Sleep by 10:00 PM (8 hrs)',                                             '10:00 PM'],
+// The daily schedule from December 2026 (up at 5 AM). Order here IS the display order.
+// [group, name, time, names this habit had before (its ticks carry over), fixed id if it is brand new]
+const PM_SHOWER = 'Shower + ' + PM_SKIN;
+const SCHEDULE = [
+  ['Care', 'Wake up at 5:00 AM',                                               '5:00 AM', [], 'h_wake'],
+  ['Body', 'Workout 1 — Morning',                                              '5:00–7:15 AM', ['Morning walk/run', 'Workout 1 — morning run']],
+  ['Fuel', 'Protein drink — curd 800g + sattu 120g + 2 whey',                  '7:45 AM', ['Batch drink — curd 800g + sattu 120g + 2 whey']],
+  ['Mind', 'Plan the day, Newspaper, Get Ready, Breakfast',                    '8:00–10:00 AM', ["Newspaper & Day's Schedule", 'Plan the day & newspaper']],
+  ['Fuel', 'Prepare vegetables for the day',                                   'Before 10 AM', [], 'h_veg'],
+  ['Care', AM_HAIR,                                                            'Before 10 AM', []],
+  ['Care', AM_SKIN,                                                            'Before 10 AM', []],
+  ['Mind', 'Office work — FER/SER drafting',                                   '10:30 AM–1:00 PM', []],
+  ['Fuel', 'Lunch',                                                            '1:00–1:30 PM', [], 'h_lunch'],
+  ['Mind', 'Study Block 1',                                                    '1:30–3:30 PM', ['Study Block A — deep work', 'Study Block 1 — deep work']],
+  ['Mind', 'Study Block 2',                                                    '3:30–5:30 PM', ['Study Block B']],
+  ['Mind', 'Leave From Office',                                                '5:30 PM', ['Evening sip'], 'h_sip'],
+  ['Body', 'Workout 2 — Evening',                                              '6:00–8:00 PM', ['Evening speed walk', 'Workout 2 — speed walk, run or weights']],
+  ['Fuel', 'Dinner — dal, sabzi, soya, soup, salad (rice sometimes)',          '8:00–8:30 PM', ['The one meal — dal, sabzi, soya, soup, salad (rice sometimes)']],
+  ['Fuel', 'Kitchen closed by 8:30 PM',                                        '8:30 PM', ['Kitchen closed by 8 PM']],
+  ['Fuel', 'Post-workout shake — 1 whey',                                      'After Workout 2', []],
+  ['Fuel', HAIR_FOOD,                                                          'All day', []],
+  ['Fuel', 'Clean diet — no sugar, fried food or maida',                       'All day', []],
+  ['Fuel', 'Warm Lemon Water — 4–5 L',                                         'All day', []],
+  ['Fuel', 'Black coffee — no sugar, none after 3 PM',                         'Until 3 PM', []],
+  ['Care', 'Supplements — D3, K2, Ca, Minoxidil, Hair Gummies, Multi-vitamin', 'With dinner', []],
+  ['Care', PM_SHOWER,                                                          '8:30–9:00 PM', [PM_SKIN]],
+  ['Care', PM_HAIR,                                                            '9:00–9:30 PM', []],
+  ['Care', 'Teeth brush ×2',                                                   'AM & PM', []],
+  ['Care', 'Sleep by 9:30 PM (7.5 hrs)',                                       '9:30 PM', ['Sleep by 10:00 PM (8 hrs)']],
 ];
+const DROPPED = ['Workout (your plan)', 'Easy walk after dinner', 'Study Block C'];
+const DEFAULT_HABITS = SCHEDULE.map(([g,n,t]) => [g,n,t]);
+
+// Move an existing list to the schedule above, once (ht:sched5am). A habit that stays keeps its id, so its ticks stay;
+// its reminder moves with its time. New ones count from the day they are added. Habits you added yourself go last.
+function applySchedule(list){
+  const t = new Date(), from = t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+  const left = list.filter(h => h && !DROPPED.includes(h.name)), out = [];
+  for (const [group, name, time, was, id] of SCHEDULE){
+    const i = left.findIndex(h => (id && h.id===id) || h.name===name || was.includes(h.name));
+    if (i < 0){ out.push({id: id || uid(), group, name, time, from}); continue; }
+    const h = left.splice(i,1)[0];
+    if (h.remind && h.remind===startTimeOf(h.time) && startTimeOf(time)) h.remind = startTimeOf(time);
+    h.name = name; h.time = time;
+    out.push(h);
+  }
+  return out.concat(left);
+}
 
 
 /* ---------- Plan & Rules: time allocation from habit time labels ---------- */
@@ -428,8 +447,8 @@ function categoryOf(h){
   if(/office/.test(n)) return 'Office Work';
   if(/study/.test(n)) return 'Study';
   if(h.group==='Care') return 'Grooming / Routine';
-  if(/dinner|breakfast|lunch|meal/.test(n)) return 'Meals';
   if(/newspaper|plan/.test(n)) return 'Planning';
+  if(/dinner|breakfast|lunch|meal/.test(n)) return 'Meals';
   return 'Other';
 }
 function fmtHrs(x){ return (Math.round(x*10)/10).toString().replace(/\.0$/,'')+' hr'+(x===1?'':'s'); }
@@ -477,7 +496,7 @@ async function loadHabits(){
     habits = DEFAULT_HABITS.map(([g,n,t]) => ({id:uid(), group:g, name:n, time:t}));
     await saveHabits();
   }
-  if (applyRenames(habits) || !(await Store.get('ht:hairAdded'))) saveRenamesAfterSync();
+  if (applyRenames(habits) || !(await Store.get('ht:hairAdded')) || !(await Store.get('ht:sched5am'))) saveRenamesAfterSync();
 }
 // Keep the new names (and add the hair habits) once this device has the latest cloud copy; saving earlier could
 // overwrite newer changes made on another device. Signed out: shown, but not saved.
@@ -489,13 +508,16 @@ function saveRenamesAfterSync(){
     if (editingId) return; // wait for an edit in progress
     clearInterval(t);
     try{
-      const list = JSON.parse(localStorage.getItem('ht:habits')||'[]');
+      let list = JSON.parse(localStorage.getItem('ht:habits')||'[]');
       if (!Array.isArray(list) || !list.length) return;
       const before = JSON.stringify(list);
       applyRenames(list);
       if (!localStorage.getItem('ht:hairAdded')){ addHairHabits(list); localStorage.setItem('ht:hairAdded', '1'); }
+      const move = !localStorage.getItem('ht:sched5am');
+      if (move) list = applySchedule(list);
       const after = JSON.stringify(list);
       if (after !== before){ localStorage.setItem('ht:habits', after); habits = list; renderGrid(); renderDerived(); }
+      if (move) localStorage.setItem('ht:sched5am', '1'); // only after the new list is saved
     }catch(e){}
   }, 500);
 }
