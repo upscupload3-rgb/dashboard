@@ -28,11 +28,11 @@
   var PAGES = [
     { file: 'index.html',                label: 'Home' },
     { file: 'calendar.html',             label: 'Calendar' },
-    { file: 'tasks.html',                label: 'Work To Do' },
+    { file: 'Tracker_Habit.html',        label: 'Habit Tracker' },
     { file: 'weight-loss-tracker.html',  label: 'Weight Loss' },
     { file: 'Daily_Exercise.html',       label: 'Exercise' },
+    { file: 'tasks.html',                label: 'Work To Do' },
     { file: 'diet-plan.html',            label: 'Diet Plan' },
-    { file: 'Tracker_Habit.html',        label: 'Habit Tracker' },
     { file: 'skincare.html',             label: 'Skincare' },
     { file: 'haircare.html',             label: 'Hair Care' },
     { file: 'exam-tracker.html',         label: 'Exam Ledger' },

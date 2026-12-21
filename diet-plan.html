@@ -63,7 +63,7 @@
   .pro{flex:0 0 auto;font-size:11px;font-weight:800;color:var(--pro-ink);background:var(--pro-soft);
     border:1px solid #f0e0ba;border-radius:999px;padding:1px 8px;white-space:nowrap;align-self:center}
 
-  .no-lunch{display:flex;align-items:center;gap:10px;padding:10px 16px;margin-bottom:14px;
+  .no-lunch{display:block;padding:10px 16px;margin-bottom:14px;
     background:#f2f0ea;border:1px dashed var(--line);border-radius:12px;color:var(--muted);
     font-size:12.5px;font-weight:600;justify-content:center}
 
@@ -123,6 +123,9 @@
     .startbadge{display:inline-block;margin:3px 0 0}}
 
   @media (max-width:520px){.targets{grid-template-columns:1fr}.head h1{font-size:22px}.fuel-cols{flex-direction:column;gap:14px}}
+  .fuel-col ul ul{margin:0 0 2px 18px;line-height:1.6}
+  .fuel-col.standard ul ul li:before{content:"–  ";color:var(--muted);font-weight:400}
+  table.rot{margin:6px 0 10px} table.rot td:first-child{font-weight:700;white-space:nowrap}
   .with{margin-top:12px;padding:9px 12px;border-radius:10px;background:#f5ebdf;color:#6b4320;font-size:13px;line-height:1.55}
   .with a{color:inherit}
 </style>
@@ -137,23 +140,23 @@
 <div class="wrap">
 
   <div class="head">
-    <div class="kicker">Week 1–2 ramp · 2 sips, 2 meals</div>
+    <div class="kicker">2 sips, 2 meals</div>
     <h1>Lean &amp; Defined — Diet &amp; Fitness Tracker</h1>
     <div class="journey">
       <span class="w" title="Your latest weigh-in from the Weight Loss page"><b id="dpNow">—</b><span id="dpNowLbl">kg now</span></span>
       <span class="arrow">→</span>
-      <span class="w"><b>74–75</b><span>kg target</span></span>
-      <span class="note">174 cm · ~0.6–0.7 kg/week</span>
+      <span class="w"><b>72–74</b><span>kg target</span></span>
+      <span class="note">174 cm · body fat under 10% · ~5½–7 months</span>
     </div>
     <div class="strip"></div>
   </div>
 
   <div class="targets">
-    <div class="target"><div class="k">Calories</div><div class="v" contenteditable="true">~2,150–2,250/day</div></div>
-    <div class="target protein"><div class="k">Protein</div><div class="v" contenteditable="true">~145 g/day</div></div>
-    <div class="target"><div class="k">Loss rate</div><div class="v" contenteditable="true">~0.6–0.7 kg/wk</div></div>
+    <div class="target"><div class="k">Calories</div><div class="v" contenteditable="true">~1,850/day</div></div>
+    <div class="target protein"><div class="k">Protein</div><div class="v" contenteditable="true">~140–146 g/day</div></div>
+    <div class="target"><div class="k">Timeline</div><div class="v" contenteditable="true">~5½–7 months</div></div>
   </div>
-  <p class="baseline">Week 1–2 baseline — rises as training ramps up (see table below)</p>
+  <p class="baseline">Hard training days: ~1,950 kcal. Update the timeline after the first month.</p>
 
   <div class="card" data-meal="sip1">
     <div class="meal-head">
@@ -162,12 +165,13 @@
       <span class="meal-time">7:45 AM, then office hours</span>
       <label class="done"><input type="checkbox" data-done="sip1"> Had it today</label>
     </div>
-    <div class="meal-sub" contenteditable="true">≈48g protein · ≈495 kcal</div>
+    <div class="meal-sub" contenteditable="true">≈53g protein · ≈640 kcal</div>
     <ul class="items">
       <li><span class="dot">●</span><span class="item" contenteditable="true">Curd — full 400g pack</span><span class="pro">~14 g</span></li>
       <li><span class="dot">●</span><span class="item" contenteditable="true">Sattu — 1 scoop (~34g)</span><span class="pro">~8 g</span></li>
       <li><span class="dot">●</span><span class="item" contenteditable="true">Whey protein, unflavoured — 1 scoop (~34g)</span><span class="pro">~26 g</span></li>
       <li><span class="dot">●</span><span class="item" contenteditable="true">Water to dilute + lemon &amp; black salt to taste</span></li>
+      <li><span class="dot">●</span><span class="item" contenteditable="true">Nuts and chia seeds, weighed — 15g nuts + 10g chia</span><span class="pro">~5 g</span></li>
     </ul>
     <div class="with"><b>Breakfast is your first glass of this</b>, for the protein. Sip the rest through office hours.<br><b>7:15 AM:</b> Mojo Powder on an empty stomach, 30 minutes before. <b>7:45 AM:</b> collagen dose 1 + super juice. <b>11:00 AM:</b> Golden Elixir dose 1.</div>
   </div>
@@ -179,11 +183,13 @@
       <span class="meal-time">1:00 PM</span>
       <label class="done"><input type="checkbox" data-done="meal1"> Eaten today</label>
     </div>
-    <div class="meal-sub" contenteditable="true">≈9g protein · ≈300 kcal</div>
+    <div class="meal-sub" contenteditable="true">≈16g protein · ≈420 kcal</div>
     <ul class="items">
-      <li><span class="dot">●</span><span class="item" contenteditable="true">Roti — 2</span></li>
+      <li><span class="dot">●</span><span class="item" contenteditable="true">Roti — 1</span></li>
       <li><span class="dot">●</span><span class="item" contenteditable="true">Sabji (light oil is fine here — zero-oil rule is dinner only)</span></li>
-      <li><span class="dot">●</span><span class="item" contenteditable="true">Salad</span></li>
+      <li><span class="dot">●</span><span class="item" contenteditable="true">Salad — cucumber, lemon, salt</span></li>
+      <li><span class="dot">●</span><span class="item" contenteditable="true">Curd — 200g bowl (or ~100g sprouts/chana)</span><span class="pro">+7–12 g</span></li>
+      <li><span class="dot">●</span><span class="item" contenteditable="true">Hard training or long-walk days: 1 extra roti</span></li>
     </ul>
     <div class="with"><b>After lunch:</b> Keraglo Eva, 1 tablet. Squeeze lemon on the salad or add tomato, to help absorb iron.<br><b>4:00 PM:</b> green tea, at least an hour away from iron-rich meals. <b>5:00 PM:</b> Golden Elixir dose 2.</div>
   </div>
@@ -191,17 +197,16 @@
   <div class="card" data-meal="sip2">
     <div class="meal-head">
       <div class="tag">S2</div>
-      <div class="meal-name">Evening Sip</div>
+      <div class="meal-name">Evening Sip: Pre-workout Drink</div>
       <span class="meal-time">5:30–6:00 PM</span>
       <label class="done"><input type="checkbox" data-done="sip2"> Had it today</label>
     </div>
-    <div class="meal-sub" contenteditable="true">≈19g protein · ≈370 kcal</div>
+    <div class="meal-sub" contenteditable="true">≈41g protein · ≈380 kcal</div>
     <ul class="items">
       <li><span class="dot">●</span><span class="item" contenteditable="true">Curd — separate 200g cup (not from the morning pack)</span><span class="pro">~7 g</span></li>
-      <li><span class="dot">●</span><span class="item" contenteditable="true">Boiled potato — 1 medium</span></li>
-      <li><span class="dot">●</span><span class="item" contenteditable="true">Tomato + small onion, chopped</span></li>
       <li><span class="dot">●</span><span class="item" contenteditable="true">Sattu — 1 scoop (~34g)</span><span class="pro">~8 g</span></li>
-      <li><span class="dot">●</span><span class="item" contenteditable="true">Water + jeera powder / black salt to taste</span></li>
+      <li><span class="dot">●</span><span class="item" contenteditable="true">Whey protein, unflavoured — 1 scoop (~34g)</span><span class="pro">~26 g</span></li>
+      <li><span class="dot">●</span><span class="item" contenteditable="true">Water + jeera powder &amp; black salt to taste</span></li>
     </ul>
   </div>
 
@@ -212,59 +217,51 @@
       <span class="meal-time">8:00–8:30 PM</span>
       <label class="done"><input type="checkbox" data-done="dinner"> Eaten today</label>
     </div>
-    <div class="meal-sub" contenteditable="true">≈71g protein · ≈850 kcal</div>
+    <div class="meal-sub" contenteditable="true">≈29–36g protein · ≈370–400 kcal</div>
     <ul class="items">
-      <li><span class="dot">●</span><span class="item" contenteditable="true">Dal — 40g dry, cooked without ghee</span><span class="pro">~10 g</span></li>
-      <li><span class="dot">●</span><span class="item" contenteditable="true">Soya chunks — 100g dry, boiled</span><span class="pro">~52 g</span></li>
-      <li><span class="dot">●</span><span class="item" contenteditable="true">Roti — 2</span></li>
-      <li><span class="dot">●</span><span class="item" contenteditable="true">Rice — 1 bowl (~50g dry / ~150g cooked)</span></li>
+      <li><span class="dot">●</span><span class="item" contenteditable="true">Steamed vegetables — 350–400g, weighed raw before steaming</span></li>
+      <li><span class="dot">●</span><span class="item" contenteditable="true">Base (~250g): broccoli, cauliflower, French beans, carrot, capsicum</span></li>
+      <li><span class="dot">●</span><span class="item" contenteditable="true">Add (~100–150g): mushrooms, zucchini or lauki, green peas, and spinach added in the last 2 minutes</span></li>
+      <li><span class="dot">●</span><span class="item" contenteditable="true">Dressing: salt, black pepper and lemon. Oregano or chilli flakes are fine.</span></li>
+      <li><span class="dot">●</span><span class="item" contenteditable="true">Protein on rotation — see the table below</span></li>
       <li><span class="dot">●</span><span class="item" contenteditable="true">Salad</span></li>
+      <li><span class="dot">●</span><span class="item" contenteditable="true">No masala gravy vegetables, no ghee, nothing else</span></li>
+      <li><span class="dot">●</span><span class="item" contenteditable="true">Hard training days: ½ katori of plain steamed rice is allowed</span></li>
     </ul>
+    <table class="ramp rot">
+      <thead><tr><th>Day</th><th>Protein</th><th>Dinner total</th></tr></thead>
+      <tbody>
+        <tr><td>Mon · Thu · Sat</td><td>Soya chunks, 50g dry, boiled (soak in hot water 10 min, squeeze well)</td><td>~36g · ~370 kcal</td></tr>
+        <tr><td>Tue · Fri</td><td>Tofu, 150g, steamed for the last 5–6 min</td><td>~30g · ~380 kcal</td></tr>
+        <tr><td>Wed · Sun</td><td>Low-fat paneer, 100g, steamed or dry-grilled for the last 5–6 min</td><td>~29g · ~400 kcal</td></tr>
+      </tbody>
+    </table>
     <div class="with"><b>With dinner:</b> collagen dose 2.</div>
   </div>
 
   <div class="daytotal">
-    <div><b id="totPro">~147 g</b><span id="totProLbl">Protein today</span></div>
-    <div><b id="totKcal">~2,015</b><span id="totKcalLbl">Kcal today</span></div>
-    <div><b id="totGap">~135–235</b><span id="totGapLbl">Kcal short of target</span></div>
+    <div><b id="totPro">~146 g</b><span id="totProLbl">Protein today</span></div>
+    <div><b id="totKcal">~1,840</b><span id="totKcalLbl">Kcal today</span></div>
+    <div><b id="totGap">On target</b><span id="totGapLbl">Kcal vs target</span></div>
   </div>
-  <p class="baseline">Gap closes naturally as portions grow with training — no new meals needed. If energy dips before then: dal 40g→50g dry, or a bigger rice bowl.</p>
+  <div class="card tcard">
+    <table class="ramp">
+      <thead><tr><th>Meal</th><th>Protein</th><th>kcal</th></tr></thead>
+      <tbody>
+        <tr><td>Breakfast sip</td><td>~53g</td><td>~640</td></tr>
+        <tr><td>Lunch</td><td>~16g</td><td>~420</td></tr>
+        <tr><td>Evening sip</td><td>~41g</td><td>~380</td></tr>
+        <tr><td>Dinner</td><td>~29–36g</td><td>~370–400</td></tr>
+        <tr class="start"><td><b>Total</b></td><td><b>~140–146g</b></td><td><b>~1,810–1,840</b></td></tr>
+        <tr><td>Hard days (+1 roti or ½ katori rice)</td><td></td><td>~1,950</td></tr>
+      </tbody>
+    </table>
+  </div>
   <div class="no-lunch">4 touchpoints a day — 2 sip-through drinks + 2 cooked meals. The shaded lines are from your <a href="haircare.html">Hair Care plan</a>; their calories and protein are not in the totals above.</div>
 
   <div class="monday-note">
     <span class="m-tag">Every morning</span>
     <p>Weigh in fasting, before food or drink, same time and same conditions. Log it when the bot asks at 7:30 AM.</p>
-  </div>
-
-  <div class="section-label">Training &amp; Calorie Ramp</div>
-  <div class="card tcard">
-    <p class="tnote"><b>You haven't started training yet — begin at Week 1–2.</b> Calories rise as the two rows below it kick in. Don't jump straight to full mileage.</p>
-    <table class="ramp">
-      <thead><tr><th>Weeks</th><th>Running</th><th>Dumbbells</th><th>Daily calories</th></tr></thead>
-      <tbody>
-        <tr class="start"><td>1–2 <span class="startbadge">start here</span></td><td contenteditable="true">3–4 km jog/walk mix, 6 days/wk</td><td contenteditable="true">Full-body, light weights, 3x/wk</td><td contenteditable="true">~2,150–2,250 kcal</td></tr>
-        <tr><td>3–4</td><td contenteditable="true">5–6 km continuous run, 6 days/wk</td><td contenteditable="true">Start the 6-day split below</td><td contenteditable="true">~2,350–2,450 kcal</td></tr>
-        <tr><td>5–6</td><td contenteditable="true">7–8 km run + 2–3 km evening walk</td><td contenteditable="true">Full split, real intensity</td><td contenteditable="true">~2,500–2,600 kcal</td></tr>
-        <tr><td>7+</td><td contenteditable="true">Full 8–10 km run + evening walk</td><td contenteditable="true">Full split, add weight monthly</td><td contenteditable="true">~2,550–2,750 kcal</td></tr>
-      </tbody>
-    </table>
-  </div>
-
-  <div class="section-label">Weekly Dumbbell Split</div>
-  <div class="card tcard">
-    <p class="tnote">Legs stay light — the daily running already loads them.</p>
-    <table class="ramp split">
-      <thead><tr><th>Day</th><th>Focus</th></tr></thead>
-      <tbody>
-        <tr><td>Mon</td><td contenteditable="true">Chest + Triceps</td></tr>
-        <tr><td>Tue</td><td contenteditable="true">Back + Biceps</td></tr>
-        <tr><td>Wed</td><td contenteditable="true">Shoulders + Abs</td></tr>
-        <tr><td>Thu</td><td contenteditable="true">Light legs/glutes — goblet squats, RDLs, walking lunges, calf raises</td></tr>
-        <tr><td>Fri</td><td contenteditable="true">Chest + Triceps (repeat, add weight)</td></tr>
-        <tr><td>Sat</td><td contenteditable="true">Back + Biceps (repeat, add weight)</td></tr>
-        <tr><td>Sun</td><td contenteditable="true">Shoulders + Abs + mobility/stretch</td></tr>
-      </tbody>
-    </table>
   </div>
 
   <div class="section-label">Fuel Rules</div>
@@ -276,18 +273,26 @@
           <li>Sugar — any form</li>
           <li>Fried food</li>
           <li>Maida / refined flour</li>
-          <li>Packaged &amp; processed</li>
+          <li>Packaged &amp; processed food</li>
           <li>Eating out · cheat meals</li>
+          <li>Masala gravy vegetables</li>
+          <li>No outside food. If it can't be avoided, eat only curd and steamed rice.</li>
         </ul>
       </div>
       <div class="fuel-col standard">
         <div class="col-title">✓ The Standard</div>
         <ul>
           <li>Protein first, every meal</li>
-          <li>Black coffee — no sugar</li>
-          <li>Dinner stays oil-free (dal/soya, no ghee)</li>
+          <li>Black coffee only, no sugar
+            <ul>
+              <li>Last cup by 2–3 PM</li>
+              <li>At least 1 hour away from the sattu drinks (coffee blocks iron absorption)</li>
+              <li>Maximum 3–4 cups a day</li>
+            </ul>
+          </li>
+          <li>Dinner stays oil-free: steamed vegetables + soya, tofu or paneer. No ghee, no masala.</li>
           <li>Kitchen closes 8:30 PM</li>
-          <li>Only water or black coffee after 8:30 PM</li>
+          <li>Only water after 8:30 PM</li>
         </ul>
       </div>
     </div>
@@ -296,12 +301,16 @@
   <div class="notes">
     <h3>Keep in mind</h3>
     <ul>
-      <li><span class="item" contenteditable="true">Get proper running shoes before starting. Sharp shin/knee pain = cut that week's distance, don't push through it.</span></li>
-      <li><span class="item" contenteditable="true">Keep both sip-drinks refrigerated or in an insulated flask — curd + protein sitting out for hours in Delhi heat can spoil. Pour small portions rather than leaving the full jug out all day.</span></li>
+      <li><span class="item" contenteditable="true">Get proper running shoes before starting. If you get sharp shin or knee pain, cut that week's distance. Don't push through it.</span></li>
+      <li><span class="item" contenteditable="true">Keep both sip drinks refrigerated or in an insulated flask — curd and protein left out for hours can spoil. Pour small portions rather than leaving the full jug out all day.</span></li>
       <li><span class="item" contenteditable="true">Lemon with sattu improves iron absorption from plant protein.</span></li>
-      <li><span class="item" contenteditable="true">No cheat meals until the target weight goal (74–75 kg) is reached.</span></li>
-      <li><span class="item" contenteditable="true">Weigh every morning — fasting, same time, same conditions — and log it when the bot asks at 7:30 AM.</span></li>
-      <li><span class="item" contenteditable="true">Stall 2–3 weeks → trim slightly. Strength/sleep dips → add food back, don't cut.</span></li>
+      <li><span class="item" contenteditable="true">No cheat meals until the target weight (72–74 kg) is reached.</span></li>
+      <li><span class="item" contenteditable="true">Weigh yourself every morning — fasting, same time, same conditions — and log it when the bot asks at 7:30 AM.</span></li>
+      <li><span class="item" contenteditable="true">If weight stalls for 2–3 weeks, trim slightly. If strength or sleep dips, add food back rather than cutting more.</span></li>
+      <li><span class="item" contenteditable="true">Get B12 and Vitamin D tested once. Both are commonly low on a vegetarian diet.</span></li>
+      <li><span class="item" contenteditable="true">Track body fat, not just weight:<br>· Get a baseline DEXA or InBody scan now, then repeat every 8–12 weeks on the same machine<br>· Measure your waist weekly at navel height, after the morning weigh-in. Under about 81–82 cm is a good sign you're near 10–12%.<br>· Take monthly photos in the same light and the same pose</span></li>
+      <li><span class="item" contenteditable="true">Review calories at 80–82 kg. You'll burn less once you're lighter.</span></li>
+      <li><span class="item" contenteditable="true">At 74 kg, if body fat is still above 12%: stop cutting hard. Eat near maintenance, push strength training and let body fat come down slowly.</span></li>
     </ul>
   </div>
 
@@ -309,12 +318,12 @@
     <span class="saved"><span class="dot2"></span><span id="dpStatus">Saved</span></span>
     <button class="reset-btn" type="button" id="dpReset">Reset to default</button>
   </div>
-  <p class="hint">Click any meal item, target, training row or note to edit; the day totals add up from each meal's protein · kcal line. Changes save automatically and sync when you’re signed in.</p>
+  <p class="hint">Click any meal item, target or note to edit; the day totals add up from each meal's protein · kcal line. Changes save automatically and sync when you’re signed in.</p>
 </div>
 
 <script>
 (function(){
-  var KEY = 'dietPlan.v3';
+  var KEY = 'dietPlan.v4';  // v4 (December 2026): new plan, so edits saved on the old plan's boxes are not applied
   var DAYKEY = 'dietPlan.done';
   var status = document.getElementById('dpStatus');
   var saveTimer;
@@ -392,7 +401,8 @@
     var nums = (tgt.match(/\d[\d,]*/g) || []).map(num).filter(function(n){ return n >= 500; });
     if(!okK || okK < meals || !nums.length){ gap.textContent = '—'; lbl.textContent = 'Kcal vs target'; return; }
     var lo = Math.min.apply(null, nums), hi = Math.max.apply(null, nums);
-    if(kcal < lo){
+    if(kcal >= lo - 50 && kcal <= hi + 50){ gap.textContent = 'On target'; lbl.textContent = 'Kcal vs target'; }
+    else if(kcal < lo){
       gap.textContent = '~' + (lo === hi ? fmt(lo - kcal) : fmt(lo - kcal) + '–' + fmt(hi - kcal));
       lbl.textContent = 'Kcal short of target';
     } else if(kcal > hi){
