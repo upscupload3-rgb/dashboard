@@ -246,14 +246,14 @@
     <div class="plan-body">
       <div class="plan-sec wide">
         <h3>Goal</h3>
-        <p class="plan-goal">Reach 74–75 kg while building elite mastery in patent examination, patent drafting, and IP law.</p>
+        <p class="plan-goal">Reach 72–74 kg (body fat under 10%) while building elite mastery in patent examination, patent drafting, and IP law.</p>
         <div class="plan-cols" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px">
           <div><div class="sub" style="margin-top:0">Physical targets</div><ul>
-            <li>90 kg → 74–75 kg</li><li>Maintain muscle</li><li>Deficit protocol</li><li>Daily walking — morning + evening</li><li>Strength 6×/wk</li></ul></div>
+            <li>90 kg → 72–74 kg, body fat under 10%</li><li>Maintain muscle</li><li>Deficit protocol</li><li>Daily walking — morning + evening</li><li>Strength 6×/wk</li></ul></div>
           <div><div class="sub" style="margin-top:0">Tracking &amp; optimization</div><ul>
             <li>Monitor scale weight weekly</li><li>Track waist metrics and clothing fit</li></ul></div>
           <div><div class="sub" style="margin-top:0">Nutrition &amp; fitness discipline</div><ul>
-            <li>Zero oil at dinner, zero added sugar</li><li>No cheat meals — allowed only on reaching 74–75 kg</li></ul></div>
+            <li>Zero oil at dinner, zero added sugar</li><li>No cheat meals — allowed only on reaching 72–74 kg</li></ul></div>
         </div>
       </div>
 
@@ -373,7 +373,7 @@ const PM_SHOWER = 'Shower + ' + PM_SKIN;
 const SCHEDULE = [
   ['Care', 'Wake up at 5:00 AM',                                               '5:00 AM', [], 'h_wake'],
   ['Body', 'Workout 1 — Morning',                                              '5:00–7:15 AM', ['Morning walk/run', 'Workout 1 — morning run']],
-  ['Fuel', 'Protein drink — curd 800g + sattu 120g + 2 whey',                  '7:45 AM', ['Batch drink — curd 800g + sattu 120g + 2 whey']],
+  ['Fuel', 'Breakfast sip — curd 400g + sattu + 1 whey, nuts & chia', '7:45 AM', ['Protein drink — curd 800g + sattu 120g + 2 whey', 'Batch drink — curd 800g + sattu 120g + 2 whey']],
   ['Mind', 'Plan the day, Newspaper, Get Ready, Breakfast',                    '8:00–10:00 AM', ["Newspaper & Day's Schedule", 'Plan the day & newspaper']],
   ['Fuel', 'Prepare vegetables for the day',                                   'Before 10 AM', [], 'h_veg'],
   ['Care', AM_HAIR,                                                            'Before 10 AM', []],
@@ -383,10 +383,10 @@ const SCHEDULE = [
   ['Mind', 'Study Block 1',                                                    '1:30–3:30 PM', ['Study Block A — deep work', 'Study Block 1 — deep work']],
   ['Mind', 'Study Block 2',                                                    '3:30–5:30 PM', ['Study Block B']],
   ['Mind', 'Leave From Office',                                                '5:30 PM', ['Evening sip'], 'h_sip'],
+  ['Fuel', 'Evening sip — curd 200g + sattu + 1 whey',                    '5:30–6:00 PM', [], 'h_sip2'],
   ['Body', 'Workout 2 — Evening',                                              '6:00–8:00 PM', ['Evening speed walk', 'Workout 2 — speed walk, run or weights']],
-  ['Fuel', 'Dinner — dal, sabzi, soya, soup, salad (rice sometimes)',          '8:00–8:30 PM', ['The one meal — dal, sabzi, soya, soup, salad (rice sometimes)']],
+  ['Fuel', 'Dinner — steamed veg + soya, tofu or paneer, salad (no oil)', '8:00–8:30 PM', ['Dinner — dal, sabzi, soya, soup, salad (rice sometimes)', 'The one meal — dal, sabzi, soya, soup, salad (rice sometimes)']],
   ['Fuel', 'Kitchen closed by 8:30 PM',                                        '8:30 PM', ['Kitchen closed by 8 PM']],
-  ['Fuel', 'Post-workout shake — 1 whey',                                      'After Workout 2', []],
   ['Fuel', HAIR_FOOD,                                                          'All day', []],
   ['Fuel', 'Clean diet — no sugar, fried food or maida',                       'All day', []],
   ['Fuel', 'Warm Lemon Water — 4–5 L',                                         'All day', []],
@@ -397,7 +397,7 @@ const SCHEDULE = [
   ['Care', 'Teeth brush ×2',                                                   'AM & PM', []],
   ['Care', 'Sleep by 9:30 PM (7.5 hrs)',                                       '9:30 PM', ['Sleep by 10:00 PM (8 hrs)']],
 ];
-const DROPPED = ['Workout (your plan)', 'Easy walk after dinner', 'Study Block C'];
+const DROPPED = ['Workout (your plan)', 'Easy walk after dinner', 'Study Block C', 'Post-workout shake — 1 whey'];
 const DEFAULT_HABITS = SCHEDULE.map(([g,n,t]) => [g,n,t]);
 
 // Move an existing list to the schedule above, once (ht:sched5am). A habit that stays keeps its id, so its ticks stay;
@@ -416,6 +416,23 @@ function applySchedule(list){
   return out.concat(left);
 }
 
+// New diet plan, December 2026 (ht:diet2), for lists already on the 5 AM schedule: the two drinks and dinner are
+// renamed in place (same id, ticks stay), the post-workout shake goes, and the evening sip comes back after
+// "Leave From Office". Order and your own habits are left as they are.
+const DIET2_RENAMES = new Map([
+  ['Protein drink — curd 800g + sattu 120g + 2 whey', 'Breakfast sip — curd 400g + sattu + 1 whey, nuts & chia'],
+  ['Dinner — dal, sabzi, soya, soup, salad (rice sometimes)', 'Dinner — steamed veg + soya, tofu or paneer, salad (no oil)'],
+]);
+function applyDiet2(list){
+  const t = new Date(), from = t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+  for (const h of list) if (h && DIET2_RENAMES.has(h.name)) h.name = DIET2_RENAMES.get(h.name);
+  const out = list.filter(h => h && h.name !== 'Post-workout shake — 1 whey');
+  if (!out.some(h => h.id === 'h_sip2' || /^Evening sip —/.test(h.name || ''))){
+    const i = out.findIndex(h => h.id === 'h_sip');
+    out.splice(i < 0 ? out.length : i+1, 0, {id:'h_sip2', group:'Fuel', name:'Evening sip — curd 200g + sattu + 1 whey', time:'5:30–6:00 PM', from});
+  }
+  return out;
+}
 
 /* ---------- Plan & Rules: time allocation from habit time labels ---------- */
 function parseRangeHours(t){
@@ -448,7 +465,7 @@ function categoryOf(h){
   if(/study/.test(n)) return 'Study';
   if(h.group==='Care') return 'Grooming / Routine';
   if(/newspaper|plan/.test(n)) return 'Planning';
-  if(/dinner|breakfast|lunch|meal/.test(n)) return 'Meals';
+  if(/dinner|breakfast|lunch|meal|sip/.test(n)) return 'Meals';
   return 'Other';
 }
 function fmtHrs(x){ return (Math.round(x*10)/10).toString().replace(/\.0$/,'')+' hr'+(x===1?'':'s'); }
@@ -496,7 +513,7 @@ async function loadHabits(){
     habits = DEFAULT_HABITS.map(([g,n,t]) => ({id:uid(), group:g, name:n, time:t}));
     await saveHabits();
   }
-  if (applyRenames(habits) || !(await Store.get('ht:hairAdded')) || !(await Store.get('ht:sched5am'))) saveRenamesAfterSync();
+  if (applyRenames(habits) || !(await Store.get('ht:hairAdded')) || !(await Store.get('ht:sched5am')) || !(await Store.get('ht:diet2'))) saveRenamesAfterSync();
 }
 // Keep the new names (and add the hair habits) once this device has the latest cloud copy; saving earlier could
 // overwrite newer changes made on another device. Signed out: shown, but not saved.
@@ -515,9 +532,12 @@ function saveRenamesAfterSync(){
       if (!localStorage.getItem('ht:hairAdded')){ addHairHabits(list); localStorage.setItem('ht:hairAdded', '1'); }
       const move = !localStorage.getItem('ht:sched5am');
       if (move) list = applySchedule(list);
+      const diet = !localStorage.getItem('ht:diet2');
+      if (diet && !move) list = applyDiet2(list); // a list just moved to the schedule already has the new diet
       const after = JSON.stringify(list);
       if (after !== before){ localStorage.setItem('ht:habits', after); habits = list; renderGrid(); renderDerived(); }
       if (move) localStorage.setItem('ht:sched5am', '1'); // only after the new list is saved
+      if (diet) localStorage.setItem('ht:diet2', '1');
     }catch(e){}
   }, 500);
 }
