@@ -27,14 +27,10 @@
   .head .hrow > div:first-child{flex:1 1 300px}
   .wbox{flex:none;background:#f7f5ef;border:1px solid var(--line);border-radius:14px;padding:10px 14px;min-width:150px;text-align:center}
   .wbox .wl{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-  .wbox .wv{font-family:"Fraunces",serif;font-weight:700;font-size:28px;line-height:1.15;margin:2px 0;color:var(--ink);cursor:pointer;background:none;border:0;padding:0}
+  .wbox .wv{font-family:"Fraunces",serif;font-weight:700;font-size:28px;line-height:1.15;margin:2px 0;color:var(--ink)}
   .wbox .wv small{font-family:"Inter",sans-serif;font-size:13px;font-weight:600;color:var(--muted);margin-left:3px}
   .wbox .wd{font-size:12px;color:var(--muted)}
   .wbox .wd.today{color:var(--accent-deep);font-weight:600}
-  .wbox .wedit{display:flex;gap:6px;align-items:center;justify-content:center;margin:4px 0}
-  .wbox .wedit input{font:inherit;font-size:15px;width:76px;border:1px solid var(--line);border-radius:8px;padding:5px 8px;text-align:center}
-  .wbox .wedit .btn{padding:6px 12px;font-size:13px}
-  .wbox .linkbtn{font-size:12px;padding:2px}
   .wcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow)}
   .wcard svg{display:block;width:100%;height:auto}
   .wcard .none{color:var(--muted);font-size:14px;text-align:center;padding:22px 0}
@@ -175,7 +171,7 @@
   <div class="wcard">
     <div id="wChart"></div>
     <div class="tblwrap" id="wTable" tabindex="0" role="region" aria-label="Weight record"></div>
-    <p class="note">Send <b>w 82.4</b> or <b>82.4 kg</b> to your Telegram bot, or tap Update above. It is the same record as the <a href="weight-loss-tracker.html">Weight Loss page</a>; correct old entries there.</p>
+    <p class="note">Send <b>w 82.4</b> or <b>82.4 kg</b> to your Telegram bot. It is the same record as the <a href="weight-loss-tracker.html">Weight Loss page</a>; correct old entries there.</p>
   </div>
 
   <h2 class="sec-h">Running record</h2>
@@ -983,8 +979,7 @@
       days.appendChild(blk);
     }
   }
-  /* ---- Today's weight: the latest weigh-in on the Weight Loss page (wlt:v1) ---- */
-  let wEditing=false;
+  /* ---- Current weight: the latest weigh-in on the Weight Loss page (wlt:v1) ---- */
   const okW=w=>!!(w&&w.config&&Array.isArray(w.entries));
   function putWeight(w,date,kg){
     const e=w.entries.find(x=>x&&x.date===date);
@@ -1063,38 +1058,16 @@
     box.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Distance run per day, last 14 days; today '+n(D[13].km)+' km">'+g+'</svg>';
   }
   function renderWeight(){
-    const box=document.getElementById('wBox'); flushWeights(); renderRecord(); renderRuns(); const W={last:lastWeight()}, today=dkey(new Date());
-    if(wEditing){
-      box.innerHTML='<div class="wl">Today\'s weight</div><div class="wedit"><input type="number" id="wIn" step="0.1" min="20" max="300" inputmode="decimal" value="'+(W.last?Math.round(W.last.w*10)/10:'')+'"><button class="btn" type="button" data-w="save">Save</button></div>'+
-        '<button class="linkbtn" type="button" data-w="cancel">Cancel</button>';
-      const i=document.getElementById('wIn'); i.focus(); i.select(); return;
-    }
+    flushWeights(); renderRecord(); renderRuns();
+    const last=lastWeight(), today=dkey(new Date());
     let when='No weigh-in yet';
-    if(W.last){ if(W.last.date===today) when='Recorded today';
-      else if(W.last.date){ const p=W.last.date.split('-'); when='Last recorded '+new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString(undefined,{day:'numeric',month:'short'}); }
+    if(last){ if(last.date===today) when='Recorded today';
+      else if(last.date){ const p=last.date.split('-'); when='Last recorded '+new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString(undefined,{day:'numeric',month:'short'}); }
       else when='Starting weight'; }
-    box.innerHTML='<div class="wl">Today\'s weight</div>'+
-      '<button class="wv" type="button" data-w="edit" title="Tap to update today\'s weight">'+(W.last?(Math.round(W.last.w*10)/10)+'<small>kg</small>':'—')+'</button>'+
-      '<div class="wd'+(W.last&&W.last.date===today?' today':'')+'">'+when+'</div>'+
-      (PREVIEW&&W.last&&W.last.date===today? '<div class="wd">Preview: not really saved</div>' : W.last&&W.last.wait? '<div class="wd">Sign in to add it to Weight Loss</div>' : '')+
-      '<button class="linkbtn" type="button" data-w="edit">'+(W.last?'Update':'Log weight')+'</button>';
+    document.getElementById('wBox').innerHTML='<div class="wl">Current weight</div>'+
+      '<div class="wv">'+(last?(Math.round(last.w*10)/10)+'<small>kg</small>':'—')+'</div>'+
+      '<div class="wd'+(last&&last.date===today?' today':'')+'">'+when+'</div>';
   }
-  function saveWeight(){
-    const v=parseFloat(document.getElementById('wIn').value);
-    if(!isFinite(v)||v<20||v>300){ document.getElementById('wIn').focus(); return; }
-    const kg=Math.round(v*10)/10, q=Object.assign({},readJ(WQ,{}));
-    q[dkey(new Date())]=kg; writeJ(WQ,q); wEditing=false; renderWeight(); // renderWeight moves it into the Weight Loss log
-  }
-  document.getElementById('wBox').addEventListener('click',e=>{
-    const b=e.target.closest('[data-w]'); if(!b) return;
-    if(b.dataset.w==='edit'){ wEditing=true; renderWeight(); }
-    else if(b.dataset.w==='cancel'){ wEditing=false; renderWeight(); }
-    else if(b.dataset.w==='save') saveWeight();
-  });
-  document.getElementById('wBox').addEventListener('keydown',e=>{
-    if(e.target.id!=='wIn') return;
-    if(e.key==='Enter'){ e.preventDefault(); saveWeight(); } else if(e.key==='Escape'){ wEditing=false; renderWeight(); }
-  });
   function renderExtras(I){
     const ul=document.getElementById('extras');
     const items=[];
@@ -1326,7 +1299,7 @@
   function refresh(){
     let changed=dkey(new Date())!==shownDay;
     SYNCED.forEach(k=>{ let r=null; try{ r=localStorage.getItem(k); }catch(e){} if(r!==raws[k]){ raws[k]=r; changed=true; } });
-    if(changed && !S && !wEditing && !(document.activeElement&&document.activeElement.id==='planStart')) renderToday();
+    if(changed && !S && !(document.activeElement&&document.activeElement.id==='planStart')) renderToday();
   }
   window.addEventListener('storage',refresh);
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden) refresh(); });
