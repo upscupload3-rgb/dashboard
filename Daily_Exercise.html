@@ -35,6 +35,18 @@
   .wbox .wedit input{font:inherit;font-size:15px;width:76px;border:1px solid var(--line);border-radius:8px;padding:5px 8px;text-align:center}
   .wbox .wedit .btn{padding:6px 12px;font-size:13px}
   .wbox .linkbtn{font-size:12px;padding:2px}
+  .wcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow)}
+  .wcard svg{display:block;width:100%;height:auto}
+  .wcard .none{color:var(--muted);font-size:14px;text-align:center;padding:22px 0}
+  .wcard .tblwrap{max-height:270px;overflow-y:auto;border-top:1px solid var(--line);margin-top:10px}
+  .wcard table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+  .wcard th{position:sticky;top:0;background:var(--card);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .wcard th,.wcard td{padding:8px 6px;text-align:right;border-bottom:1px solid var(--line)}
+  .wcard th:first-child,.wcard td:first-child{text-align:left}
+  .wcard .dn{color:var(--accent-deep)} .wcard .up{color:var(--red)}
+  .wcard .rstats{display:flex;gap:8px 26px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-bottom:6px}
+  .wcard .rstats b{color:var(--ink);font-size:17px;margin-left:5px;font-variant-numeric:tabular-nums}
+  .wcard .note{margin:10px 0 0;font-size:12.5px;color:var(--muted)}
   .dayblock{margin-bottom:26px}
   .daylbl{font-family:"Fraunces",serif;font-weight:700;font-size:19px;margin:0 2px 8px}
   .daylbl span{font-family:"Inter",sans-serif;font-size:13px;font-weight:500;color:var(--muted);margin-left:6px}
@@ -158,6 +170,20 @@
   </div>
 
   <div class="planbar" id="planBar"></div>
+
+  <h2 class="sec-h">Weight record</h2>
+  <div class="wcard">
+    <div id="wChart"></div>
+    <div class="tblwrap" id="wTable" tabindex="0" role="region" aria-label="Weight record"></div>
+    <p class="note">Send <b>w 82.4</b> or <b>82.4 kg</b> to your Telegram bot, or tap Update above. It is the same record as the <a href="weight-loss-tracker.html">Weight Loss page</a>; correct old entries there.</p>
+  </div>
+
+  <h2 class="sec-h">Running record</h2>
+  <div class="wcard">
+    <div class="rstats" id="rStats"></div>
+    <div id="rChart"></div>
+    <p class="note">Send each run to your Telegram bot as you do it: <b>2 km</b> in the morning, <b>5 km</b> in the evening. They add up to one total for the day. To correct today, send <b>total 7 km</b>.</p>
+  </div>
 
   <h2 class="sec-h">Every day</h2>
   <div class="rules"><ul id="extras"></ul></div>
@@ -987,8 +1013,57 @@
     Object.keys(q).forEach(k=>{ if(!last||k>=last.date) last={date:k,w:q[k],wait:true}; });
     return last;
   }
+  // Graph and table of every weigh-in, from the same log the Telegram bot and the Weight Loss page use.
+  function renderRecord(){
+    const w=readJ(WLT,null), q=readJ(WQ,{}), by={};
+    if(okW(w)) w.entries.forEach(e=>{ const v=parseFloat(e&&e.weight); if(e&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)&&v>0) by[e.date]=v; });
+    Object.keys(q).forEach(k=>{ if(q[k]>0) by[k]=q[k]; });
+    const P=Object.keys(by).sort().map(k=>{ const p=k.split('-'); return {t:new Date(+p[0],+p[1]-1,+p[2]),w:by[k]}; });
+    const chart=document.getElementById('wChart'), table=document.getElementById('wTable');
+    const r1=v=>(Math.round(v*10)/10).toFixed(1), day=t=>t.toLocaleDateString(undefined,{day:'numeric',month:'short'});
+    table.style.display=P.length?'':'none';
+    if(!P.length){ chart.innerHTML='<div class="none">No weigh-ins yet.</div>'; table.innerHTML=''; return; }
+    if(P.length<2) chart.innerHTML='<div class="none">One more weigh-in and the graph starts.</div>';
+    else {
+      const W=Math.max(280,Math.round(chart.clientWidth)||640), H=W<520?200:240, L=36, R=14, T=22, B=26;
+      const goal=okW(w)?parseFloat(w.config.goalWeight):NaN, ws=P.map(p=>p.w).concat(goal>0?[goal]:[]);
+      const lo=Math.floor((Math.min(...ws)-1)/2)*2, hi=Math.ceil((Math.max(...ws)+1)/2)*2, t0=+P[0].t, t1=+P[P.length-1].t;
+      const x=t=>L+(W-L-R)*(t-t0)/(t1-t0), y=v=>T+(H-T-B)*(hi-v)/(hi-lo), step=Math.max(2,Math.ceil((hi-lo)/10)*2);
+      let g='';
+      for(let v=lo;v<=hi;v+=step) g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#eee"/><text x="'+(L-7)+'" y="'+(y(v)+4)+'" text-anchor="end" font-size="11" fill="#76757f">'+v+'</text>';
+      if(goal>0) g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(goal)+'" y2="'+y(goal)+'" stroke="#e8a13a" stroke-width="1.5" stroke-dasharray="6 5"/><text x="'+(L+4)+'" y="'+(y(goal)-6)+'" font-size="11" fill="#8a5a12">Goal '+goal+' kg</text>';
+      const last=P[P.length-1];
+      g+='<text x="'+L+'" y="'+(H-6)+'" font-size="11" fill="#76757f">'+esc(day(P[0].t))+'</text><text x="'+(W-R)+'" y="'+(H-6)+'" text-anchor="end" font-size="11" fill="#76757f">'+esc(day(last.t))+'</text>';
+      g+='<polyline points="'+P.map(p=>x(+p.t).toFixed(1)+','+y(p.w).toFixed(1)).join(' ')+'" fill="none" stroke="#5E7048" stroke-width="2.5" stroke-linejoin="round"/>';
+      g+=P.map(p=>'<circle cx="'+x(+p.t).toFixed(1)+'" cy="'+y(p.w).toFixed(1)+'" r="3.5" fill="#5E7048" stroke="#fff"><title>'+esc(day(p.t))+': '+r1(p.w)+' kg</title></circle>').join('');
+      g+='<text x="'+(W-R)+'" y="'+(y(last.w)+(last.w<P[P.length-2].w?19:-9))+'" text-anchor="end" font-size="12" font-weight="700" fill="#4c5b3a">'+r1(last.w)+' kg</text>';
+      chart.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Weight over time, latest '+r1(last.w)+' kg">'+g+'</svg>';
+    }
+    table.innerHTML='<table><thead><tr><th>Date</th><th>Weight</th><th>Change</th></tr></thead><tbody>'+P.map((p,i)=>{
+      const d=i?Math.round((p.w-P[i-1].w)*10)/10:null;
+      return '<tr><td>'+esc(p.t.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}))+'</td><td>'+r1(p.w)+' kg</td><td class="'+(d<0?'dn':d>0?'up':'')+'">'+(d==null?'—':(d>0?'+':d<0?'−':'')+Math.abs(d).toFixed(1))+'</td></tr>';
+    }).reverse().join('')+'</tbody></table>';
+  }
+  let wrz=null; window.addEventListener('resize',()=>{ clearTimeout(wrz); wrz=setTimeout(()=>{ renderRecord(); renderRuns(); },150); });
+  // Distance run per day, last 14 days, from the same log.
+  function renderRuns(){
+    const w=readJ(WLT,null), by={}, now=new Date(), D=[];
+    if(okW(w)) w.entries.forEach(e=>{ const v=parseFloat(e&&e.km); if(e&&e.date&&v>0) by[e.date]=v; });
+    for(let k=13;k>=0;k--){ const t=new Date(now.getFullYear(),now.getMonth(),now.getDate()-k); D.push({t:t,km:by[dkey(t)]||0}); }
+    const n=v=>String(Math.round(v*100)/100), sum=a=>a.reduce((s,d)=>s+d.km,0), mon=dkey(now).slice(0,7);
+    const month=Object.keys(by).reduce((s,k)=>s+(k.slice(0,7)===mon?by[k]:0),0);
+    document.getElementById('rStats').innerHTML='<span>Today<b>'+n(D[13].km)+' km</b></span><span>Last 7 days<b>'+n(sum(D.slice(7)))+' km</b></span><span>This month<b>'+n(month)+' km</b></span>';
+    const box=document.getElementById('rChart');
+    if(!sum(D)){ box.innerHTML='<div class="none">No runs in the last 14 days.</div>'; return; }
+    const W=Math.max(280,Math.round(box.clientWidth)||640), H=170, T=22, B=24, sw=W/14, bw=Math.min(34,sw*.62), top=Math.max(...D.map(d=>d.km));
+    let g='<line x1="0" x2="'+W+'" y1="'+(H-B)+'" y2="'+(H-B)+'" stroke="#e7e3da"/>';
+    D.forEach((d,i)=>{ const cx=sw*(i+.5), h=(H-T-B)*d.km/top, today=i===13;
+      if(d.km) g+='<rect x="'+(cx-bw/2).toFixed(1)+'" y="'+(H-B-h).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="3" fill="'+(today?'#5E7048':'#a9b698')+'"><title>'+esc(d.t.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'}))+': '+n(d.km)+' km</title></rect><text x="'+cx.toFixed(1)+'" y="'+(H-B-h-5).toFixed(1)+'" text-anchor="middle" font-size="11" font-weight="600" fill="#4c5b3a">'+n(Math.round(d.km*10)/10)+'</text>';
+      g+='<text x="'+cx.toFixed(1)+'" y="'+(H-7)+'" text-anchor="middle" font-size="11" font-weight="'+(today?700:400)+'" fill="'+(today?'#23222e':'#76757f')+'">'+d.t.getDate()+'</text>'; });
+    box.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Distance run per day, last 14 days; today '+n(D[13].km)+' km">'+g+'</svg>';
+  }
   function renderWeight(){
-    const box=document.getElementById('wBox'); flushWeights(); const W={last:lastWeight()}, today=dkey(new Date());
+    const box=document.getElementById('wBox'); flushWeights(); renderRecord(); renderRuns(); const W={last:lastWeight()}, today=dkey(new Date());
     if(wEditing){
       box.innerHTML='<div class="wl">Today\'s weight</div><div class="wedit"><input type="number" id="wIn" step="0.1" min="20" max="300" inputmode="decimal" value="'+(W.last?Math.round(W.last.w*10)/10:'')+'"><button class="btn" type="button" data-w="save">Save</button></div>'+
         '<button class="linkbtn" type="button" data-w="cancel">Cancel</button>';
